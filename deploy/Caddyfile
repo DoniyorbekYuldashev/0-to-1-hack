@@ -1,5 +1,9 @@
-# Automatic HTTPS (Let's Encrypt) for the domain in deploy/.env (REFILL_DOMAIN). The microphone in the voice demo
-# only works over HTTPS. No access log: pilot requests and visits are counted by the site itself, without raw IPs.
+# Automatic HTTPS (Let's Encrypt) for the domain in deploy/.env (REFILL_DOMAIN) and its www. No access log: pilot
+# requests and visits are counted by the site itself, without raw IPs.
+www.{$REFILL_DOMAIN} {
+	redir https://{$REFILL_DOMAIN}{uri} permanent
+}
+
 {$REFILL_DOMAIN} {
 	encode zstd gzip
 
@@ -14,7 +18,17 @@
 		max_size 1MB
 	}
 
-	# Everything goes through the site gateway: it serves the walkthrough and forwards only the read-only
-	# dashboard and the voice demo (with per-IP limits). The services' own ports are not reachable from here.
-	reverse_proxy refill:8703
+	# The manager's app and its API (simulated network). The chat streams Server-Sent Events: flush at once.
+	@app path /app /app/* /api/app/* /api/delever/send_list/*
+	handle @app {
+		reverse_proxy app:8720 {
+			flush_interval -1
+		}
+	}
+
+	# Everything else goes through the site gateway: it serves the walkthrough and forwards only the read-only
+	# dashboard (with per-IP limits). The services' own ports are not reachable from here.
+	handle {
+		reverse_proxy refill:8703
+	}
 }

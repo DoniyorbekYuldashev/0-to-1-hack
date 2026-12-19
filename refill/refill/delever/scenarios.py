@@ -800,6 +800,10 @@ def summary(d: dict | None = None, examples: bool = True) -> dict:
         card = {"id": sc, "goal": meta["goal"], "title": meta["title"], "question": meta["question"],
                 "guests": int(len(df)), "reachable": int(df["reach"].notna().sum()) if len(df) else 0,
                 "money_30d": round(float(df["money_30d"].sum()), -3) if len(df) else 0.0}
+        if len(df) and "sender" in df:   # the home restaurant's own share (the dashboard of one manager)
+            h = df[df["sender"] == s["home"]]
+            card["home"] = {"guests": int(len(h)), "reachable": int(h["reach"].notna().sum()),
+                            "money_30d": round(float(h["money_30d"].sum()), -3)}
         if len(df) and "group" in df:
             card["groups"] = {str(k): int(v) for k, v in df["group"].fillna("all").value_counts().items()}
         if sc == 1 and len(df):
@@ -934,13 +938,15 @@ def price_gap(d: dict | None = None) -> list[dict]:
 
 # ------------------------------------------------------------------------------------------------ offers
 
-def candidates(d: dict, a: dict, goal: str, max_level: float = 0.20) -> pd.DataFrame:
+def candidates(d: dict, a: dict, goal: str, max_level: float = 0.20, only: list[int] | None = None) -> pd.DataFrame:
     """Offer rows in offers.plan()'s shape: value = extra chance x the guest's old monthly margin - what it costs."""
     from .offers import _hash01, p0_now
 
     s = _prep(d)
     al = detect_all(d)["rows"]
     want = ORDER if goal == "scenarios" else (GOAL_TO_ID[goal],)
+    if only:   # a subset chosen by the manager
+        want = tuple(k for k in ORDER if k in {int(x) for x in only})
     p0 = p0_now(d)
     fc = a["food_cost_ratio"]
     rows = []
@@ -988,19 +994,23 @@ def candidates(d: dict, a: dict, goal: str, max_level: float = 0.20) -> pd.DataF
     return pd.DataFrame(rows)
 
 
-def recently_contacted(days: int = 7) -> set:
-    """Frequency cap: guests treated by a saved scenario plan in the last 7 days get nothing new."""
+def recently_contacted(days: int = 7, sent: set | None = None) -> set:
+    """Frequency cap: guests treated by a scenario plan that went out (approved, or the plan of the simulated week:
+    `sent`) in the last 7 days get nothing new. Drafts contact nobody, so they do not count."""
+    from . import outreach as O
+
     pdir = VAR_DIR / "delever_plans"
     out: set = set()
     if not pdir.exists():
         return out
+    went = set(O.approvals()) | {x for x in (sent or set()) if x}
     cut = datetime.now() - timedelta(days=days)
     for f in pdir.glob("dlv_*.json"):
         try:
             p = json.loads(f.read_text(encoding="utf-8"))
         except Exception:
             continue
-        if p.get("kind") != "scenarios" or datetime.fromisoformat(p["created_at"]) < cut:
+        if p.get("kind") != "scenarios" or p.get("plan_id") not in went or datetime.fromisoformat(p["created_at"]) < cut:
             continue
         out |= {x["guest_ref"] for x in p.get("assignments", []) if not x.get("control") and not x.get("hold")}
     return out
@@ -1008,19 +1018,19 @@ def recently_contacted(days: int = 7) -> set:
 
 def plan(budget: int = 2_000_000, goal: str = "scenarios", d: dict | None = None, save: bool = True,
          max_level: float = 0.20, commission: float | None = None, now: datetime | None = None,
-         respect_cap: bool = True) -> dict:
+         respect_cap: bool = True, only: list[int] | None = None) -> dict:
     """Scenario offers within the manager's budget (each sending restaurant has its own), with controls."""
     from . import offers as OF
     from . import outreach as O
 
     d = d or P.load()
     a = OF.assumptions(d, aggregator_commission=commission)
-    c = candidates(d, a, goal, max_level)
+    c = candidates(d, a, goal, max_level, only)
     if c.empty:
         return {"error": "no guests for this scenario", "goal": goal}
     now = now or datetime.now()
     plan_id = "dlv_" + now.strftime("%Y%m%d_%H%M%S") + "_sc"
-    capped = recently_contacted() if respect_cap else set()
+    capped = recently_contacted(sent={d["meta"].get("week_after_plan")}) if respect_cap else set()
     n_capped = int(c["guest_ref"].isin(capped).sum())
     c = c[~c["guest_ref"].isin(capped)]
     # one message per person across the whole network: the strongest reason wins (a hold beats any offer)
@@ -1044,7 +1054,7 @@ def plan(budget: int = 2_000_000, goal: str = "scenarios", d: dict | None = None
     out = {"plan_id": plan_id, "kind": "scenarios", "created_at": now.isoformat(timespec="seconds"),
            "as_of": str(d["asof"]), "restaurant": rest, "fixture": bool(d["meta"].get("fixture")),
            "simulated": bool(d["meta"].get("simulated")), "budget": int(budget), "budget_note": "per sending restaurant",
-           "goal": goal, "guests_considered": int(len(c)), "selected": int(len(pos)), "treated": int(len(treat)),
+           "goal": goal, "scenarios": sorted({int(x) for x in pos["scenario"]} | {int(x) for x in hold["scenario"]}), "guests_considered": int(len(c)), "selected": int(len(pos)), "treated": int(len(treat)),
            "local_control": int(pos["control"].sum()), "hold": int(len(hold)), "frequency_capped": n_capped,
            "global_holdout": a["global_holdout"], "forecast": sim, "by_offer": OF._round_records(by),
            "top_offers": top, "assumptions": OF._public_a(a),

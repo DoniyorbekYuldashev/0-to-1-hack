@@ -299,7 +299,13 @@ def test_scenario_plan_controls_caps_and_texts(net, found):
         assert not any(n in r["text_uz"] + r["text_ru"] for n in names if n != own)
     assert all(r["code"] is None for r in rows if r["offer_kind"] in ("its_back", "reminder", "hold"))
     assert all(r["code"] and r["code"].startswith("RF") for r in rows if r["offer_kind"] == "price_ladder")
-    # frequency cap: a second plan straight after skips everyone just treated
+    # frequency cap: a second plan straight after skips everyone just treated, once the first one went out
+    went = {net["d"]["meta"].get("week_after_plan")}
+    mine = {a["guest_ref"] for a in O.load_plan(p["plan_id"])["assignments"] if not a["control"] and not a["hold"]}
+    before = SC.recently_contacted(sent=went)
+    O.approve(p["plan_id"])
+    after = SC.recently_contacted(sent=went)
+    assert mine <= after and (after - before) <= mine and after - before   # a draft contacts nobody; approved does
     p2 = SC.plan(budget=2_000_000, goal="scenarios", d=net["d"], save=False)
     assert p2["frequency_capped"] >= p["treated"] - 5
 
@@ -364,3 +370,63 @@ def test_no_price_offer_to_guests_who_moved_to_the_dearer_chain(net, found):
     p = found["SC"].plan(budget=2_000_000, goal="scenarios", d=net["d"], save=True, respect_cap=False)
     a = [x for x in O.load_plan(p["plan_id"])["assignments"] if x["guest_ref"] in refs]
     assert a and all((x.get("level") or 0) == 0 for x in a)
+
+
+def test_app_api_on_the_network(net, found, monkeypatch):
+    """The manager's app API (/api/app/*): home numbers, plan -> approve (dry run), the 7-day cap, the chat stream."""
+    import json as _json
+
+    from fastapi.testclient import TestClient
+
+    from refill.agent import chat as CH
+    from refill.agent.harness import AgentUnavailable
+    from refill.delever import patterns as P
+    from refill.delever import sync
+    from refill.web.app import app
+
+    monkeypatch.setattr(sync, "db_path", lambda: net["path"])
+    monkeypatch.setattr(P, "db_path", lambda: net["path"])
+    monkeypatch.setenv("REFILL_SOURCE", "delever")
+    c = TestClient(app)
+
+    me = c.get("/api/app/me").json()
+    assert me["simulated"] and me["network"] and me["dry_run"] and not me["delever_connected"]
+    sc = c.get("/api/app/scenarios").json()
+    cards = {x["id"]: x for x in sc["scenarios"]}
+    assert set(cards) == {1, 2, 3, 12, 14, 16, 21} and set(sc["i18n"]["title"]) == {"uz", "ru", "en"}
+    assert cards[2]["home"]["guests"] == 0                       # taste match belongs to another restaurant
+    assert cards[3]["home"]["guests"] <= cards[3]["guests"]
+    t = c.get("/api/app/today?lang=uz").json()
+    assert 1 <= len(t["actions"]) <= 3 and all(a["scenario"] not in (2, 21) for a in t["actions"])
+    stake = next(k["value"] for k in t["kpis"] if k["id"] == "at_stake")
+    assert stake == sum(v["home"]["money_30d"] for k, v in cards.items() if k not in (2, 21))
+    g = c.get("/api/app/scenarios/1/guests?limit=3").json()
+    assert len(g["rows"]) <= 3 and all(r["guest_ref"].startswith(("dlv_", "net_")) for r in g["rows"])
+    assert "+998" not in _json.dumps(g)
+
+    s = c.post("/api/app/settings", json={"budget_month_uzs": 5_000_000, "max_discount": 0.9}).json()
+    assert s["budget_month_uzs"] == 5_000_000 and s["max_discount"] == 0.5 and s["send_window"] == [9, 18]
+    p = c.post("/api/app/campaigns/plan", json={"budget_uzs": 2_000_000, "scenarios": [1, 16]}).json()
+    assert p["status"] == "draft" and set(p["scenarios"]) <= {1, 16} and p["treated"] > 0
+    assert all(o["scenario"] in (1, 16) for o in p["offers"])
+    again = c.post("/api/app/campaigns/plan", json={"budget_uzs": 2_000_000, "scenarios": [1, 16]}).json()
+    assert again["frequency_capped"] == p["frequency_capped"]   # a draft contacts nobody
+    ok = c.post(f"/api/app/campaigns/{p['plan_id']}/approve").json()
+    assert ok["status"] == "approved" and ok["dry_run"]
+    after = c.post("/api/app/campaigns/plan", json={"budget_uzs": 2_000_000, "scenarios": [1, 16]}).json()
+    assert after.get("error") or after["frequency_capped"] >= p["frequency_capped"] + p["treated"] - 5
+    lst = c.get("/api/app/campaigns").json()["campaigns"]
+    assert any(x["plan_id"] == p["plan_id"] and x["status"] == "approved" for x in lst)
+    assert c.get("/api/app/campaigns/bad..id").json().get("error")      # plan ids are checked
+
+    assert c.post("/api/app/pilot-request", json={"restaurant": "Test", "phone": "1"}).json()["ok"] is False
+
+    def no_ai():
+        raise AgentUnavailable("no key in tests")
+
+    monkeypatch.setattr(CH, "Agent", no_ai)
+    with c.stream("POST", "/api/app/chat", json={"message": "salom", "lang": "uz"}) as r:
+        evs = [_json.loads(x[6:]) for x in r.iter_lines() if x.startswith("data: ")]
+    assert [e["type"] for e in evs][0] == "status" and evs[-1]["type"] == "done"
+    ans = next(e for e in evs if e["type"] == "answer")
+    assert ans["used_ai"] is False and ans["text"]

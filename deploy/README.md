@@ -1,11 +1,20 @@
-# Deploy the Refill public demo on your own server
+# Deploy Refill on your own server (refill.uz)
 
-One command on an Ubuntu server gives you `https://<your subdomain>/` with the guided walkthrough, the read-only
-dashboard (quiet hours, win-back, proof), the "Request a pilot" form and a private admin page with counts.
+One command on an Ubuntu server gives you:
+
+- `https://refill.uz/app/`: **the manager's app**: today's actions, the seven scenarios, campaigns with control
+  groups, the Claude agent chat, settings. It runs on the simulated network (invented restaurants and guests).
+- `https://refill.uz/`: the guided walkthrough, the read-only dashboard, the "Request a pilot" form, `/admin`.
+- The Telegram bot (morning brief, plan → approve, chat), if you add a bot token.
+
+**Server size:** 2 CPU, **4 GB RAM** or more, 15 GB free disk. The first start of the app builds the simulated
+network (420k orders) and needs about 2 GB of RAM for 3-5 minutes.
 The call service and the voice demo were removed in the Mindbox pivot (`outreach_call/` stays in the repo, unused).
 
 ```
-visitor ──HTTPS──> Caddy :443 (automatic Let's Encrypt certificate)
+visitor ──HTTPS──> Caddy :443 (automatic Let's Encrypt certificate; www.refill.uz redirects to refill.uz)
+                     │
+                     ├──> app :8720 ── /app/, /api/app/* (manager's app, agent chat, Telegram bot)
                      │
                      └──> site gateway :8703 ── walkthrough, pilot form, analytics, /admin
                               │  (read-only allow-list, per-IP limits)
@@ -18,26 +27,30 @@ Every block below says **where** it runs:
 - **[PC PowerShell]**: on your Windows laptop, in PowerShell.
 - **[server SSH]**: on the server, after `ssh` (step 2).
 
-Replace `refill.example.uz` with your subdomain and `203.0.113.10` with your server's IP everywhere.
+Replace `203.0.113.10` with your server's IP everywhere.
 
 ## What is forced off on this deploy
 
 | Rule | How |
 |---|---|
 | SMS and Refill outreach are dry-run | `REFILL_DRY_RUN=1`, `SMS_DRY_RUN=true` are set in `docker-compose.yml` for every app container and override `.env` |
-| Nothing can be triggered from the web | the site gateway forwards only GET pages and Refill's read-only `/api/*`; never `POST` (approvals, quiet-hours and win-back runs), `/internal/*`, `/mcp`, or the SMS service |
+| Nothing can be triggered from the web | the site gateway forwards only GET pages and Refill's read-only `/api/*`; never `POST` (approvals, quiet-hours and win-back runs), `/internal/*`, `/mcp`, or the SMS service. The app's "Approve" only marks a campaign approved and prepares the send list (dry run) |
+| Claude costs stay capped | the app's chat: 20 questions per visitor per hour, 400 per day for everyone (`REFILL_CHAT_PER_HOUR`, `REFILL_CHAT_PER_DAY`); campaign planning: 30 per hour per visitor |
 | Nothing paid is reachable from the web | the walkthrough reads stored campaign runs only; per-IP limits: 120 API requests per minute, pilot sign-ups per hour |
 | No phone numbers | the pilot form takes a Telegram username or email only and rejects phone numbers; offer texts are re-checked |
 | Secrets | only in `deploy/.env` on the server (never in git, never in the image) |
 | No third-party trackers | visits are counted by the site itself; raw IPs are not stored (daily salted hash) |
 
-## 1. DNS: point the subdomain to the server
+## 1. DNS: point refill.uz to the server
 
-In your domain's DNS panel add one record:
+In the DNS panel of refill.uz (at your registrar, Ahost) add two records:
 
 | Type | Name | Value | TTL |
 |---|---|---|---|
-| A | `refill` (the part before your domain) | `203.0.113.10` | 300 |
+| A | `@` (the domain itself) | `203.0.113.10` | 300 |
+| A | `www` | `203.0.113.10` | 300 |
+
+Delete any other A or AAAA record for `@` or `www` (a registrar's parking page, for example).
 
 If the domain is on Cloudflare, set the record to **DNS only** (grey cloud), so Caddy can get the certificate.
 After a few minutes check it:
@@ -45,10 +58,10 @@ After a few minutes check it:
 **[PC PowerShell]**
 
 ```powershell
-Resolve-DnsName refill.example.uz -Type A
+Resolve-DnsName refill.uz -Type A; Resolve-DnsName www.refill.uz -Type A
 ```
 
-The answer must show your server's IP. Do not go on to step 6 before it does.
+Both answers must show your server's IP. Do not go on to step 6 before they do.
 
 ## 2. Connect to the server
 
@@ -58,7 +71,22 @@ The answer must show your server's IP. Do not go on to step 6 before it does.
 ssh root@203.0.113.10
 ```
 
-(Use your own user name instead of `root` if you have one.)
+(Use your own user name instead of `root` if you have one.) Check the size first:
+
+**[server SSH]**
+
+```bash
+nproc && free -h && df -h /
+```
+
+You need 4 GB in the `Mem: total` column (or 2 GB of RAM plus swap, see below) and 15 GB free on `/`.
+With less than 4 GB of RAM, add 4 GB of swap once:
+
+**[server SSH]**
+
+```bash
+sudo fallocate -l 4G /swapfile && sudo chmod 600 /swapfile && sudo mkswap /swapfile && sudo swapon /swapfile && echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab
+```
 
 ## 3. Install Docker (Ubuntu 22.04 or 24.04)
 
@@ -128,8 +156,9 @@ nano .env
 
 | Name | Value |
 |---|---|
-| `REFILL_DOMAIN` | your subdomain, e.g. `refill.example.uz` (no `https://`) |
-| `ANTHROPIC_API_KEY` | a Developer API key from the Claude Console (platform.claude.com → API keys). The laptop's `ant auth login` does not carry over to a server. Empty = rule-based agent answers; the demo still works |
+| `REFILL_DOMAIN` | already `refill.uz` (no `https://`) |
+| `ANTHROPIC_API_KEY` | your Claude API key: the same one as in `refill/.env` on the laptop, or a new one from platform.claude.com → API keys. Type it in yourself. Empty = the chat answers from the data without AI; the app still works |
+| `TELEGRAM_BOT_TOKEN` | optional: your bot's token from @BotFather. Then stop the bot on the laptop: one token, one place |
 | `SITE_ADMIN_TOKEN` | random string 1 (your password for `/admin`) |
 | `SITE_SECRET` | random string 2 |
 | `REFILL_INTERNAL_TOKEN` | random string 3 |
@@ -151,8 +180,17 @@ chmod 600 .env
 docker compose up -d --build
 ```
 
-On the first start the Refill container generates the simulator data (~30 s), then runs the win-back funnel once
-(~20 s, dry-run). Watch it:
+On the first start the Refill container generates the simulator data (~30 s) and runs the win-back funnel once
+(~20 s, dry-run); the app container builds the simulated network (3-5 min). Watch the app:
+
+**[server SSH]**
+
+```bash
+docker compose logs -f app
+```
+
+Wait for `[app] network ready` and then `Uvicorn running on http://0.0.0.0:8720`, then press `Ctrl+C`.
+And the walkthrough:
 
 **[server SSH]**
 
@@ -168,7 +206,7 @@ Wait for `[refill] funnel done`, then press `Ctrl+C` (the services keep running)
 docker compose ps
 ```
 
-`refill` and `site` should say `healthy` after a minute or two. Check the certificate:
+`refill`, `site` and `app` should say `healthy` (the app after its first build). Check the certificate:
 
 **[server SSH]**
 
@@ -181,13 +219,14 @@ Then from the laptop:
 **[PC PowerShell]**
 
 ```powershell
-curl.exe -sI https://refill.example.uz/
+curl.exe -sI https://refill.uz/app/; curl.exe -s https://refill.uz/api/app/me
 ```
 
-`HTTP/1.1 200` (or `HTTP/2 200`) means it is live. Open `https://refill.example.uz/` in the browser and go through
-the five steps (problem → analysis → offers → results → proof).
+`HTTP/2 200` and a JSON line with `"restaurant": "Demo Burger (simulated)"` mean it is live. Open
+`https://refill.uz/app/` in the browser: Today, Scenarios, Campaigns, Chat (ask "Nega mehmonlar ketyapti?"),
+Settings. `https://refill.uz/` is the walkthrough.
 
-Private counts: `https://refill.example.uz/admin` → paste `SITE_ADMIN_TOKEN`. It shows pilot requests (with a CSV
+Private counts: `https://refill.uz/admin` → paste `SITE_ADMIN_TOKEN`. It shows pilot requests (with a CSV
 download), visitors per day, page views, dashboard opens and the services' dry-run state.
 
 ## 7. Everyday commands
@@ -196,7 +235,9 @@ All **[server SSH]**, from `~/refill/deploy`:
 
 | What | Command |
 |---|---|
-| Logs of one service | `docker compose logs -f --tail 100 site` (or `refill`, `sms`, `caddy`) |
+| Logs of one service | `docker compose logs -f --tail 100 app` (or `site`, `refill`, `sms`, `caddy`) |
+| Pilot requests from the app | `docker compose exec app cat /data/app/pilot_requests.jsonl` |
+| Build the app's simulated network again | `docker compose stop app && docker compose run --rm app /app/deploy/app-entrypoint.sh rebuild && docker compose start app` |
 | Restart everything | `docker compose restart` |
 | Stop | `docker compose down` (data stays in the volumes) |
 | Run the funnel again | `docker compose exec refill /app/deploy/refill-entrypoint.sh run-funnel` |

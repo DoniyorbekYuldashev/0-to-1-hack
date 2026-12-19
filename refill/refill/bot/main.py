@@ -45,6 +45,58 @@ def _brief_sync(budget: int, goal: str = "sleeping") -> dict:
     return build_brief(budget_uzs=budget, goal=goal, use_llm=use_llm)
 
 
+def _dlv_mode() -> bool:
+    from ..agent.harness import agent_mode
+
+    return agent_mode() == "delever"
+
+
+def _tg(text: str) -> str:
+    """Markdown from the agent -> plain Telegram text (no ** or backticks)."""
+    return (text or "").replace("**", "").replace("`", "")
+
+
+def _dlv_brief() -> dict:
+    """Morning brief on the seven scenarios: the money at stake, the top reasons, one button per action."""
+    from ..web.app_api import _mln, _num, today
+
+    t = today("uz")
+    if t.get("error"):
+        return {"text": "Ma'lumot hali yo'q: Delever sinxronlanmagan.", "actions": []}
+    k = {x["id"]: x["value"] for x in t["kpis"]}
+    lines = [("🧪 Simulyatsiya qilingan tarmoq\n" if t.get("simulated") else "") + f"☀️ {t.get('restaurant') or ''}",
+             f"Xavf ostida: {_mln(k.get('at_stake'))} so'm/oy · {_num(k.get('guests'))} mehmon",
+             f"Isbotlangan natija: {_mln(k.get('kept'))} so'm (nazorat guruhiga nisbatan)", ""]
+    for i, a in enumerate(t["actions"], 1):
+        lines.append(f"{i}. {a['title']}: {_num(a['guests'])} mehmon, {_mln(a['money_30d'])} so'm/oy\n   {a['why']}")
+    if t.get("on_hold"):
+        lines.append(f"\n⏸ {_num(t['on_hold'])} talaba ta'tilda: ularga hozir hech narsa yubormaymiz.")
+    return {"text": "\n".join(lines), "actions": t["actions"]}
+
+
+def _dlv_plan(scenario: int, budget: int) -> dict:
+    from ..web.app_api import plan_campaign
+
+    return plan_campaign({"budget_uzs": budget, "scenarios": [scenario]})
+
+
+def _dlv_plan_text(c: dict) -> str:
+    from ..web.app_api import _mln, _num
+
+    if c.get("error"):
+        return f"⚠️ {c['error']}"
+    f = c.get("forecast") or {}
+    rows = "\n".join(f" • {b['title']}: {_num(b.get('treated'))} taklif, {_num(b.get('control'))} nazorat"
+                     + (f", {_num(b['held'])} kutadi" if b.get("held") else "") for b in c.get("by_scenario", []))
+    capped = f"\n{_num(c['frequency_capped'])} mehmon 7 kunlik limit sababli chiqarildi." if c.get("frequency_capped") else ""
+    ch = f.get("chance_pays_off")
+    return (f"📋 Reja (qoralama) {c['plan_id']}\n{rows}\n"
+            f"Kutilgan sof foyda: {_mln(f.get('net_expected'))} so'm"
+            + (f" (oralig'i {_mln(f.get('net_p10'))} … {_mln(f.get('net_p90'))})" if f.get("net_p10") is not None else "")
+            + (f", o'zini oqlash ehtimoli {ch:.0%}" if isinstance(ch, (int, float)) else "")
+            + f".{capped}\nXabarlar faqat 09:00–18:00 da, nazorat guruhi bilan.")
+
+
 def _launch_text(res: dict) -> str:
     if res.get("status") != "executed":
         return f"⚠️ {res.get('error') or res.get('status')}"
@@ -84,8 +136,21 @@ async def start_polling(handle_signals: bool = False) -> None:
     def is_owner(chat_id: int) -> bool:
         return owner_id() == chat_id
 
+    def kb_dlv(actions: list[dict]) -> InlineKeyboardMarkup:
+        rows = [[InlineKeyboardButton(text=f"📋 {a['title']}: reja", callback_data=f"dplan:{a['scenario']}")]
+                for a in actions[:3]]
+        url = env("REFILL_PUBLIC_URL")
+        if url:
+            rows.append([InlineKeyboardButton(text="🌐 Ilovada ochish", url=url.rstrip("/") + "/app/")])
+        return InlineKeyboardMarkup(inline_keyboard=rows)
+
     async def send_brief(chat_id: int, budget: int = 1_000_000) -> None:
         await bot.send_chat_action(chat_id, "typing")
+        if await asyncio.to_thread(_dlv_mode):
+            b = await asyncio.to_thread(_dlv_brief)
+            await bot.send_message(chat_id, b["text"], reply_markup=kb_dlv(b["actions"]) if b["actions"] else None)
+            log_event("telegram_brief_sent", {"chat_id": chat_id, "mode": "delever"})
+            return
         b = await asyncio.to_thread(_brief_sync, budget)
         if not b.get("approval_id"):
             await bot.send_message(chat_id, b["text"])
@@ -188,6 +253,35 @@ async def start_polling(handle_signals: bool = False) -> None:
         for a in pend[-5:]:
             await m.answer(f"⏳ {a['kind']}: {a['summary']}", reply_markup=kb_main(a["approval_id"]))
 
+    @dp.callback_query(F.data.startswith(("dplan:", "dok:", "dno:")))
+    async def on_dlv_button(c: CallbackQuery):
+        if not is_owner(c.message.chat.id):
+            await c.answer("Faqat restoran egasi", show_alert=True)
+            return
+        action, arg = c.data.split(":", 1)
+        if action == "dplan":
+            await c.answer("Reja tuzilmoqda…")
+            await bot.send_chat_action(c.message.chat.id, "typing")
+            plan = await asyncio.to_thread(_dlv_plan, int(arg), 2_000_000)
+            kb = None if plan.get("error") else InlineKeyboardMarkup(inline_keyboard=[[
+                InlineKeyboardButton(text="✅ Tasdiqlash", callback_data=f"dok:{plan['plan_id']}"),
+                InlineKeyboardButton(text="❌ Yo'q", callback_data=f"dno:{plan['plan_id']}")]])
+            await c.message.answer(_dlv_plan_text(plan), reply_markup=kb)
+        elif action == "dok":
+            from ..web.app_api import approve
+
+            res = await asyncio.to_thread(approve, arg)
+            await c.answer("Tasdiqlandi")
+            await c.message.edit_reply_markup(reply_markup=None)
+            log_event("telegram_plan_approved", {"plan_id": arg, "by": c.from_user.id})
+            await c.message.answer("✅ Tasdiqlandi. 🧪 Dry run: mehmonlarga hech narsa yuborilmadi, yuborish ro'yxati tayyor."
+                                   + (f"\n{env('REFILL_PUBLIC_URL').rstrip('/')}{res['send_list_url']}"
+                                      if env("REFILL_PUBLIC_URL") else ""))
+        else:
+            await c.answer("Bekor qilindi")
+            await c.message.edit_reply_markup(reply_markup=None)
+            await c.message.answer("❌ Bekor qilindi. Reja qoralama bo'lib qoladi.")
+
     @dp.callback_query(F.data.startswith(("go:", "no:", "edit:", "bud:")))
     async def on_button(c: CallbackQuery):
         if not is_owner(c.message.chat.id):
@@ -226,6 +320,7 @@ async def start_polling(handle_signals: bool = False) -> None:
         answer = await asyncio.to_thread(ask_or_fallback, m.text, list(hist))
         hist += [{"role": "user", "content": m.text}, {"role": "assistant", "content": answer}]
         del hist[:-6]
+        answer = _tg(answer)
         for i in range(0, len(answer), 4000):
             await m.answer(answer[i:i + 4000])
 

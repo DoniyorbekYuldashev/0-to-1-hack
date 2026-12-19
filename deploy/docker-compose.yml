@@ -1,4 +1,5 @@
-# Refill public demo: Caddy (HTTPS) -> site gateway -> Refill dashboard + SMS service (dry-run).
+# Refill public demo: Caddy (HTTPS) -> site gateway -> Refill dashboard + SMS service (dry-run),
+# and Caddy -> app: the manager's app at /app/ (agent chat, seven scenarios, campaigns) on the simulated network.
 # (The call service / voice demo was removed in the Mindbox pivot; outreach_call stays in the repo, unused.)
 #
 #   cd deploy && cp .env.example .env    (fill it in)
@@ -34,6 +35,8 @@ services:
       <<: *dry-run
       REFILL_VAR_DIR: /data/refill
       REFILL_SMS_URL: http://127.0.0.1:8701
+      REFILL_SOURCE: simulator
+      TELEGRAM_BOT_TOKEN: ""          # the bot runs in the app service (one token, one poller)
     volumes:
       - refill_var:/data/refill
     healthcheck:
@@ -78,10 +81,29 @@ services:
       retries: 3
       start_period: 30s
 
+  # The manager's app: its own process and database (the simulated network; never real Delever data or tokens).
+  app:
+    <<: *app
+    command: ["/app/deploy/app-entrypoint.sh"]
+    environment:
+      <<: *dry-run
+      REFILL_VAR_DIR: /data/app
+      REFILL_SOURCE: delever
+      REFILL_PUBLIC_URL: https://${REFILL_DOMAIN:-localhost}
+      REFILL_FORWARDED_ALLOW_IPS: "*"   # only Caddy can reach this port: trust its client address for rate limits
+    volumes:
+      - app_data:/data/app
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8720/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 600s
+
   caddy:
     image: caddy:2-alpine
     restart: unless-stopped
-    depends_on: [site]
+    depends_on: [site, app]
     ports:
       - "80:80"
       - "443:443"
@@ -97,6 +119,7 @@ services:
       options: {max-size: "10m", max-file: "3"}
 
 volumes:
+  app_data:
   refill_var:
   sms_data:
   site_data:

@@ -35,6 +35,20 @@ def _get_mcp():
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     await asyncio.to_thread(models.train_all)
+    from ..config import source
+
+    if source() == "delever":   # the first scenario detection takes ~20 s: do it now, not on the first page view
+        def _warm():
+            try:
+                from ..delever import patterns as P
+                from ..delever import scenarios as S
+
+                if P.status().get("network"):
+                    S.summary_cached()
+            except Exception:
+                pass
+
+        asyncio.get_running_loop().run_in_executor(None, _warm)
     srv = _get_mcp()
     bot_task = None
     if env("REFILL_WEB_RUN_BOT", "0") == "1" and env("TELEGRAM_BOT_TOKEN"):
@@ -363,6 +377,36 @@ async def delever_plans():
     from ..delever import outreach
 
     return _json(await _run(outreach.plans))
+
+
+# the manager's app: /app/ (static single-page app) + its JSON API under /api/app (docs/web-app-api.md)
+from .app_api import router as _app_router  # noqa: E402
+
+app.include_router(_app_router)
+APP_DIR = STATIC / "app"
+
+
+@app.get("/app")
+async def app_root_redirect():
+    from fastapi.responses import RedirectResponse
+
+    return RedirectResponse("/app/")
+
+
+@app.get("/app/")
+async def app_index():
+    f = APP_DIR / "index.html"
+    if not f.exists():
+        return JSONResponse(status_code=404, content={"error": "the app is not built yet"})
+    return FileResponse(f, headers={"Cache-Control": "no-cache"})
+
+
+@app.get("/app/{path:path}")
+async def app_file(path: str):
+    f = (APP_DIR / path).resolve()
+    if not str(f).startswith(str(APP_DIR.resolve())) or not f.is_file():
+        return JSONResponse(status_code=404, content={"error": "not found"})
+    return FileResponse(f, headers={"Cache-Control": "no-cache"})
 
 
 # proof layer: /proof page ("Can we prove it at your size?" card, out-of-sample validation chart)

@@ -136,6 +136,31 @@ def plans(limit: int = 20) -> list[dict]:
     return out
 
 
+APPROVALS = "delever_approvals.json"
+
+
+def approvals() -> dict:
+    """Plans the manager approved: {plan_id: {"approved_at", "dry_run"}}. Only these count as contacted."""
+    f = VAR_DIR / APPROVALS
+    if not f.exists():
+        return {}
+    try:
+        return json.loads(f.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+
+
+def approve(plan_id: str, dry_run: bool = True) -> dict:
+    load_plan(plan_id)   # raises for an unknown plan
+    a = approvals()
+    a.setdefault(plan_id, {"approved_at": datetime.now().isoformat(timespec="seconds"), "dry_run": dry_run})
+    VAR_DIR.mkdir(parents=True, exist_ok=True)
+    tmp = VAR_DIR / (APPROVALS + ".tmp")
+    tmp.write_text(json.dumps(a, ensure_ascii=False, indent=1), encoding="utf-8")
+    tmp.replace(VAR_DIR / APPROVALS)
+    return a[plan_id]
+
+
 SEND_COLUMNS = ["guest_ref", "reach", "send_at", "code", "offer", "valid_until", "valid_hours", "text_uz", "text_ru"]
 
 

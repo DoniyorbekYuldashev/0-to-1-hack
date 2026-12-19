@@ -156,9 +156,22 @@ def _trim_example(card: dict, dots: int = 40) -> dict:
       "elsewhere, 12 moved not left, 16 the dish that vanished, 14 the big table, 21 away not gone.")
 def delever_scenarios():
     S, d = _need_network()
-    out = S.summary(d)
-    out["scenarios"] = [_trim_example(c) for c in out["scenarios"]]
-    return out
+    out = S.summary_cached()
+    keep_ex = ("guest_ref", "money_30d", "gap_d", "rec_d", "check", "reason", "facts", "offer_label", "text_uz", "send_at")
+    cards = []
+    for c in out.get("scenarios", []):
+        ex = c.get("example") or {}
+        off = ex.get("offer") or {}
+        cards.append({**{k: c.get(k) for k in ("id", "goal", "title", "question", "guests", "reachable", "money_30d",
+                                               "groups", "result")},
+                      "example": {**{k: ex.get(k) for k in keep_ex},
+                                  "offer": {k: off.get(k) for k in ("kind", "level", "product", "product_price",
+                                                                    "offer_price", "gift_uzs", "ladder", "hold")
+                                            if off.get(k) is not None}}})
+    cov = next((c.get("coverage") for c in out.get("scenarios", []) if c.get("coverage")), None)
+    return {**{k: out.get(k) for k in ("simulated", "restaurant", "as_of", "plan", "banner")}, "coverage": cov,
+            "scenarios": cards, "note": "money_30d = the guests' usual monthly spend at stake; result = treated vs "
+                                        "control in the simulated week after the plan"}
 
 
 @tool("delever_scenario_guests", "Guests found for one scenario, by money at stake: reason, facts and offer per guest.",

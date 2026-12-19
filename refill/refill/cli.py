@@ -61,8 +61,10 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("bot", help="run the Telegram bot (console fallback without a token)")
     w = sub.add_parser("web", help="run the dashboard + REST API + MCP at /mcp")
     w.add_argument("--port", type=int, default=8700)
+    w.add_argument("--host", default=None, help="bind address (default env REFILL_HOST or 127.0.0.1)")
     sv = sub.add_parser("serve", help="one process: dashboard + REST + MCP (/mcp) + Telegram bot (if token set)")
     sv.add_argument("--port", type=int, default=8700)
+    sv.add_argument("--host", default=None, help="bind address (default env REFILL_HOST or 127.0.0.1)")
     m = sub.add_parser("mcp", help="run the Refill MCP server")
     m.add_argument("--transport", choices=["stdio", "http"], default="stdio")
     m.add_argument("--port", type=int, default=8710)
@@ -213,7 +215,9 @@ def main(argv: list[str] | None = None) -> int:
         if args.cmd == "serve":
             os.environ["REFILL_WEB_RUN_BOT"] = "1"
 
-        uvicorn.run("refill.web.app:app", host="127.0.0.1", port=args.port, log_level="info")
+        host = args.host or os.environ.get("REFILL_HOST") or "127.0.0.1"
+        uvicorn.run("refill.web.app:app", host=host, port=args.port, log_level="info", proxy_headers=True,
+                    forwarded_allow_ips=os.environ.get("REFILL_FORWARDED_ALLOW_IPS", "127.0.0.1"))
         return 0
     if args.cmd == "mcp":
         from .mcp_server import run_server

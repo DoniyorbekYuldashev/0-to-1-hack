@@ -15,6 +15,7 @@ from typing import Any
 
 from ..config import MODEL, Guardrails, env
 from ..tools import core  # noqa: F401  (registers the tools)
+from ..tools import delever_tools  # noqa: F401  (registers the Delever and scenario tools)
 from ..tools.registry import TOOLS, call, to_json
 from .log import log_event
 
@@ -48,6 +49,65 @@ they write in English). Short, concrete, Telegram-sized: at most ~12 lines, numb
 recommendation at the end."""
 
 
+SYSTEM_DELEVER = """You are Refill, the growth agent of one restaurant on Delever (Tashkent, Uzbekistan). You find
+why regular guests went quiet and plan one personal offer per guest inside the manager's budget, measured against a
+control group. You read Delever data only; you can never change anything in Delever and you never send messages.
+
+The seven scenarios (call delever_scenarios first for any overview question):
+- Did he go to a rival? 1 Price switch (same dish elsewhere for less: his dish at the rival's price minus 1,000,
+  a deeper second step after 7 silent days, then stop; no price cut if the rival is dearer), 2 Taste match (plov
+  from two places, never the third; a first-order code, only with consent), 3 Quiet here, active elsewhere
+  (overdue by his own rhythm; usual dish an hour before his usual time).
+- Did his life change? 12 Moved, not left (free delivery from the nearest branch, no dish discount),
+  14 The big table (a big order every ~month; pre-order offer before it is due, New Year tables),
+  21 Away, not gone (students on the winter break 21 Dec-17 Jan: send nothing, welcome back ~18 Jan).
+- Did we change something? 16 The dish that vanished (stop list at his usual time: "it's back" first, a code only
+  second; tell the owner which branch ran out).
+
+How you work:
+- Every number comes from a tool result in this conversation. Never invent figures, guests or restaurants.
+- For "who / why / one guest": delever_scenario_guests, delever_switch_card, delever_price_gap.
+- To plan a campaign: delever_plan_offers with goal "scenarios" (or one scenario goal) and the budget the owner gives.
+  It saves a DRAFT: say the owner approves it on the Campaigns page; nothing is sent until then, and even then it is
+  a dry run that prepares the send list.
+- Results: delever_measure(plan_id) gives treated vs control per scenario. Say "extra orders vs control", never just
+  "guests who came back". If a lift's 95% interval includes zero, say it is not proven yet.
+- Rules you always respect: one offer per guest per 7 days, sends only 09:00-18:00 Tashkent (the law, PP-265),
+  partner offers only with consent, margin floor, the manager's max discount, 5% global control.
+- Guests are pseudonymous ids (dlv_..., net_...). Other restaurants are never named to the owner.
+- If the data is the simulated network, say "simulated" once when you give numbers.
+
+Style: answer in the owner's language (Uzbek Latin by default; Russian or English if they write so). Short and
+concrete: numbers first, at most ~12 lines or one small table, then one clear recommendation. Money: "281 mln so'm"."""
+
+TOOL_LABELS = {
+    "delever_scenarios": "Checking the seven scenarios", "delever_scenario_guests": "Finding the guests",
+    "delever_switch_card": "Comparing one guest here and elsewhere", "delever_price_gap": "Comparing prices",
+    "delever_plan_offers": "Planning personal offers within the budget", "delever_measure": "Measuring against control",
+    "delever_send_list": "Preparing the send list", "delever_status": "Reading the data status",
+    "delever_patterns": "Looking for patterns", "delever_segments": "Grouping guests",
+    "delever_routines": "Checking guests' habits", "delever_guest_routines": "Reading one guest's habits",
+    "delever_explain_guest": "Explaining one guest", "delever_quiet_windows": "Finding quiet hours",
+    "delever_schema": "Reading the data structure", "list_skills": "Choosing a playbook", "load_skill": "Reading the playbook",
+    "guardrails": "Checking the rules",
+}
+DELEVER_EXTRA = {"list_skills", "load_skill", "guardrails"}
+
+
+def agent_mode() -> str:
+    """'delever' when Delever data (real or the simulated network) is synced and selected, else 'simulator'."""
+    from ..config import source
+
+    if source() != "delever":
+        return "simulator"
+    try:
+        from ..delever import patterns as P
+
+        return "delever" if P.status().get("synced") else "simulator"
+    except Exception:
+        return "simulator"
+
+
 class AgentUnavailable(RuntimeError):
     pass
 
@@ -67,9 +127,14 @@ NO_CREDS = ("Claude is not configured. Run `ant auth login` in your own terminal
             "Console), or put ANTHROPIC_API_KEY in refill/.env yourself. Everything else works without it.")
 
 
-def _tool_specs() -> list[dict]:
+def _tool_specs(mode: str = "simulator") -> list[dict]:
     specs = []
     for t in TOOLS.values():
+        is_dlv = t.name.startswith("delever_")
+        if mode == "delever" and not (is_dlv or t.name in DELEVER_EXTRA):
+            continue
+        if mode != "delever" and is_dlv and t.name not in ("delever_status",):
+            continue
         s = t.anthropic_spec()
         if t.kind == "write":
             s["description"] += " Approval-gated: only creates a pending request for the owner."
@@ -137,7 +202,10 @@ def _text(content) -> str:
 
 
 class Agent:
-    def __init__(self, model: str | None = None, effort: str = "medium"):
+    system = SYSTEM          # defaults for agents built without __init__ (the offline eval's stub client)
+    mode = "simulator"
+
+    def __init__(self, model: str | None = None, effort: str = "medium", mode: str | None = None):
         ok, why = credentials_status()
         if not ok:
             raise AgentUnavailable(why)
@@ -147,7 +215,9 @@ class Agent:
         self.client = anthropic.Anthropic()
         self.model = model or env("REFILL_MODEL", MODEL)
         self.effort = effort
-        self.tools = _tool_specs()
+        self.mode = mode or agent_mode()
+        self.tools = _tool_specs(self.mode)
+        self.system = SYSTEM_DELEVER if self.mode == "delever" else SYSTEM
 
     # ---------------------------------------------------------------- low level
     def _create(self, messages: list, tools: list | None, system: str, effort: str, max_tokens: int = 16000):
@@ -173,15 +243,18 @@ class Agent:
             raise
 
     # ---------------------------------------------------------------- public
-    def ask(self, question: str, history: list[dict] | None = None) -> str:
-        """Answer an owner's question using Refill tools. history: prior {'role','content'} text turns."""
+    def ask(self, question: str, history: list[dict] | None = None, on_event=None) -> str:
+        """Answer an owner's question using Refill tools. history: prior {'role','content'} text turns.
+
+        on_event(kind, data): optional progress callback ("tool", {"name", "label"}) for the chat UI."""
+        emit = on_event or (lambda kind, data: None)
         messages: list = list(history or []) + [{"role": "user", "content": question}]
         log_event("agent_question", {"question": question})
         calls = 0
         usage = {"input": 0, "output": 0, "cache_read": 0}
         answer = ""
         for _turn in range(MAX_TURNS):
-            resp = self._create(messages, self.tools, SYSTEM, self.effort)
+            resp = self._create(messages, self.tools, self.system, self.effort)
             u = resp.usage
             usage["input"] += u.input_tokens or 0
             usage["output"] += u.output_tokens or 0
@@ -206,6 +279,7 @@ class Agent:
                 if calls > MAX_TOOL_CALLS:
                     text, is_err = json.dumps({"error": "tool call limit reached; answer with what you have"}), True
                 else:
+                    emit("tool", {"name": b.name, "label": TOOL_LABELS.get(b.name, b.name.replace("_", " "))})
                     text, is_err = _run_tool(b.name, dict(b.input or {}))
                 results.append({"type": "tool_result", "tool_use_id": b.id, "content": text, "is_error": is_err})
             messages.append({"role": "user", "content": results})
@@ -228,7 +302,7 @@ class Agent:
         prompt = ("Bugungi kampaniya rejasi bo'yicha Growth va CFO fikrlari (JSON). Restoran egasiga o'zbek tilida"
                   " (lotin) 2-3 jumlada xulosa yozing: kim nimani taklif qiladi, qaysi raqam muhim, va bitta tavsiya."
                   " Faqat JSONdagi raqamlardan foydalaning.\n\n" + to_json(facts))
-        resp = self._create([{"role": "user", "content": prompt}], None, SYSTEM, "low", max_tokens=4000)
+        resp = self._create([{"role": "user", "content": prompt}], None, self.system, "low", max_tokens=4000)
         if resp.stop_reason == "refusal":
             return ""
         text = _text(resp.content)

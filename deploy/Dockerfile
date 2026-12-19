@@ -35,15 +35,15 @@ COPY refill/ /app/refill/
 COPY outreach_sms/ /app/outreach_sms/
 COPY outreach_call/ /app/outreach_call/
 COPY site/ /app/site/
-COPY deploy/refill-entrypoint.sh /app/deploy/refill-entrypoint.sh
+COPY deploy/refill-entrypoint.sh deploy/app-entrypoint.sh /app/deploy/
 COPY docs/ /app/docs/
 RUN cd /app/refill && uv sync --frozen --no-dev \
  && cd /app/outreach_sms && uv sync --frozen --no-dev \
  && cd /app/outreach_call && uv sync --frozen --no-dev --extra free-tts \
  && cd /app/site && uv sync --frozen --no-dev \
- && chmod +x /app/deploy/refill-entrypoint.sh \
+ && chmod +x /app/deploy/refill-entrypoint.sh /app/deploy/app-entrypoint.sh \
  && useradd --system --uid 10001 --home /app refill \
- && mkdir -p /data/refill /data/sms /data/call /data/site \
+ && mkdir -p /data/refill /data/sms /data/call /data/site /data/app \
  && chown -R refill /data
 
 USER refill

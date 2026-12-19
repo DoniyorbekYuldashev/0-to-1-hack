@@ -135,8 +135,10 @@ def guest_profiles(d: dict) -> pd.DataFrame:
     g["reach"] = [("telegram" if r in tg else "app" if r in app else None) for r in g.index]
     # favourite real dish (packaging and sauces excluded)
     it = real_items(d["items"]).merge(o[["order_id", "guest_ref"]], on="order_id")
-    fav = (it.groupby(["guest_ref", "product_id", "name"])["qty"].sum().reset_index()
-           .sort_values(["guest_ref", "qty"], ascending=[True, False]))
+    # ranked by money spent, so a 35,000 burger beats the 8,000 cola that rides along with it
+    it = it.assign(spend=it["qty"] * it["unit_price"])
+    fav = (it.groupby(["guest_ref", "product_id", "name"])["spend"].sum().reset_index()
+           .sort_values(["guest_ref", "spend"], ascending=[True, False]))
     price = it.groupby("product_id")["unit_price"].median()
     top = fav.groupby("guest_ref").head(2).copy()
     top["rank"] = top.groupby("guest_ref").cumcount()

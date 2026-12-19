@@ -267,7 +267,7 @@ function rowsFor(c, ex, asof) {
 function resultHtml(c) {
   const r = c.result;
   if (!r) return '<div class="res small">Result: after the simulated week.</div>';
-  if (r.held != null) return `<div class="res"><b>7 days later:</b> ${fmt(r.held)} guests held (nothing sent while away); only ${pct(r.ordered_while_held)} ordered, so the hold saved about ${mln(r.spend_avoided_uzs)} so'm of discounts. Welcome back goes out on ${esc(c.welcome_back || '')}.</div>`;
+  if (r.held != null) return `<div class="res"><b>7 days later:</b> ${fmt(r.held)} guests held (nothing sent while away); only ${pct(r.ordered_while_held)} ordered, so the hold saved about ${mln(r.spend_avoided_uzs)} so'm of discounts. Most welcome-backs go out on ${esc(c.welcome_back || '')}.</div>`;
   const mx = Math.max(r.ordered_treated, r.ordered_control, 0.01);
   return `<div class="res"><b>7 days later</b> <span class="small">(simulated)</span>: ${r.proven ? '<b class="good">✓ proven</b>' : '<span class="small">not proven yet (small group)</span>'} · +${r.lift_pp} pp (95% ${r.lift_ci95_pp[0]} … ${r.lift_ci95_pp[1]})${r.net_kept_uzs != null ? ` · kept ${mln(r.net_kept_uzs)} so'm` : ''}
     <div class="bars"><span>with offer (${fmt(r.treated)})</span><div class="bar t" style="width:${(r.ordered_treated / mx * 100).toFixed(1)}%"></div><span class="v">${pct(r.ordered_treated)}</span>

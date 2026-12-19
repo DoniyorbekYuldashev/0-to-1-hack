@@ -196,14 +196,18 @@ def detect_network_gap(d: dict) -> pd.DataFrame:
     q = r[r["quiet"] & r["net_ref"].isin(act.index)].copy()
     q["elsewhere"] = [[x for x in act[n] if x != rest] for n, rest in zip(q["net_ref"], q["restaurant"])]
     q = q[q["elsewhere"].map(len) > 0]
+    dish = _usual_dish(s, q[["net_ref", "restaurant"]])
     lv = price_levels(d)
     rows = []
     for t in q.itertuples():
+        prod, price = dish.get((t.net_ref, t.restaurant), (None, None))
         # where they still eat costs more (a comparable menu, dearer): price is not why they left, so no discount
         dearer = [x for x in t.elsewhere if lv.get(x) is not None and lv.get(x) > 1.0]
         no_cut = t.restaurant == s["home"] and len(dearer) == len(t.elsewhere)
         offer = ({"kind": "reminder", "level": 0.0, "note": "they pay more where they eat now: no discount"} if no_cut
                  else {"kind": "usual_dish", "level": 0.10, "note": "usual dish, an hour before usual time"})
+        if prod:
+            offer.update(product=prod, product_price=price)
         rows.append({"scenario": 3, "sender": t.restaurant, "net_ref": t.net_ref,
                      "money_30d": _money(t.gap, t.check), "gap_d": t.gap, "rec_d": t.rec, "check": t.check,
                      "reason": f"ordered here every {t.gap:.0f} days; now {t.rec:.0f} days; still orders at "
@@ -212,6 +216,24 @@ def detect_network_gap(d: dict) -> pd.DataFrame:
                                "active_elsewhere": len(t.elsewhere), "elsewhere_dearer": no_cut},
                      "offer": offer})
     return pd.DataFrame(rows)
+
+
+def _usual_dish(s: dict, pairs: pd.DataFrame) -> dict:
+    """Most ordered real dish per (net_ref, restaurant) and its median price there, for the given pairs."""
+    if pairs.empty:
+        return {}
+    rec = s["recent"]
+    o = rec.loc[rec["net_ref"].isin(set(pairs["net_ref"])), ["order_id", "net_ref", "restaurant"]]
+    it = s["items"][["order_id", "name", "family", "qty", "unit_price"]].merge(o, on="order_id")
+    if it.empty:
+        return {}
+    # a main dish (one with a family) beats a drink or a side; then the most money spent on it
+    it = it.assign(main=it["family"].notna(), spend=it["qty"] * it["unit_price"])
+    top = (it.groupby(["net_ref", "restaurant", "name"]).agg(main=("main", "max"), spend=("spend", "sum"))
+           .reset_index().sort_values(["main", "spend"], ascending=False).drop_duplicates(["net_ref", "restaurant"]))
+    price = it.groupby(["restaurant", "name"])["unit_price"].median()
+    return {(t.net_ref, t.restaurant): (t.name, int(price.get((t.restaurant, t.name), 0)) or None)
+            for t in top.itertuples()}
 
 
 def _home_price(s: dict, product: str) -> tuple[int, int, str | None]:

@@ -4,46 +4,66 @@
 
 ## Summary
 
-**Recommended main pitch: price-gap win-back.** It is your "competitor switch", told so that every word holds up: Refill sees a regular go quiet, knows what the rival charges for his usual dish, and wins him back for exactly the gap, proven against a control group. Refill does not claim to see him at the rival. That needs a Delever network with consent, and the demo shows it as simulated.
+**Revised on 19 December, night.** You confirmed that Delever supports cross-restaurant analysis, and asked for more scenarios of the same kind as yours. Five were added (7 to 11). They now come before the single-restaurant ones.
 
-| Rank | Scenario | Why |
-|---|---|---|
-| 1 | **Price-gap win-back** (your main) | Runs today on one restaurant plus public menus. Costs about 4,000 UZS per guest where a blanket 20% costs 8,000 |
-| 2 | **Taste match** (your plov example) | The strongest "only a network can do this" moment. Also the riskiest for Delever, and it starts with zero consented guests. A version inside one restaurant runs today |
-| 3 | **Quiet here, active elsewhere** | The engine is already built (`routines.py` network mode). It tells a restaurant which silent guests are still worth an offer |
-| 4 | **Bad order, then silence** | The best public evidence of the six, and it runs today. Refill knows why he left |
-| 5 | **Aggregator to own channel** | Money without a new order: the same order through a cheaper channel. It is Delever's own pitch |
-| 6 | **Lapsed guests, personal depth** | Already built. The baseline that makes the others believable |
+**Recommended main pitch: the switch card.** The agent sees a guest's orders move from one restaurant to another, compares the two sides (price, dish, delivery time, promo, check size), and sends the one offer that answers the reason. Your price switch is the headline case; the others are the same move with a different reason.
 
-Three findings change the plan:
+| Rank | # | Scenario | Why |
+|---|---|---|---|
+| 1 | 1 | **Price switch** (your main) | He moved to a cheaper place for the same dish. The code matches the gap: about 4,000 UZS, where a blanket 20% costs 8,000 |
+| 2 | 2 | **Taste match** (your plov example) | A new guest for a third restaurant. The strongest network moment, and the riskiest for Delever's clients |
+| 3 | 3 | **Quiet here, active elsewhere** (yours) | Tells a restaurant which silent guests are still worth an offer. The engine is built |
+| 4 | 7 | **Dish switch** (new) | The most common real form of your main scenario: he stayed, one dish left |
+| 5 | 9 | **Share slip** (new) | Catches him while he is still a guest. Its result, share of his orders, is a number only the network has |
+| 6 | 10 | **Promo raid** (new) | Shows who not to pay: three of four guests who try a rival's promo come back by themselves (planted rate) |
+| 7 | 8 | **Speed switch** (new) | He left over minutes, so the offer is delivery, and the owner learns which branch is slow |
+| 8 | 11 | **Trade-down** (new) | He moved to a cheaper plate. The offer is an item at his new price, with no discount |
+| extra | 4, 5, 6 | Bad order; aggregator to own channel; lapsed guests | One restaurant's data is enough. Already described, lower priority |
 
-- **Evos is not on Delever**, by public evidence. Oqtepa Lavash is claimed by Delever, with its current status unknown. So a switch to Evos cannot be observed by Delever or Refill (section B).
-- **MaxWay is not the expensive one.** It is cheaper than Evos on every item compared. Only Oqtepa Lavash is cheaper, by 1,000 to 3,000 UZS. The price-gap story is "MaxWay against Oqtepa Lavash", and the offer is small (section C).
-- **Using one restaurant's data for another needs the guest's consent to Delever and both restaurants' agreement.** A hashed phone is still personal data. PP-265 has been in force since 1 November 2026 (section D).
+Findings to keep in mind:
 
-The main open question for you is in section F.
+- **MaxWay is not the expensive one.** It is cheaper than Evos on every item compared. Only Oqtepa Lavash is cheaper, by 1,000 to 3,000 UZS. So the price offer is small, and for many switched guests price will not be the reason. That is why the switch card checks speed, promo, dish and check size too (section C).
+- **Which rivals the network sees is Delever's to say.** By public evidence, Evos runs its own system and Oqtepa Lavash is claimed by Delever (section B).
+- **Section D lists the rules the cross-restaurant route has to meet:** purpose of use, consent, sending hours (PP-265, in force since 1 November 2026), and what a restaurant may see about another.
+
+The open questions are in section F.
 
 ## A. The scenarios, ranked
 
 Every scenario is one move the agent makes without being asked: it spots a trigger in the data, sizes a personal offer, prepares the send list, and measures the result against a control group.
 
-The moves come in two kinds, and the difference matters for Delever (section D):
+**Update, 19 December, night.** You confirmed that Delever supports cross-restaurant analysis. So the cross-restaurant scenarios below are treated as real, not as a roadmap, and five more of that kind were added (7 to 11). In scenario 1, the cross-restaurant signal (condition 3) becomes the main trigger; conditions 1 and 2 remain the fallback for guests it cannot match.
 
-- **Win back your own guest** (scenarios 1, 3, 4, 5, 6). The restaurant talks to a guest who already ordered from it.
-- **Meet a new guest** (scenario 2). A restaurant reaches a guest who never ordered from it. This needs the guest's own agreement to network offers and the agreement of the restaurants whose data is used.
+The numbers are ids, not ranks.
 
-| Rank | Scenario | Your words | Kind | Runs on one restaurant's data today? |
+| Rank | # | Scenario | Idea | What the agent sees across restaurants | The offer |
+|---|---|---|---|---|---|
+| 1 | 1 | Price switch | Yours (main) | He stopped here and orders the same dish elsewhere for less | His dish at the rival's public price |
+| 2 | 2 | Taste match | Yours | The same dish from two restaurants, never from a third | A first-order code from the third |
+| 3 | 3 | Quiet here, active elsewhere | Yours | One of his usual restaurants is overdue | His usual dish, an hour before his usual time |
+| 4 | 7 | Dish switch | New | He still orders here, but one dish moved elsewhere | That dish as an add-on, at the matched price |
+| 5 | 9 | Share slip | New | He still orders here, but this restaurant's share of his orders is falling | A reward on his second order in 14 days |
+| 6 | 10 | Promo raid | New | He tried a rival during its promo | Nothing, unless he orders there again at full price |
+| 7 | 8 | Speed switch | New | He moved to a restaurant that reaches him faster | Free delivery or a timed pre-order, no price cut |
+| 8 | 11 | Trade-down | New | His check fell everywhere and he moved to a cheaper place | An item in his new price range, no discount |
+
+Scenarios 4, 5 and 6 (bad order, aggregator to own channel, lapsed guests) need only one restaurant's data. They stay in the file as extras.
+
+### One engine for the switch scenarios: the switch card
+
+Scenarios 1, 7, 8, 10 and 11 are the same move with different reasons. For each guest whose orders moved, the agent fills one card that compares the two sides, picks the largest difference, and sends the one offer that answers it.
+
+| Compared for one guest | Example here | Example there | Delever source | Leads to |
 |---|---|---|---|---|
-| 1 | Price-gap win-back | "Competitor switch" (main) | Win back | Yes, with public menu prices. Seeing the switch itself needs the network |
-| 2 | Taste match | "Plov from two restaurants, offer from a third" (second) | Meet new | Inside one restaurant: yes. Across restaurants: no, network and guest opt-in |
-| 3 | Quiet here, active elsewhere | "Usually orders from three restaurants, one is overdue" | Win back | No. Needs Delever data across restaurants |
-| 4 | Bad order, then silence | new | Win back | Yes |
-| 5 | Aggregator to own channel | new | Win back | Yes |
-| 6 | Lapsed guests, personal depth | "Lapsed guests" | Win back | Yes. Already built |
+| Price of the same dish family | 40,000 | 37,000 | `products[].price`; public menu | Scenario 1 or 7 |
+| Door-to-door minutes | 62 | 34 | `get_order_report.total_time` | Scenario 8 |
+| Was his first order there discounted | | yes | `discount_price`, discount names | Scenario 10 |
+| Average check | 58,000 before | 35,000 now | `order_amount` | Scenario 11 |
+| Share of his orders | 80% before | 40% now | `created_at` per restaurant | Scenario 9 |
 
-Scenarios 1 and 2 are in your order. Scenarios 3 to 6 are in mine, by how strong the story is against how real the data is.
+If nothing differs, the agent sends no offer and the bot asks him why. The owner sees the offer and the reason in plain words ("faster elsewhere"). He never sees the other restaurant's name or numbers (section D).
 
-### 1. Price-gap win-back (your "competitor switch")
+### 1. Price switch, or price-gap win-back (your "competitor switch")
 
 | | |
 |---|---|
@@ -85,7 +105,7 @@ Fields for scenario 1:
 | **Expected effect** | No public evidence exists on taste offers across restaurants. Inside one brand: at Rostic's, an offer on dishes from the guest's favourite category raised conversion by 1 point and the check by 3.3% against a control group ([Mindbox case](https://mindbox.ru/journal/cases/promo-rostics/)). Guests do shop around: loyalty members visit about 20 chains a year, the same as non-members ([Circana, via PMQ](https://www.pmq.com/restaurant-traffic-from-loyalty-programs-doubled-over-the-past-five-years-study-shows/)). For scale: a push or SMS to one-time buyers converts 5 to 8% in dark-kitchen cases without a control ([Secret Kitchen](https://mindbox.ru/journal/cases/reaktivacii-mobilnye-pushi-secret-kitchen/)). |
 | **How to measure** | Half of the eligible guests get no message. Results: first order at the third restaurant within 14 days, a second order within 30 days (a first order bought with a discount is worth little if he never returns), and orders at the first two restaurants in both groups. The last number shows the donors what the move cost them. |
 | **Feasibility** | Across restaurants: network only, and only for guests who opted in to network offers, so it starts from zero guests. Inside one restaurant it runs today: a guest who always orders lavash gets a personal offer on a dish that guests like him add (`patterns.py` already finds dish pairs). |
-| **Risks** | The biggest business risk of the six: two paying clients' data sends their guest to a third (section D). The guest has no relationship with the third restaurant, so the sender must be Delever under the guest's own consent. Guests may find it intrusive. A third restaurant can buy first orders that never repeat. |
+| **Risks** | The biggest business risk of all the scenarios: two paying clients' data sends their guest to a third (section D). The guest has no relationship with the third restaurant, so the sender must be Delever under the guest's own consent. Guests may find it intrusive. A third restaurant can buy first orders that never repeat. |
 
 ### 3. Quiet here, active elsewhere (your "usually orders from three restaurants, one is overdue")
 
@@ -144,11 +164,79 @@ Fields for scenario 1:
 | **Feasibility** | Today, on one restaurant. |
 | **Risks** | Least new: Delever already has a "sleeping guest" trigger with a promo code. The value is who gets which depth, and the proof. |
 
+### 7. Dish switch: "the lavash moved, the burger stayed" (new, cross-restaurant)
+
+| | |
+|---|---|
+| **Story** | A guest still orders a burger from MaxWay every week. Until October most of those orders also had a lavash. Now the lavash line is gone from his MaxWay orders, and a lavash shows up in his orders at another restaurant. Refill adds one code to his next burger order: the lavash at the price he pays there. |
+| **Trigger in the data** | A dish he had in at least half of his orders here goes quiet here while he keeps ordering here (the `dish` habit with status `gap` in `routines.py`). In the same weeks, the same dish family appears in his orders at another restaurant. |
+| **Fields** | `products[].product_id`, `products[].name`, `products[].price`, `products[].quantity` and `created_at` from `get_branch_orders_with_products`, in both restaurants. A dish-family map (new tool `dish_family`). The cross-restaurant guest key from Delever. |
+| **Offer** | The moved dish as an add-on to his usual order, at the other restaurant's public price minus 1,000 UZS. It is cheap for the restaurant: he is ordering anyway, so the basket only grows. `outreach.py` already has this message type ("add X to your next order"). |
+| **Expected effect** | No public test of this exact move. Nearest: at Rostic's, an offer on dishes from the guest's favourite category raised conversion by 1 point and the check by 3.3% against control ([Mindbox case](https://mindbox.ru/journal/cases/promo-rostics/)). A partial switch is far more common than a full one: guests visit about 20 chains a year ([Circana, via PMQ](https://www.pmq.com/restaurant-traffic-from-loyalty-programs-doubled-over-the-past-five-years-study-shows/)). |
+| **How to measure** | Control group. Result: the share of his orders here that contain the dish over the next 30 days, and the check size. |
+| **Risks** | He may have tired of the dish here, with price playing no part. The decoy group in the spec (dropped the dish everywhere) must get no offer. |
+
+### 8. Speed switch: "he left for the faster kitchen" (new, cross-restaurant)
+
+| | |
+|---|---|
+| **Story** | A guest's last three MaxWay deliveries took about an hour. He moved to a restaurant that reaches him in 30 minutes. The prices are the same. A discount would answer the wrong question, so Refill sends free delivery with a timed pre-order, and tells the owner which branch loses regulars to faster kitchens. |
+| **Trigger in the data** | He went quiet here and orders at another restaurant. His door-to-door time there is at least 15 minutes shorter than on his last orders here. The price gap on his dish is under 5%. |
+| **Fields** | `total_time`, `vendor_ready_time_amount` (kitchen), `courier_delivered_time_amount` (courier), `pre_order` from `get_order_report` with the `customer_id` filter, in both restaurants. `branch_id`, `get_branches.location`, `get_branches.delivery_time`. |
+| **Offer** | Free delivery, or a pre-order delivered at the time he chooses. No price cut. It is sent only after the branch's own times are back to normal, so he does not return to another slow order. |
+| **Expected effect** | After a late ride, customers spent 5 to 10% less, and a small credit sent at once won it back ([Halperin et al.](https://doi.org/10.1093/ej/ueab062), [Cohen et al.](https://doi.org/10.1287/mnsc.2021.3991)). In meal delivery, later deliveries went with fewer future orders, as a correlation ([Mao et al.](https://ssrn.com/abstract=3469015)). |
+| **How to measure** | Control group for the offer. For the owner: retention of regulars per branch against that branch's delivery minutes, before and after. |
+| **Risks** | If the kitchen stays slow, the offer makes things worse. On aggregator orders the courier time may be missing. One restaurant's delivery times are another's business data: the owner sees "faster elsewhere", never the other restaurant's minutes. |
+
+### 9. Share slip: "he is splitting" (new, cross-restaurant)
+
+| | |
+|---|---|
+| **Story** | A guest gave MaxWay four of his five fast-food orders a month. Over six weeks it became two of five. He never went silent, so no "sleeping guest" rule fires. Refill catches him now, while a small nudge still works. |
+| **Trigger in the data** | His total orders in the category stay level (within 20%), and this restaurant's share of them falls by 30 points or more against the six weeks before. He is still active here. |
+| **Fields** | `created_at` and `order_amount` per order in each restaurant, the `restaurant` column, and the cross-restaurant guest key. Dish families define the category. |
+| **Offer** | A reward on his second order within 14 days (free fries, or 10% off that order). It pays for coming back twice, which is the habit being lost. |
+| **Expected effect** | No public test of this exact move. The chance of an order falls the longer a guest stays away, so earlier contact is cheaper ([Neslin et al. 2013](https://doi.org/10.1007/s11747-012-0312-7)). Share is movable: a brand gets 8% of its loyalty members' visits against 4% for non-members ([Circana, via PMQ](https://www.pmq.com/restaurant-traffic-from-loyalty-programs-doubled-over-the-past-five-years-study-shows/)). |
+| **How to measure** | Control group. Result: this restaurant's share of his orders over the next 30 days. No single restaurant can measure this number; only the network can. |
+| **Risks** | Every member defends its share against every other, and the guest gets a message from each: one network cap per guest (section D). People whose total orders fell everywhere are not slipping away; they eat out less. |
+
+### 10. Promo raid: "tourist or defector?" (new, cross-restaurant)
+
+| | |
+|---|---|
+| **Story** | A rival runs "1+1" for a week, and 400 MaxWay regulars order there once. Most of them come back by themselves, so Refill sends them nothing. The few who order there a second time at full price get an offer. |
+| **Trigger in the data** | Step 1: his first-ever order at another restaurant carries a discount, during a week when that restaurant's discounted orders spike. He is marked "tourist" and nothing is sent. Step 2: a second order there within 14 days with no discount, while he is overdue here. He is marked "defecting". |
+| **Fields** | `discount_price`, `products[].discounts[].name`, `created_at`, `order_amount` from `get_branch_orders_with_products` in both restaurants. `patterns.py` already detects promo spikes inside one restaurant. |
+| **Offer** | Tourists: none. Defectors: the price-switch or dish-switch offer (scenarios 1 and 7). |
+| **Expected effect** | Supports waiting: Beijing delivery coupons raised daily spend by 12% while they ran, and the groups converged fully afterwards ([Chen et al. 2026](https://arxiv.org/abs/2507.01365)). A rival's answering discount erased most of a conquest coupon's effect ([Dubé et al. 2017](https://doi.org/10.1287/mksc.2017.1042)). Badly aimed retention offers raised churn in a field experiment ([Ascarza 2018](https://doi.org/10.1509/jmr.16.0163)). |
+| **How to measure** | Three groups: no message; a message to everyone who tried the rival; a message only to second-order guests. Result: cost per guest kept after 30 days. |
+| **Risks** | Waiting loses a few guests who would have stayed with a quick offer. The owner must never see the rival's promo results, only his own guests' flags. |
+
+### 11. Trade-down: "he moved to a cheaper plate" (new, cross-restaurant)
+
+| | |
+|---|---|
+| **Story** | A guest used to order 58,000 UZS combos. Now his orders, everywhere, are single items around 35,000, and most are at a cheaper place. His taste did not change; his budget did. A percentage off a combo he no longer buys will not bring him back. Refill shows him what MaxWay sells in his new range: the medium lavash at 35,000. |
+| **Trigger in the data** | His average check across all restaurants fell by 25% or more over six weeks, his orders moved toward cheaper items or a cheaper restaurant, and he is quiet or slipping here. |
+| **Fields** | `order_amount`, `products[].price`, `products[].name` in each restaurant. `get_menu_products` for this restaurant's items in his new price range. |
+| **Offer** | An existing item or small set in his new price range, with no discount. This is "see what price he moved to" taken literally. |
+| **Expected effect** | No public test of this exact move. The setting is real: 29% of US foodservice visits now come with a deal, the highest share in 50 years ([Circana, via Restaurant Business](https://www.restaurantbusinessonline.com/financing/huge-percentage-us-consumers-are-dining-deal)). A value item keeps its margin; a discount on the old combo does not. |
+| **How to measure** | Control group. Result: orders here within 14 days, and margin per order. |
+| **Risks** | Showing a cheaper item to a guest who would have bought the combo. The offer goes only to guests whose check already fell everywhere. |
+
+### More of the same family (not specified yet)
+
+| Idea | Trigger across restaurants | Why it waits |
+|---|---|---|
+| Rescue order | His usual restaurant is closed, or his dish is on its stop list, or it cancelled his order. Another restaurant that sells the dish offers it within the hour | Needs live data. The sync today is a batch that takes 15 to 25 minutes |
+| Occasion split | Lunch here, dinner at another restaurant. An evening offer on what he eats there | A variant of scenario 3, by time of day |
+| Taste twin | Guests who order like this restaurant's best regulars, but never ordered here | A wider form of scenario 2, with the same risk for the donors |
+| New branch nearby | A network restaurant opens near a branch, and that branch's regulars try it | Needs branch opening dates |
+
 ### Considered and left out
 
-| Idea | Why it is not in the six |
+| Idea | Why it is not in the list |
 |---|---|
-| A rival opens a branch nearby | A good signal for scenario 1 (a branch's regulars go quiet after a public opening date), but branch openings have no clean public feed. Keep as a later input to `price_watch` |
 | Family or group orders | The party size sits in the order comment, which Refill drops as personal data. Basket size is a weak stand-in |
 | Price-sensitive switcher | Not a separate move: it is the "discount habit" input that sizes the offer in scenarios 1 and 6 |
 | Quiet-hours offers | Paused by your decision |
@@ -168,7 +256,9 @@ Do not use: "acquiring a guest costs 5 times more than keeping one", "5% more re
 
 ## B. Can anyone see that a guest went to a rival?
 
-**Short answer.**
+**Update, 19 December, night.** You confirmed that Delever supports cross-restaurant analysis. This section stays as the record of what an outsider can verify from public sources. Which restaurants and which orders the cross-restaurant view covers is for Delever to say (section F).
+
+**Short answer from public sources.**
 
 - From MaxWay's own data: no. Refill sees a guest go quiet. It never sees where he went.
 - Delever could see it only when three things hold together: the rival is also on Delever, the guest ordered through the rival's own channel with a phone number, and both restaurants and the guest agreed to it.
@@ -295,6 +385,8 @@ The prices were read once, at one central location, by a research pass. Re-check
 
 This is background research, not legal advice. The primary texts were read on lex.uz on 2026-12-19. "Reading" marks my interpretation where no official clarification exists.
 
+**Update, 19 December, night.** You said Delever has an established way to run cross-restaurant analysis. D1 and D4 are the checklist that way has to meet. In D2, "No" means "not without that basis".
+
 ### D1. What the law says
 
 | Rule | What it means for Refill | Source |
@@ -322,6 +414,7 @@ This is background research, not legal advice. The primary texts were read on le
 | 4 Bad order | Yes | Treat the apology with a gift as advertising: consent and hours apply |
 | 5 Aggregator to own channel | Yes | A printed insert carries no personal data. Check the aggregator contract |
 | 6 Lapsed guests | Yes | The restaurant's own consent |
+| 7 to 11 (dish switch, speed switch, share slip, promo raid, trade-down) | No | The same as the network signal in scenario 1. The message comes from the restaurant he already orders from, which makes these easier than scenario 2 |
 
 ### D3. Business risk for Delever
 
@@ -370,7 +463,7 @@ You read this and choose the scenarios. No data and no code exist for it yet. Ea
 | Key | Name in the data | Role in the story | Branches | Prices against home | Aggregator share of orders (set by us) |
 |---|---|---|---|---|---|
 | home | Demo Burger (simulated) | The restaurant Refill works for. MaxWay-shaped: fast food, many branches, mostly aggregator orders | 6 | base | 70% |
-| B | Chain B (simulated) | Fast-food rival with cheaper lavash and combos. Scenario 1 | 5 | lavash 8% cheaper, burger 6% cheaper, combos the same at list price, one coupon combo 12% cheaper | 65% |
+| B | Chain B (simulated) | Fast-food rival with cheaper lavash and faster delivery in two areas. Scenarios 1 and 7 to 11 | 5 | lavash 8% cheaper, burger 6% cheaper, combos the same at list price, one coupon combo 12% cheaper | 65% |
 | C | Chain C (simulated) | Plov and national food, large. Scenarios 2 and 3 | 4 | different menu | 50% |
 | D | Chain D (simulated) | Plov and national food, mid-size. Scenarios 2 and 3 | 3 | different menu | 50% |
 | E | Chain E (simulated) | Small plov restaurant that wants new guests. Scenario 2 only | 2 | plov priced between C and D | 40% |
@@ -383,10 +476,10 @@ The fixture already answers `get_restaurant`, `get_branches`, `get_sources`, `ge
 
 | Addition | Fields | Needed for |
 |---|---|---|
-| A `restaurant` column on synced orders | Filled once per tenant during sync, from `get_restaurant` | Scenarios 1, 2, 3. `routines.py` switches to network mode when this column holds more than one restaurant |
-| A network guest key | `net_ref = "net_" + HMAC(network salt, phone)`, computed in memory before the phone is dropped | Scenarios 1, 2, 3. Today `guest_ref` is a hash of `client_id`, and `client_id` differs per restaurant, so it cannot join two restaurants |
+| A `restaurant` column on synced orders | Filled once per tenant during sync, from `get_restaurant` | Scenarios 1, 2, 3 and 7 to 11. `routines.py` switches to network mode when this column holds more than one restaurant |
+| A network guest key | `net_ref = "net_" + HMAC(network salt, phone)`, computed in memory before the phone is dropped | Scenarios 1, 2, 3 and 7 to 11. Today `guest_ref` is a hash of `client_id`, and `client_id` differs per restaurant, so it cannot join two restaurants |
 | A network opt-in flag per person | Not a Delever field today. In the fixture: a made-up flag "agreed to offers from partner restaurants" | Scenario 2. Without it a guest gets no message from a restaurant he never ordered from |
-| `get_order_report` | `id`, `delivery_type`, `source`, `payment_type`, `order_amount`, `discounts`, `discount_price`, `created_at` (DD.MM.YYYY HH:MM:SS), `vendor_accepted_time_amount`, `vendor_ready_time_amount`, `courier_delivered_time_amount`, `total_time`, `status` | Scenario 4. `sync.py` does not read this tool today |
+| `get_order_report` | `id`, `delivery_type`, `source`, `payment_type`, `order_amount`, `discounts`, `discount_price`, `created_at` (DD.MM.YYYY HH:MM:SS), `vendor_accepted_time_amount`, `vendor_ready_time_amount`, `courier_delivered_time_amount`, `total_time`, `status` | Scenarios 4 and 8, for every restaurant. `sync.py` does not read this tool today |
 | `get_menu_products` with full price fields | `price`, `hall_price`, `base_price`, `aggregators: {source_id: price}`, `type` | Scenario 5 (own price against aggregator price, where a gap exists) and `delever_price_gap` |
 
 Two honest limits go into the data on purpose:
@@ -398,7 +491,7 @@ Two honest limits go into the data on purpose:
 
 | Item | Value (set by us) |
 |---|---|
-| People | 10,000 |
+| People | 14,000 (about 6,700 of them in planted groups and decoys, if all eleven scenarios are chosen) |
 | Restaurants a person orders from | one: 45%, two: 35%, three or more: 20% |
 | Client id | A different `client_id` in each restaurant, as in a multi-tenant system (assumption; see the open questions) |
 | Phone | One fake phone per person, the same in every restaurant. This is what makes the hashed key match |
@@ -412,8 +505,8 @@ Two honest limits go into the data on purpose:
 | Item | Value (set by us) | Source of the shape |
 |---|---|---|
 | Period | 90 days, ending today | 60 days give a rhythm; 30 more give room for a habit to break |
-| Orders | about 110,000 in total: home 45,000, B 25,000, C 18,000, D 14,000, E 8,000 | Sized for the laptop |
-| Order lines | about 300,000 | 1 to 3 dishes plus packaging |
+| Orders | about 125,000 in total: home 52,000, B 33,000, C 18,000, D 14,000, E 8,000 | Sized for the laptop |
+| Order lines | about 340,000 | 1 to 3 dishes plus packaging |
 | Rhythm | Per person and restaurant, a gap between orders with a median of 9 days (range 3 to 30). 20% of people order once and never return | Fixture: 5 to 18 days, 20% one-time |
 | Check | Average 70,000 to 85,000 UZS. Group orders (4 or more dishes, 150,000 to 300,000 UZS) are 6% of weekend evening orders | Dish prices from section C |
 | Hours | The fixture's hourly curve: peaks at 12-13 and 19-20, a tail to 03:00, closed 04-09. Plov restaurants peak at lunch only | `fixture.py` HOURLY |
@@ -437,6 +530,11 @@ Each group comes with decoys, so a rule that fires on everyone fails visibly.
 | **4. Bad order, then silence** | 150 home regulars with a rhythm of 6 to 10 days | Between days 62 and 80, their last order is bad: 100 arrive in 85 to 120 minutes, 50 are cancelled by the restaurant. 70% of them never order again | Usual check 60,000 to 90,000. Half are reachable | 150 regulars with one equally late order who keep ordering. Normal churn without a bad order continues at the base rate |
 | **5. Aggregator to own channel** | 200 aggregator regulars who used the bot or app at least once (reachable), and 300 who never did | Steady orders every 6 to 10 days, all through an aggregator in the last 30 days. Includes the 45 "moved from bot to aggregator" guests the fixture already plants | Usual dish 39,000 on both channels (no markup at home). Gift on the first own-channel order: 6,000 UZS. Commission 20% (the current setting in `offers.py`) | 200 own-channel regulars who never left |
 | **6. Lapsed guests, personal depth** | 300 lapsed guests in three hidden types, 100 each | The last order is 3 to 6 times the guest's own rhythm ago | Type "full-price regular": never used a discount. Type "discount hunter": ordered only on promo days. Type "long gone": 60 or more days silent, one or two orders in total | The 150 slow regulars from scenario 1 serve as the decoy for a fixed "14 days silent" rule |
+| **7. Dish switch** | 300 home regulars who order a burger weekly and add a lavash to 60% or more of those orders | Until day 55 both dishes at home. After that the burger orders continue at home with no lavash, and a lavash order appears at Chain B every 7 to 10 days | Home lavash 39,000, Chain B lavash 36,000. 60% reachable | 200 who dropped the lavash everywhere (no offer: price played no part). 200 who keep both dishes at home |
+| **8. Speed switch** | 200 home regulars in the areas of two home branches | From day 45 those two branches deliver in 60 to 70 minutes, up from 40. By day 60 these guests order from Chain B, which reaches them in 30 to 35 minutes | Their usual dish is a burger at the same price in both restaurants, so price explains nothing | 200 regulars in the same two areas who stay. 150 who moved to Chain B from fast home branches (a price switch, which must get the scenario 1 offer) |
+| **9. Share slip** | 300 people who order about five times a month in the category | Weeks 1-6: four of five orders at home, one at Chain B. Weeks 7-13: two of five at home, three at Chain B. The total stays level and they never go silent at home | Same dishes and checks throughout | 200 whose orders fell everywhere (they eat out less). 200 steady splitters who were always half and half |
+| **10. Promo raid** | 400 home regulars who place one discounted order at Chain B during its "1+1" week (days 70 to 76) | 300 "tourists" return to their home rhythm and never order at Chain B again. 100 "defectors" order at Chain B again at full price within 14 days and stop at home | The promo order carries a line discount named "1+1". The second order carries none | The tourists are the decoys: a rule that messages all 400 wastes three offers in four |
+| **11. Trade-down** | 200 home regulars with combo checks of 55,000 to 65,000 | From day 45 their checks are 30,000 to 38,000 everywhere: 70% of their orders at Chain B on single items, 30% at home on a medium lavash | Home has items in the new range: medium lavash 34,000, mini box 32,000 | 150 with a steady high check who moved to Chain B (a price switch, not a trade-down: a value item is the wrong offer for them) |
 
 ### E7. What Refill should report on this data (the test of the spec)
 
@@ -448,6 +546,11 @@ Each group comes with decoys, so a rule that fires on everyone fails visibly.
 | 4 | 150 guests flagged "bad last order, silent since". The 150 decoys are flagged "late once, still ordering" and get no offer |
 | 5 | 200 reachable guests with the commission lost per month, and 300 marked "not reachable: bag insert only" |
 | 6 | Three different offers: a reminder with no discount, the smallest discount or none, and no contact |
+| 7 | 300 guests with "dish moved" and an add-on offer on the lavash. The 200 who dropped the dish everywhere get none |
+| 8 | 200 guests with the reason "faster elsewhere" and no price offer. Two home branches flagged for slow delivery. The 150 price switchers are routed to scenario 1 |
+| 9 | 300 guests flagged as slipping while still active. The 200 who eat out less and the 200 steady splitters are not flagged |
+| 10 | 400 guests marked "tourist" in the promo week with nothing sent. Two weeks later 100 of them are marked "defecting" and get an offer |
+| 11 | 200 guests offered an item in their new price range with no discount. The 150 high-check switchers get the price offer |
 
 ### E8. Optional: a hidden response, to demo "measured against control"
 
@@ -461,6 +564,11 @@ Each group comes with decoys, so a rule that fires on everyone fails visibly.
 | 4 Bad order | 5% | 8% | 12% (apology and free delivery, sent the next morning) |
 | 5 Own channel | 3% move by themselves | 9% move | 12% move (a 6,000 UZS gift on the first own-channel order) |
 | 6 Lapsed | full-price regular 9%, hunter 14%, long gone 1% | 12%, 22%, 2% | reminder 11%; hunter held to 10% off 17%; long gone not contacted |
+| 7 Dish switch | 7% add the dish again within 30 days | 12% | 18% (the dish as an add-on at the matched price) |
+| 8 Speed switch | 5% return in 14 days | 7% (a discount does little here) | 13% (free delivery with a timed pre-order) |
+| 9 Share slip | home share stays at 40% | rises to 46% | rises to 52% (reward on the second order in 14 days) |
+| 10 Promo raid | tourists: 85% return by themselves; defectors: 8% | tourists 87%, defectors 14% | defectors only, 16%; the tourists get nothing, which saves 300 offers |
+| 11 Trade-down | 6% order at home in 14 days | 9% | 14% (an item in the new price range, no discount) |
 
 At these rates and group sizes, scenario 1 can show that price-match beats no offer (15% against 6% with 96 guests per group). It cannot show that price-match beats the generic code (15% against 11%): that needs about four times more guests. The demo should say so; it is what a single restaurant would see.
 
@@ -476,35 +584,40 @@ Existing tools are in `qayt/qayt/tools/delever_tools.py`.
 | 4 Bad order | none | `delever_service_incidents`: late and cancelled orders, and guests whose last order was bad. A new goal `recovery`. Needs `get_order_report` in the sync (already on the read-only allowlist in `guard.py`) |
 | 5 Own channel | `delever_patterns` (aggregator against own), `delever_plan_offers(goal="direct")` | `delever_channel_gap`: own price against aggregator price per dish, from `get_menu_products.aggregators` |
 | 6 Lapsed | `delever_segments`, `delever_plan_offers(goal="winback")`, `delever_measure` | nothing |
+| 7 Dish switch | `delever_routines` (the `dish` habit with status `gap`), the add-on message in `outreach.py` | `switch_card`: for one guest, compares here and elsewhere on price, minutes, discount, check and share, and names the main reason. Shared by scenarios 1, 7, 8, 10 and 11. `dish_family` |
+| 8 Speed switch | none | `switch_card`. `delever_delivery_times`: door-to-door minutes per branch and area. Needs `get_order_report` in the sync |
+| 9 Share slip | none | `network_share`: this restaurant's share of a guest's category orders, now and before. A new goal `share` |
+| 10 Promo raid | `delever_patterns` (promo spikes inside one restaurant) | `switch_card`. `network_promo_watch`: marks first discounted orders elsewhere as "tourist" and second full-price orders as "defecting" |
+| 11 Trade-down | none | `switch_card`. `delever_value_items`: this restaurant's items in a given price range, from `get_menu_products` |
 
 One place needs a language model: matching dishes across menus ("Лаваш говяжий" and "Mol go'shtli lavash" are the same family) for `price_watch` and `dish_family`. Everything else is counting.
 
 ## F. Open questions
 
-**The main one, for you.** How should the demo show scenario 1?
+**The main one, for you: which scenarios get data?**
 
-| Option | What the jury sees | Trade-off |
-|---|---|---|
-| A. Inferred (recommended) | "He went quiet, his lavash costs 3,000 more than at the rival, here is his code." The network signal appears as one labelled, simulated extra | Every claim is true today. Less dramatic |
-| B. Network first | "We see he moved to Chain B." All of it on simulated restaurants | More dramatic. The first question will be "is Evos on Delever?", and the answer is no |
+| Option | Scenarios | Restaurants to generate | Note |
+|---|---|---|---|
+| A. The switch family (recommended) | 1, 7, 9, 10, plus 3 at no extra cost | Home and Chain B (and Chains C and D for scenario 3) | One story on stage: the switch card. Four reasons, four different offers |
+| B. Switch family plus plov | Option A plus 2 | All five | Adds your second scenario. Needs three plov restaurants |
+| C. Everything | 1 to 11 | All five | The largest build. About 6,700 planted guests |
 
-Your answer decides which planted groups to generate first: option A needs groups 1, 4, 5 and 6 on one restaurant; option B needs the full five-restaurant network.
-
-**For you, the second decision.** Which scenarios get data? My suggestion: 1, 2, 3 and 4. Scenarios 5 and 6 are already covered by groups the fixture plants today.
+Scenarios 8 and 11 can join option A later: they use the same two restaurants.
 
 **For Delever (Fakhriddin).**
 
-1. Is Oqtepa Lavash still a Delever client, and which other fast-food brands are?
-2. What is an aggregator guest's client id built from: a real phone, a relay number, or the aggregator's own id? This decides whether aggregator guests can ever be matched across restaurants.
-3. Is `client_id` separate per restaurant, or shared across Delever?
-4. Does Delever store a guest's consent to offers, per channel? Is there any consent given to Delever itself, not to a restaurant?
-5. In `get_order_report`, can a cancellation by the restaurant be told apart from one by the guest? Are courier times present on aggregator orders?
-6. Do MaxWay's aggregator contracts allow a printed insert in the bag?
+1. Which restaurants are inside the cross-restaurant view? Is any fast-food rival of MaxWay among them?
+2. What joins a guest across restaurants: the phone, or one shared client id?
+3. Are aggregator orders joined too? The public Yandex Eats documentation says no guest id is passed and the phone is usually a relay number.
+4. Per guest, can the agent read the other restaurant's dish, price and delivery minutes, or only a flag ("orders elsewhere")? The switch card needs the first; scenario 3 works with the second.
+5. Under which consent do guests receive an offer that was triggered by their orders at another restaurant? Who is the sender?
+6. In `get_order_report`, can a cancellation by the restaurant be told apart from one by the guest? Are courier times present on aggregator orders?
 
 ## How this was made, and its limits
 
 - Four research passes on 2026-12-19: Delever's clients and aggregator data, public menu prices, Uzbek law, and effect evidence. The repo files named in the brief were read; none was changed.
+- Scenarios 7 to 11 were added after the research passes. Their evidence rows reuse sources already collected; no new search was run for them.
 - The legal section is a reading of the primary texts on lex.uz, not legal advice. Points marked "reading" have no official clarification.
 - Prices were read once, at one central Tashkent location.
-- Evidence comes mostly from other countries and other industries (cinemas, ride-hailing, grocery, telecom). The closest to home are the Mindbox cases with control groups. No public study tests scenarios 1, 2 or 3 as described here; the first real control group at one restaurant will say more than any of them.
+- Evidence comes mostly from other countries and other industries (cinemas, ride-hailing, grocery, telecom). The closest to home are the Mindbox cases with control groups. No public study tests the cross-restaurant scenarios as described here; the first real control group will say more than any of them.
 - No real MaxWay business number and no customer data is in this file.

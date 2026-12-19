@@ -118,12 +118,13 @@ code { font-size: 12px; }
 </div>
 
 <div id="simbanner" class="simbanner" style="display:none"><b>Simulated network:</b> invented restaurants, guests and numbers.
-  Demo Burger and Chains B to E do not exist; the 7-day results come from invented response rates.</div>
+  Demo Burger and Chains B, C, D, E and F do not exist; the 7-day results come from invented response rates.</div>
 
 <div id="scen" style="display:none">
   <div class="sc-head"><h2>Seven scenarios: why a guest went quiet, and what to send</h2>
     <div class="legend"><span><i style="background:var(--series-1)"></i>order here</span><span><i style="background:var(--series-2)"></i>order elsewhere (not named)</span><span>large dot = big order</span></div></div>
   <p class="desc" id="scdesc"></p>
+  <div class="card" style="padding:10px 14px"><table id="nettab"></table></div>
   <div class="scgrid" id="scgrid"></div>
 </div>
 
@@ -176,7 +177,9 @@ code { font-size: 12px; }
 <script>
 const $ = s => document.querySelector(s);
 const fmt = v => v == null ? '—' : Math.round(v).toLocaleString('ru-RU').replace(/,/g, ' ');
-const mln = v => v == null ? '—' : (Math.abs(v) >= 1e6 ? (v / 1e6).toFixed(2).replace('.', ',') + ' mln' : fmt(v));
+const mln = v => v == null ? '—' : Math.abs(v) >= 1e9 ? (v / 1e9).toFixed(2).replace('.', ',') + ' mlrd'
+  : Math.abs(v) >= 1e8 ? fmt(Math.round(v / 1e6)) + ' mln'
+  : Math.abs(v) >= 1e6 ? (v / 1e6).toFixed(1).replace('.', ',') + ' mln' : fmt(v);
 const pct = v => v == null ? '—' : Math.round(v * 100) + '%';
 const esc = s => String(s ?? '').replace(/[&<>]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;'}[c]));
 const tile = (l, v, n, cls) => `<div class="tile"><div class="label">${l}</div><div class="value ${cls || ''}">${v}</div>${n ? `<div class="note">${n}</div>` : ''}</div>`;
@@ -273,11 +276,11 @@ function resultHtml(c) {
 
 function extraLine(c) {
   const g = c.groups || {};
-  if (c.id === 1 && c.coverage) return `${fmt(g.price_ladder)} get a price ladder · ${fmt(g.rival_dearer_reminder)} only a reminder (the rival is now dearer). Of ${fmt(c.coverage.quiet_regulars)} quiet regulars, the seven scenarios explain ${fmt(c.coverage.explained_any)}; ${fmt(c.coverage.unlinkable)} of the rest order only via aggregators here (no phone, no link), so Refill says it does not know.`;
+  if (c.id === 1 && c.coverage) return `${fmt(g.price_ladder)} get a price ladder · ${fmt(g.rival_dearer_reminder)} only a reminder: where they eat now costs more, so price is not why they left. Of ${fmt(c.coverage.quiet_regulars)} quiet regulars, the seven scenarios explain ${fmt(c.coverage.explained_any)}; ${fmt(c.coverage.unlinkable)} of the rest order only via aggregators here (no phone, no link), so Refill says it does not know.`;
   if (c.id === 2) return `For ${esc((c.sender || '').replace(' (simulated)', ''))}: ${fmt(c.eligible)} nearby guests who agreed to partner offers · ${fmt(c.blocked_no_consent)} left out (no consent) · ${fmt(c.outside_area)} too far · donors never named.`;
-  if (c.id === 3 && c.by_restaurant) return 'Seen by: ' + Object.entries(c.by_restaurant).map(([k, v]) => `${esc(k.replace(' (simulated)', ''))} ${fmt(v)}`).join(' · ') + ' (each restaurant sees only its own quiet guests).';
+  if (c.id === 3 && c.by_restaurant) return 'Seen by: ' + Object.entries(c.by_restaurant).map(([k, v]) => `${esc(k.replace(' (simulated)', ''))} ${fmt(v)}`).join(' · ') + ' (each restaurant sees only its own quiet guests).' + (c.rival_dearer ? ` ${fmt(c.rival_dearer)} now eat only where it costs more: a reminder, no discount.` : '');
   if (c.id === 12) return `${fmt(g.near_branch)} near another branch (free delivery) · ${fmt(g.out_of_reach)} out of reach · ${fmt(g.other_city)} in another city: nothing sent, ${mln(c.money_lost_30d - c.money_30d)} so'm a month written off honestly.`;
-  if (c.id === 16 && c.branch_losses && c.branch_losses.length) return '<b>For the owner:</b> ' + esc(c.branch_losses[0].text) + '.';
+  if (c.id === 16 && c.branch_losses && c.branch_losses.length) return '<b>For the owner:</b> ' + esc(c.branch_losses[0].text) + '.' + (c.rival_dearer ? ` ${fmt(c.rival_dearer)} of them pay more for it there, so they get no code at any step.` : '');
   if (c.id === 14) return `${fmt(g.two_rhythms)} order big here · ${fmt(g.big_elsewhere)} take the big table elsewhere · ${fmt(g.new_year)} ordered a New Year table last year.`;
   if (c.id === 21) return `${fmt(g.left_early)} already away · ${fmt(g.still_here)} still ordering, leaving 21 Dec.`;
   return '';
@@ -308,7 +311,9 @@ async function scenarios() {
   $('#scen').style.display = '';
   $('#scgoals').disabled = false;
   const tot = r.scenarios.reduce((a, c) => a + (c.id === 21 ? 0 : c.money_30d), 0);
-  $('#scdesc').innerHTML = `Refill asks three questions about every quiet guest: did they go to a rival, did their life change, did we change something? Across five restaurants it found the reason for ${fmt(r.scenarios.reduce((a, c) => a + c.guests, 0))} guests, about ${mln(tot)} so'm a month. Each gets a different offer, or none; half of each small group gets nothing, to measure.`;
+  $('#scdesc').innerHTML = `Refill asks three questions about every quiet guest: did they go to a rival, did their life change, did we change something? Across ${(r.restaurants || []).length || 'all'} restaurants it found the reason for ${fmt(r.scenarios.reduce((a, c) => a + c.guests, 0))} guests, about ${mln(tot)} so'm a month. Each gets a different offer, or none; half of each small group gets nothing, to measure.`;
+  $('#nettab').innerHTML = '<tr><th>restaurant (all simulated)</th><th>type</th><th class="num">branches</th><th class="num">orders, 90 days</th><th class="num">guests</th><th class="num">menu price vs Demo Burger</th></tr>' +
+    (r.restaurants || []).map(x => `<tr><td>${x.home ? '<b>' : ''}${esc(x.restaurant.replace(' (simulated)', ''))}${x.home ? '</b> (Refill works here)' : ''}</td><td>${esc(x.type)}</td><td class="num">${x.branches}</td><td class="num">${fmt(x.orders)}</td><td class="num">${fmt(x.guests)}</td><td class="num">${x.home ? '—' : x.price_vs_home == null ? 'other cuisine' : (x.price_vs_home < 1 ? '' : '+') + Math.round((x.price_vs_home - 1) * 100) + '%'}</td></tr>`).join('');
   $('#scgrid').innerHTML = r.scenarios.map(c => scCard(c, r.as_of)).join('');
   document.querySelectorAll('.tl').forEach(tl => {
     const tip = tl.querySelector('.tip');

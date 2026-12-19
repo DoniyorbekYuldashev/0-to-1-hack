@@ -27,6 +27,7 @@ from __future__ import annotations
 import json
 import math
 from datetime import date, datetime, timedelta
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -71,7 +72,7 @@ def _prep(d: dict) -> dict:
     o = net["orders"]
     o = o[(o["status"] == "finished") & ~o["guest_pseudo"].astype(bool)].copy()
     o["day"] = pd.to_datetime(o["business_day"])
-    it = P.real_items(net["items"]).drop(columns=["restaurant"], errors="ignore").copy()
+    it = P.real_items(net["items"]).rename(columns={"restaurant": "rest_i"}).copy()   # rest_i: the line's restaurant
     it["family"] = it["name"].map(family)
     br = net["branches"].set_index("branch_id")
     o["branch_name"] = o["branch_id"].map(br["name"])
@@ -127,6 +128,53 @@ def _money(gap, check) -> float:
     return float(30.0 / max(gap, 2) * check)
 
 
+def price_levels(d: dict) -> dict[str, float | None]:
+    """Each restaurant's menu price against the home menu, over the dish families both sell (None: nothing shared).
+
+    From net_menu (own-channel prices). 0.93 means 7% cheaper than home; 1.10 means 10% dearer.
+    """
+    s = _prep(d)
+    if "levels" in s:
+        return s["levels"]
+    m = d["net"].get("menu")
+    out: dict[str, float | None] = {}
+    if m is not None and len(m):
+        m = m.assign(family=m["name"].map(family))
+        fam = m.dropna(subset=["family"]).groupby(["restaurant", "family"])["price"].median()
+        home = fam.get(s["home"])
+        for r in m["restaurant"].unique():
+            if home is None or r not in fam.index.get_level_values(0):
+                out[r] = None
+                continue
+            mine = fam[r]
+            shared = [f for f in mine.index if f in home.index]
+            out[r] = round(float(np.mean([mine[f] / home[f] for f in shared])), 3) if shared else None
+    s["levels"] = out
+    return out
+
+
+def restaurants(d: dict | None = None) -> list[dict]:
+    """One row per restaurant of the network: type, branches, orders (90 days), guests, price level vs home."""
+    d = d or P.load()
+    s = _prep(d)
+    lv = price_levels(d)
+    o = s["recent"] if "recent" in s else d["net"]["orders"]
+    allo = d["net"]["orders"]
+    allo = allo[allo["period"] == "recent"]
+    br = d["net"]["branches"]
+    rows = []
+    for r in allo["restaurant"].unique():
+        x = allo[allo["restaurant"] == r]
+        fams = set(s["items"].loc[s["items"]["order_id"].isin(set(x["order_id"].head(5000))), "family"].dropna())
+        kind = "fast food" if fams & {"lavash", "burger", "shaurma"} else "plov house"
+        rows.append({"restaurant": r, "home": r == s["home"], "type": kind,
+                     "branches": int((br["restaurant"] == r).sum()), "orders": int(len(x)),
+                     "guests": int(x.loc[~x["guest_pseudo"].astype(bool), "guest_ref"].nunique()),
+                     "price_vs_home": 1.0 if r == s["home"] else lv.get(r)})
+    order = {RESTAURANTS[k]: i for i, k in enumerate(RESTAURANTS)}
+    return sorted(rows, key=lambda x: order.get(x["restaurant"], 99))
+
+
 # ------------------------------------------------------------------------------------------------ detectors
 
 def detect_network_gap(d: dict) -> pd.DataFrame:
@@ -137,7 +185,8 @@ def detect_network_gap(d: dict) -> pd.DataFrame:
     r["rec"] = (s["asof"] - r["last"]).dt.total_seconds() / 86400
     cv = o.drop_duplicates(["net_ref", "restaurant", "day"]).sort_values("created_at")
     cv = cv.assign(g=cv.groupby(["net_ref", "restaurant"])["created_at"].diff().dt.total_seconds() / 86400)
-    cv = cv.groupby(["net_ref", "restaurant"])["g"].agg(lambda x: x.std() / x.mean() if x.count() >= 2 and x.mean() else 9)
+    st = cv.groupby(["net_ref", "restaurant"])["g"].agg(["count", "mean", "std"])
+    cv = pd.Series(np.where((st["count"] >= 2) & (st["mean"] > 0), st["std"] / st["mean"], 9.0), index=st.index)
     r["cv"] = r.set_index(["net_ref", "restaurant"]).index.map(cv)
     # a habit has a rhythm: regular gaps (not a random split between two places), overdue by 2x its own gap
     gap = r["gap"].fillna(14).clip(lower=2)
@@ -147,24 +196,38 @@ def detect_network_gap(d: dict) -> pd.DataFrame:
     q = r[r["quiet"] & r["net_ref"].isin(act.index)].copy()
     q["elsewhere"] = [[x for x in act[n] if x != rest] for n, rest in zip(q["net_ref"], q["restaurant"])]
     q = q[q["elsewhere"].map(len) > 0]
+    lv = price_levels(d)
     rows = []
     for t in q.itertuples():
+        # where they still eat costs more (a comparable menu, dearer): price is not why they left, so no discount
+        dearer = [x for x in t.elsewhere if lv.get(x) is not None and lv.get(x) > 1.0]
+        no_cut = t.restaurant == s["home"] and len(dearer) == len(t.elsewhere)
+        offer = ({"kind": "reminder", "level": 0.0, "note": "they pay more where they eat now: no discount"} if no_cut
+                 else {"kind": "usual_dish", "level": 0.10, "note": "usual dish, an hour before usual time"})
         rows.append({"scenario": 3, "sender": t.restaurant, "net_ref": t.net_ref,
                      "money_30d": _money(t.gap, t.check), "gap_d": t.gap, "rec_d": t.rec, "check": t.check,
                      "reason": f"ordered here every {t.gap:.0f} days; now {t.rec:.0f} days; still orders at "
                                f"{len(t.elsewhere)} other place{'s' if len(t.elsewhere) > 1 else ''} on rhythm",
                      "facts": {"usual_every_d": round(t.gap, 1), "days_since": round(t.rec, 1),
-                               "active_elsewhere": len(t.elsewhere)},
-                     "offer": {"kind": "usual_dish", "level": 0.10, "note": "usual dish, an hour before usual time"}})
+                               "active_elsewhere": len(t.elsewhere), "elsewhere_dearer": no_cut},
+                     "offer": offer})
     return pd.DataFrame(rows)
 
 
 def _home_price(s: dict, product: str) -> tuple[int, int, str | None]:
     """Current list price at home, the earlier price, and the day it changed (from the order lines)."""
+    memo = s.setdefault("home_prices", {})
+    if product not in memo:
+        memo[product] = _home_price_calc(s, product)
+    return memo[product]
+
+
+def _home_price_calc(s: dict, product: str) -> tuple[int, int, str | None]:
     it = s["items"]
-    home_ids = set(s["recent"].loc[s["recent"]["restaurant"] == s["home"], "order_id"])
-    x = it[(it["name"] == product) & it["order_id"].isin(home_ids) & (it["line_discount_uzs"] == 0)]
-    x = x.merge(s["recent"][["order_id", "day"]], on="order_id")
+    x = it[(it["name"] == product) & (it["line_discount_uzs"] == 0)]
+    x = x[x["rest_i"] == s["home"]] if "rest_i" in x else x
+    rec = s["recent"]
+    x = x.merge(rec.loc[rec["restaurant"] == s["home"], ["order_id", "day"]], on="order_id")
     if x.empty:
         return 0, 0, None
     daily = x.groupby("day")["unit_price"].median().sort_index()
@@ -179,31 +242,29 @@ def detect_price_switch(d: dict, max_level: float = 0.20) -> pd.DataFrame:
     hr = _home_rows(s)
     hr = hr[_quiet(hr["n"], hr["rec"], hr["gap"]) & hr["net_ref"].notna()]
     it, o = s["items"], s["recent"]
-    oi = it.merge(o[["order_id", "net_ref", "restaurant", "created_at", "guest_ref"]], on="order_id")
-    home_oi = oi[oi["restaurant"] == s["home"]]
+    home_ids = o.loc[(o["restaurant"] == s["home"]) & o["guest_ref"].isin(hr.index), ["order_id", "guest_ref"]]
+    home_oi = it.merge(home_ids, on="order_id")
     fam = (home_oi.dropna(subset=["family"]).groupby(["guest_ref", "family", "name"])["order_id"].nunique()
            .reset_index().sort_values("order_id", ascending=False).drop_duplicates("guest_ref").set_index("guest_ref"))
     n_orders = home_oi.groupby("guest_ref")["order_id"].nunique()
-    away = oi[(oi["restaurant"] != s["home"]) & oi["net_ref"].isin(set(hr["net_ref"]))]
-    away_by = dict(tuple(away.groupby("net_ref")))
+    fam = fam[fam["order_id"] / n_orders.reindex(fam.index).clip(lower=1) >= 0.5]
+    cand = (hr[["net_ref", "last", "gap", "rec", "check"]].join(fam[["family", "name"]].rename(columns={"name": "prod"}),
+                                                                 how="inner").reset_index(names="guest_ref"))
+    away_o = o.loc[(o["restaurant"] != s["home"]) & o["net_ref"].isin(set(cand["net_ref"])),
+                   ["order_id", "net_ref", "created_at"]]
+    el = it[["order_id", "family", "unit_price"]].merge(away_o, on="order_id")
+    el = el.merge(cand[["guest_ref", "net_ref", "family", "last"]], on=["net_ref", "family"])
+    el = el[el["created_at"] > el["last"]].sort_values("created_at")
+    agg = el.groupby("guest_ref").agg(n_el=("order_id", "nunique"), rival_then=("unit_price", "first"),
+                                      rival_now=("unit_price", "last"))
+    cand = cand.merge(agg[agg["n_el"] >= 2], left_on="guest_ref", right_index=True)
     fc = float(d["meta"].get("food_cost_ratio") or 0.35)
     floor = float(env("QAYT_MARGIN_FLOOR", "0.30"))
     prices: dict[str, tuple] = {}
     rows = []
-    for ref, t in hr.iterrows():
-        if ref not in fam.index:
-            continue
-        f, prod, k = fam.loc[ref, "family"], fam.loc[ref, "name"], fam.loc[ref, "order_id"]
-        if k / max(1, n_orders.get(ref, 1)) < 0.5:
-            continue
-        el = away_by.get(t["net_ref"])
-        if el is None:
-            continue
-        el = el[(el["family"] == f) & (el["created_at"] > t["last"])]
-        if el["order_id"].nunique() < 2:
-            continue
-        el = el.sort_values("created_at")
-        rival_then, rival_now = int(el["unit_price"].iloc[0]), int(el["unit_price"].iloc[-1])
+    for t in cand.to_dict("records"):
+        ref, f, prod = t["guest_ref"], t["family"], t["prod"]
+        rival_then, rival_now = int(t["rival_then"]), int(t["rival_now"])
         if prod not in prices:
             prices[prod] = _home_price(s, prod)
         home_now, home_then, changed = prices[prod]
@@ -238,7 +299,7 @@ def detect_price_switch(d: dict, max_level: float = 0.20) -> pd.DataFrame:
                      "check": t["check"], "reason": why,
                      "facts": {"dish": prod, "family": f, "home_price": home_now, "home_price_before": home_then,
                                "price_changed": changed, "rival_price_then": rival_then, "rival_price_now": rival_now,
-                               "gap_uzs": gap_uzs, "orders_elsewhere": int(el["order_id"].nunique())},
+                               "gap_uzs": gap_uzs, "orders_elsewhere": int(t["n_el"])},
                      "offer": offer})
     return pd.DataFrame(rows)
 
@@ -251,29 +312,46 @@ def detect_moved(d: dict) -> pd.DataFrame:
     o, br = s["recent"], s["br"]
     home_br = br[br["restaurant"] == s["home"]]
     h = o[(o["restaurant"] == s["home"]) & o["guest_ref"].isin(hr.index)].sort_values("created_at")
-    away = o[(o["restaurant"] != s["home"]) & o["net_ref"].isin(set(hr["net_ref"]))]
-    away_by, h_by = dict(tuple(away.groupby("net_ref"))), dict(tuple(h.groupby("guest_ref")))
+    if h.empty:
+        return pd.DataFrame()
+    hb = (h.groupby(["guest_ref", "branch_id"]).size().rename("k").reset_index().sort_values("k", ascending=False)
+          .drop_duplicates("guest_ref").set_index("guest_ref")["branch_id"])
+    hd = h.dropna(subset=["distance_km"])
+    from_end = hd.groupby("guest_ref").cumcount(ascending=False)
+    g = pd.DataFrame({"net_ref": hr["net_ref"], "gap": hr["gap"], "rec": hr["rec"], "check": hr["check"],
+                      "fav_product": hr["fav_product"], "fav_price": hr["fav_price"], "hb": hb})
+    g["nd"] = hd.groupby("guest_ref").size()
+    g["last_km"] = hd[from_end == 0].set_index("guest_ref")["distance_km"]
+    g["usual"] = hd[from_end > 0].groupby("guest_ref")["distance_km"].median()
+    rk = h.groupby("guest_ref").cumcount(ascending=False)
+    g["t_last"] = h[rk == 0].set_index("guest_ref")["created_at"]
+    g["t_prev"] = h[rk == 1].set_index("guest_ref")["created_at"]
+    g = g.dropna(subset=["hb", "t_last"])
+    g["nd"] = g["nd"].fillna(0)
+    g["jump"] = (g["nd"] > 2) & (g["last_km"] >= np.maximum(6.0, 2.5 * g["usual"]))
+    g["cut"] = g["t_prev"].where(g["jump"] & g["t_prev"].notna(), g["t_last"])
+    away = o.loc[(o["restaurant"] != s["home"]) & o["net_ref"].isin(set(g["net_ref"])),
+                 ["order_id", "net_ref", "created_at", "branch_id", "distance_km"]]
+    el = away.merge(g[["net_ref", "cut"]].reset_index(names="guest_ref"), on="net_ref")
+    el = el[el["created_at"] > el["cut"]]
+    cnt = el.groupby("guest_ref")["order_id"].nunique()
+    xb = (el.groupby(["guest_ref", "branch_id"]).size().rename("k").reset_index().sort_values("k", ascending=False)
+          .drop_duplicates("guest_ref").set_index("guest_ref")["branch_id"])
+    there = el.merge(xb.rename("xb"), left_on="guest_ref", right_index=True)
+    there = there[there["branch_id"] == there["xb"]].groupby("guest_ref")["distance_km"].median()
+    g = g.join(cnt.rename("n_el")).join(xb.rename("x")).join(there.rename("there"))
+    g = g[g["n_el"] >= 2]
     rows = []
-    for ref, t in hr.iterrows():
-        if t["net_ref"] not in away_by or ref not in h_by:
-            continue
-        mine = h_by[ref]
-        hb = mine["branch_id"].mode().iat[0]
-        dist = mine["distance_km"].dropna()
-        usual = float(dist.iloc[:-1].median()) if len(dist) > 2 else float("nan")
-        last = float(dist.iloc[-1]) if len(dist) else float("nan")
-        jump = len(dist) > 2 and last >= max(6.0, 2.5 * usual)
-        el = away_by[t["net_ref"]]
-        el = el[el["created_at"] > mine["created_at"].iloc[-1 - int(jump)]]
-        if el["order_id"].nunique() < 2:
-            continue
-        x = el["branch_id"].mode().iat[0]
+    for ref, t in zip(g.index, g.to_dict("records")):
+        hb, x, jump = t["hb"], t["x"], bool(t["jump"])
+        usual, last = float(t["usual"]) if t["usual"] == t["usual"] else float("nan"), float(t["last_km"])
         xloc = (br.loc[x, "lat"], br.loc[x, "lon"])
         hloc = (br.loc[hb, "lat"], br.loc[hb, "lon"])
-        there = float(el.loc[el["branch_id"] == x, "distance_km"].median())
+        there = t["there"]
         moved_km = km(xloc, hloc) - (there if there == there else 0)
         if moved_km < 5:
             continue
+        n_el = int(t["n_el"])
         near = sorted(((km(xloc, (b.lat, b.lon)), b.name) for b in home_br.itertuples()))[0]
         kind = "near_branch" if near[0] <= DELIVERY_RADIUS_KM else "out_of_reach" if near[0] <= 50 else "other_city"
         money = _money(t["gap"], t["check"])
@@ -285,7 +363,7 @@ def detect_moved(d: dict) -> pd.DataFrame:
                      else "another city: nothing sent"}
         why = (f"ordered every {t['gap']:.0f} days from {br.loc[hb, 'name']} about {usual:.0f} km away; "
                + (f"the last order travelled {last:.0f} km; " if jump else "")
-               + f"now orders {el['order_id'].nunique()} times near {br.loc[x, 'name'].split(' ', 1)[-1]}, "
+               + f"now orders {n_el} times near {br.loc[x, 'name'].split(' ', 1)[-1]}, "
                + (f"{near[0]:.1f} km from your {near[1]}" if kind == "near_branch" else
                   f"{near[0]:.0f} km from your nearest branch"))
         rows.append({"scenario": 12, "sender": s["home"], "guest_ref": ref, "net_ref": t["net_ref"],
@@ -326,8 +404,6 @@ def detect_dish_back(d: dict) -> pd.DataFrame:
     hr = _home_rows(s)
     away = s["recent"][s["recent"]["restaurant"] != s["home"]]
     away_items = s["items"].merge(away[["order_id", "net_ref", "created_at"]], on="order_id")
-    away_by = dict(tuple(away_items.groupby("net_ref")))
-    o_by = dict(tuple(o.groupby("guest_ref")))
     hits: dict[str, list] = {}
     for t in iv.itertuples():
         wd, h0, h1 = t.start.weekday(), t.start.hour, t.end.hour + (24 if t.end.hour < t.start.hour else 0)
@@ -342,6 +418,10 @@ def detect_dish_back(d: dict) -> pd.DataFrame:
                 hits.setdefault(ref, []).append(t)
     rows = []
     fam_of = family
+    hit_refs = [r for r, v in hits.items() if len(v) >= 2 and r in hr.index]
+    hit_nets = set(hr.loc[hit_refs, "net_ref"].dropna())
+    away_by = dict(tuple(away_items[away_items["net_ref"].isin(hit_nets)].groupby("net_ref")))
+    o_by = dict(tuple(o[o["guest_ref"].isin(set(hit_refs))].groupby("guest_ref")))
     for ref, ivs in hits.items():
         if len(ivs) < 2 or ref not in hr.index:
             continue
@@ -361,6 +441,12 @@ def detect_dish_back(d: dict) -> pd.DataFrame:
             since = int((ai["created_at"] > last_miss + pd.Timedelta(hours=12)).sum())
         else:
             since = 0
+        rival_price = float(ai["unit_price"].median()) if isinstance(net, str) and net in away_by and len(ai) else None
+        home_price = float(_home_price(s, ivs[0].name)[0]) or None
+        dearer = bool(rival_price and home_price and rival_price > home_price)
+        step2 = ({"step": 2, "when": "if no order in 7 days", "action": "stop: they pay more there, a code is wasted",
+                  "level": 0.0} if dearer else
+                 {"step": 2, "when": "if no order in 7 days", "action": "10% on that dish", "level": 0.10})
         bname = s["br"].loc[ivs[0].branch_id, "name"]
         days = ", ".join(i.start.strftime("%d %b") for i in sorted(ivs, key=lambda i: i.start))
         rows.append({"scenario": 16, "sender": s["home"], "guest_ref": ref, "net_ref": net,
@@ -372,14 +458,14 @@ def detect_dish_back(d: dict) -> pd.DataFrame:
                      "facts": {"dish": ivs[0].name, "branch": bname, "misses": len(ivs), "dates": days,
                                "same_evening_elsewhere": went, "orders_elsewhere_since": since,
                                "weekday": ivs[0].start.strftime("%A"), "usual_hour": int(ivs[0].start.hour) + 1,
-                               "dates_iso": [str(i.start.date()) for i in sorted(ivs, key=lambda i: i.start)]},
+                               "dates_iso": [str(i.start.date()) for i in sorted(ivs, key=lambda i: i.start)],
+                               "rival_price": rival_price, "home_price": home_price, "rival_dearer": dearer},
                      "offer": {"kind": "its_back", "level": 0.0, "product": ivs[0].name,
                                "product_price": t["fav_price"],
                                "ladder": [{"step": 1, "when": f"next {ivs[0].start.strftime('%A')} 11:00",
                                            "action": "it's back (no code)", "level": 0.0},
-                                          {"step": 2, "when": "if no order in 7 days", "action": "10% on that dish",
-                                           "level": 0.10},
-                                          {"step": 3, "when": "if still no order", "action": "stop"}]}})
+                                          step2] + ([] if dearer else [{"step": 3, "when": "if still no order",
+                                                                         "action": "stop"}])}})
     return pd.DataFrame(rows)
 
 
@@ -604,9 +690,11 @@ def _reach(s: dict, r: dict) -> str | None:
     if r["scenario"] == 2:
         return "network" if bool(s["consent"].get(r["net_ref"], False)) else None
     # another member's own guest (scenario 3 for Chain D): reachable if they ordered there in its own channel
-    o = s["recent"]
-    x = o[(o["net_ref"] == r["net_ref"]) & (o["restaurant"] == r["sender"])]
-    return "telegram" if (x["channel"] == "own").any() else None
+    if "own_pairs" not in s:
+        o = s["recent"]
+        x = o[(o["channel"] == "own") & o["net_ref"].notna()]
+        s["own_pairs"] = set(zip(x["net_ref"], x["restaurant"]))
+    return "telegram" if (r["net_ref"], r["sender"]) in s["own_pairs"] else None
 
 
 def timeline(d: dict, net_ref: str | None, sender: str, guest_ref: str | None = None, year_ago: bool = False) -> list[dict]:
@@ -705,6 +793,9 @@ def summary(d: dict | None = None, examples: bool = True) -> dict:
                                 "explained_any": int(q.index.isin(explained).sum()), "unexplained": int(len(left)),
                                 "unlinkable": int(left["net_ref"].isna().sum()),
                                 "note": "a guest who orders only via aggregators stays invisible: no phone, no link"}
+        if sc in (3, 16) and len(df):
+            dear = df["facts"].map(lambda f: bool(f.get("elsewhere_dearer") or f.get("rival_dearer")))
+            card["rival_dearer"] = int(dear.sum())          # they pay more where they eat now: no discount at all
         if sc == 2:
             card.update(al["taste_stats"])
             card["sender"] = al["taste_stats"].get("target")
@@ -727,8 +818,32 @@ def summary(d: dict | None = None, examples: bool = True) -> dict:
         for card in cards:
             card["result"] = res["by_scenario"].get(card["id"]) or res["by_scenario"].get(str(card["id"]))
     return {"network": True, "simulated": bool(d["meta"].get("simulated")), "restaurant": s["home"],
-            "as_of": str(s["asof"]), "scenarios": cards, "plan": res and {k: res[k] for k in ("plan_id", "sent")},
+            "as_of": str(s["asof"]), "scenarios": cards, "restaurants": restaurants(d), "plan": res and {k: res[k] for k in ("plan_id", "sent")},
             "banner": "Simulated network: invented restaurants, guests and numbers."}
+
+
+def summary_cached(path=None) -> dict:
+    """summary(), saved next to the database and reused while the database file is unchanged (the first detection
+    on the full simulated network takes about 20 s; the demo sync computes it once at the end)."""
+    from .sync import db_path
+
+    dbf = Path(path) if path else db_path()
+    if not dbf.exists():
+        return {"network": False}
+    key = f"{dbf.stat().st_mtime_ns}:{dbf.stat().st_size}"
+    cf = VAR_DIR / "delever_scenarios_summary.json"
+    if cf.exists():
+        try:
+            c = json.loads(cf.read_text(encoding="utf-8"))
+            if c.get("_key") == key and c.get("_db") == str(dbf):
+                return c["summary"]
+        except Exception:
+            pass
+    out = summary(P.load(dbf) if path else P.load())
+    cf.parent.mkdir(parents=True, exist_ok=True)
+    cf.write_text(json.dumps({"_key": key, "_db": str(dbf), "summary": _clean(out)}, ensure_ascii=False, default=str),
+                  encoding="utf-8")
+    return out
 
 
 def guests(d: dict | None, scenario: int | str, limit: int = 20) -> dict:

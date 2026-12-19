@@ -37,7 +37,7 @@ def load(path: Path | None = None) -> dict:
                 d["meta"] = load_meta(cur)
                 d["stoplog"] = _optional(cur, "dlv_stoplist_log")
                 # network mode (simulated network fixture): Delever's cross-restaurant view
-                net = {t: _optional(cur, f"net_{t}") for t in ("orders", "items", "branches", "guests")}
+                net = {t: _optional(cur, f"net_{t}") for t in ("orders", "items", "branches", "guests", "menu", "stoplog")}
                 d["net"] = net if net["orders"] is not None else None
                 for t in ("orders", "items"):
                     after = _optional(cur, f"after_{t}")

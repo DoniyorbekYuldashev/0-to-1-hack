@@ -353,7 +353,7 @@ async def delever_scenarios():
     def work():
         if not P.status().get("synced"):
             return {"network": False}
-        return S.summary(P.load())
+        return S.summary_cached()
 
     return _json(_nan_free(json.loads(json.dumps(await _run(work), default=str))))
 

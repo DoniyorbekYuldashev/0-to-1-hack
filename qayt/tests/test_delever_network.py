@@ -12,7 +12,7 @@ import pandas as pd
 import pytest
 
 NOW = datetime(2026, 12, 20, 9, 0)
-SCALE = 0.5
+SCALE = 0.25    # base group sizes (the demo runs at 1.0: 4x the groups, about 420,000 orders)
 
 
 @pytest.fixture(scope="module")
@@ -47,8 +47,15 @@ def test_network_sync_shapes_and_privacy(net):
     assert out["restaurant"] == "Demo Burger (simulated)" and out["network_orders"] > out["orders"] > 30000
     assert d["meta"]["simulated"] and d["meta"]["network"] and d["meta"]["fixture"]
     n = d["net"]
-    assert set(n["orders"]["restaurant"]) == {"Demo Burger (simulated)", "Chain B (simulated)", "Chain C (simulated)",
-                                              "Chain D (simulated)", "Chain E (simulated)"}
+    names = {"Demo Burger (simulated)", "Chain B (simulated)", "Chain F (simulated)", "Chain C (simulated)",
+             "Chain D (simulated)", "Chain E (simulated)"}
+    assert set(n["orders"]["restaurant"]) == names
+    # every rival is a full tenant: branches with locations, a menu with aggregator prices, a stop-list history
+    assert set(n["branches"]["restaurant"]) == names and n["branches"][["lat", "lon"]].notna().all().all()
+    assert set(n["menu"]["restaurant"]) == names and set(n["stoplog"]["restaurant"]) == names
+    fast = n["menu"][n["menu"]["restaurant"].isin(["Chain B (simulated)", "Chain F (simulated)"])]
+    assert fast["agg_price"].notna().all() and (fast["agg_price"] >= fast["price"]).all()
+    assert n["orders"].groupby("restaurant")["distance_km"].apply(lambda x: x.notna().mean()).min() > 0.3
     assert set(n["orders"]["period"]) == {"recent", "year_ago"}
     assert n["orders"]["net_ref"].dropna().str.startswith("net_").all()
     assert all(b.startswith("SIM-") for b in n["branches"]["name"])
@@ -119,9 +126,12 @@ def test_s12_moved_clue(net):
     assert (far.reindex(_grp(t, 12, "near_branch")["guest_ref"].iloc[:100]) > 9).mean() > 0.9   # last order 9+ km
     assert (far.reindex(_grp(t, 12, "lapsed")["guest_ref"]) < 5).mean() > 0.95
     n = d["net"]["orders"]
-    b = n[(n["restaurant"] == "Chain B (simulated)")].merge(d["net"]["branches"][["branch_id", "name"]], on="branch_id")
+    b = n[n["restaurant"].isin(["Chain B (simulated)", "Chain F (simulated)"])].merge(
+        d["net"]["branches"][["branch_id", "name"]], on="branch_id")
     where = b.groupby("net_ref")["name"].agg(lambda s: s.mode().iat[0])
-    assert (where.reindex(_grp(t, 12, "near_branch")["net_ref"]) == "SIM-B3 Mirzo Ulugbek").mean() > 0.8
+    near = where.reindex(_grp(t, 12, "near_branch")["net_ref"])
+    assert near.isin(["SIM-B3 Mirzo Ulugbek", "SIM-F4 Mirzo Ulugbek"]).mean() > 0.8    # a third went to Chain F
+    assert 0.2 < (near == "SIM-F4 Mirzo Ulugbek").mean() < 0.5
     assert (where.reindex(_grp(t, 12, "other_city")["net_ref"]) == "SIM-B5 Samarkand").mean() > 0.8
 
 
@@ -185,7 +195,7 @@ def found(net):
 
 
 # planted group -> least share of its linkable guests the detector must find
-RECALL = {(1, "lavash"): 0.6, (1, "shaurma_dearer"): 0.5, (2, "match"): 0.85, (3, "quiet_home"): 0.7,
+RECALL = {(1, "lavash"): 0.6, (1, "shaurma_dearer"): 0.5, (1, "lavash_to_F"): 0.5, (2, "match"): 0.85, (3, "quiet_home"): 0.7,
           (3, "quiet_D"): 0.8, (12, "near_branch"): 0.75, (12, "out_of_reach"): 0.6, (12, "other_city"): 0.6,
           (14, "two_rhythms"): 0.85, (14, "big_elsewhere"): 0.6, (14, "new_year"): 0.75, (16, "to_rival"): 0.9,
           (16, "silent"): 0.9, (21, "left_early"): 0.8, (21, "still_here"): 0.8}
@@ -245,7 +255,11 @@ def test_s12_offer_by_distance(found):
 
 def test_s16_its_back_first_and_branch_loss(found):
     SC, df = found["SC"], found["rows"][16]
-    assert df["offer"].map(lambda o: o["ladder"][0]["level"] == 0 and o["ladder"][1]["level"] > 0).all()
+    dearer = df["facts"].map(lambda f: f["rival_dearer"])
+    assert df["offer"].map(lambda o: o["ladder"][0]["level"] == 0).all()
+    assert df.loc[~dearer, "offer"].map(lambda o: o["ladder"][1]["level"] > 0).all()        # a code only second
+    assert df.loc[dearer, "offer"].map(lambda o: max(x["level"] for x in o["ladder"]) == 0).all()   # never a cut
+    assert 0.1 < dearer.mean() < 0.5
     assert df["facts"].map(lambda f: f["dish"] == "Burger Max" and f["branch"].startswith("SIM-03")).mean() > 0.9
 
 
@@ -309,5 +323,44 @@ def test_week_after_measures_lift_per_scenario(net, found):
     assert held["held"] > 30 and held["ordered_while_held"] < 0.1
     summ = SC.summary(d)
     assert summ["banner"].startswith("Simulated network") and len(summ["scenarios"]) == 7
+    assert len(summ["restaurants"]) == 6
+    first = SC.summary_cached(net["path"])
+    assert SC.summary_cached(net["path"])["scenarios"][0]["guests"] == first["scenarios"][0]["guests"]
     assert all(c["example"] and c["example"]["timeline"] for c in summ["scenarios"])
     assert all(c.get("result") for c in summ["scenarios"])
+
+
+def test_price_levels_and_restaurant_rows(net, found):
+    SC = found["SC"]
+    lv = SC.price_levels(net["d"])
+    assert 0.85 < lv["Chain B (simulated)"] < 1.0 < lv["Chain F (simulated)"] < 1.2   # B cheaper, F dearer
+    assert lv["Chain C (simulated)"] is None                                          # plov: not comparable
+    rows = {r["restaurant"]: r for r in SC.restaurants(net["d"])}
+    assert len(rows) == 6 and rows["Demo Burger (simulated)"]["orders"] > rows["Chain B (simulated)"]["orders"]
+    assert rows["Chain F (simulated)"]["type"] == "fast food" and rows["Chain D (simulated)"]["type"] == "plov house"
+
+
+def test_no_price_offer_to_guests_who_moved_to_the_dearer_chain(net, found):
+    """Who left for Chain F (dearer on every item) did not leave over price: never a price cut, at any step.
+
+    Only for guests the network can link (an own-channel phone at home): one who orders here only via aggregators
+    looks silent, and gets "it's back" first and a code only second, as any silent regular."""
+    from qayt.delever import outreach as O
+
+    w, t = net["w"], found["t"]
+    to_f = {v[1] for v in w.visits["F"]}
+    switch = t[t["role"].eq("planted") & t["scenario"].isin([1, 12, 16]) & t["pid"].isin(to_f) & t["linkable"]]
+    assert len(switch) > 30
+    refs = set(switch["guest_ref"])
+    hit = 0
+    for sc, df in found["rows"].items():
+        if not len(df) or "guest_ref" not in df:
+            continue
+        for r in df[df["guest_ref"].isin(refs)].to_dict("records"):
+            hit += 1
+            levels = [r["offer"].get("level") or 0] + [x.get("level") or 0 for x in r["offer"].get("ladder") or []]
+            assert max(levels) == 0, (sc, r["offer"])
+    assert hit >= 0.6 * len(switch)
+    p = found["SC"].plan(budget=2_000_000, goal="scenarios", d=net["d"], save=True, respect_cap=False)
+    a = [x for x in O.load_plan(p["plan_id"])["assignments"] if x["guest_ref"] in refs]
+    assert a and all((x.get("level") or 0) == 0 for x in a)

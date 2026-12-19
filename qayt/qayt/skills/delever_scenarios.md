@@ -16,7 +16,9 @@ quiet while still eating out.
    For each: guests, reachable, money at stake per month, one example guest's reason, the offer.
 3. Say why the offers differ: a price matched to what he pays elsewhere (with a ladder that stops), free delivery
    from the nearest branch (no dish discount), "it's back" before any code, a pre-order before the gathering, and
-   no spend at all for guests who are away. A discount is the last tool, not the first.
+   no spend at all for guests who are away. A discount is the last tool, not the first. When a guest now eats
+   somewhere dearer (Chain F is 13% dearer than home), price was not the reason: never a price cut, at any step.
+   `delever_scenarios` lists each restaurant's menu price against home.
 4. `delever_scenario_guests` for the list, `delever_switch_card` for one guest, `delever_price_gap` for prices.
 5. `delever_plan_offers` with goal `scenarios` (or one scenario goal) and the owner's budget: per scenario a local
    control group, a 5% global holdout, one scenario per guest, nothing new within 7 days, partner offers only with

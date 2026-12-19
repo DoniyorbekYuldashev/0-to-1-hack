@@ -78,6 +78,16 @@ def is_packaging(name: str, price: float) -> bool:
     return price <= 5000 or any(h in n for h in PACKAGING_HINTS)
 
 
+def _ts(v: Any):
+    """Order time: ISO strings parse with the standard library (fast); anything else goes through pandas."""
+    if isinstance(v, str):
+        try:
+            return pd.Timestamp(datetime.fromisoformat(v))
+        except ValueError:
+            pass
+    return pd.to_datetime(v)
+
+
 async def _pages(reader, tool: str, args: dict, items_key: str, limit: int, max_pages: int = 400) -> list[dict]:
     out, page = [], 1
     while page <= max_pages:
@@ -176,7 +186,7 @@ async def pull(reader, days: int = 30, today: date | None = None,
         line_disc = sum(-float(p.get("discount_price") or 0) for p in lines)
         order_disc = -float(o.get("discount_price") or 0)
         names = sorted({str(d.get("name")) for p in lines for d in (p.get("discounts") or []) if d.get("name")})
-        created = pd.to_datetime(o.get("created_at"))
+        created = _ts(o.get("created_at"))
         orders_rows.append({
             "order_id": oid, "branch_id": str(o.get("branch_id") or bid), "created_at": created,
             "business_day": (created - timedelta(hours=5)).date(), "hour": created.hour, "weekday": created.weekday(),
@@ -337,26 +347,29 @@ async def stoplist_history(reader, tenant, start: datetime, end: datetime, step_
     return pd.DataFrame(rows, columns=["branch_id", "product_id", "name", "seen_at"])
 
 
-NET_TABLES = ("orders", "items", "branches", "guests")
+NET_TABLES = ("orders", "items", "branches", "guests", "menu", "stoplog")
 
 
-def write_network(parts: list[dict], path: Path | None = None) -> dict:
+def write_network(parts: list[dict], path: Path | None = None, menus: list[pd.DataFrame] | None = None,
+                  stoplogs: list[pd.DataFrame] | None = None) -> dict:
     """net_* tables: Delever's network view (all simulated restaurants, recent 90 days plus a thin year-ago window).
 
     net_orders/net_items carry the restaurant and the period; net_guests holds one row per network person with the
-    consent flag. A restaurant's own tables (dlv_*) never contain another restaurant's guests.
+    consent flag; net_menu each restaurant's menu with own and aggregator prices; net_stoplog every restaurant's
+    hourly stop-list snapshots. A restaurant's own tables (dlv_*) never contain another restaurant's guests.
     """
     path = path or db_path()
     orders = pd.concat([p["orders"].assign(period=p["period"]) for p in parts], ignore_index=True)
-    items = pd.concat([p["items"].merge(p["orders"][["order_id"]], on="order_id").assign(
-        restaurant=p["meta"]["restaurant"]) for p in parts], ignore_index=True)
+    items = pd.concat([p["items"].assign(restaurant=p["meta"]["restaurant"]) for p in parts], ignore_index=True)
     branches = pd.concat([p["branches"].assign(restaurant=p["meta"]["restaurant"]) for p in parts
                           if p["period"] == "recent"], ignore_index=True)
     linked = orders[orders["net_ref"].notna()]
     guests = (linked.groupby("net_ref").agg(consent=("net_consent", "max"), restaurants=("restaurant", "nunique"))
               .reset_index())
     frames = {"orders": orders.drop(columns=["discount_names"], errors="ignore"), "items": items,
-              "branches": branches, "guests": guests}
+              "branches": branches, "guests": guests,
+              "menu": pd.concat(menus, ignore_index=True) if menus else pd.DataFrame(columns=["restaurant"]),
+              "stoplog": pd.concat(stoplogs, ignore_index=True) if stoplogs else pd.DataFrame(columns=["restaurant"])}
     con = db.connect(path)
     counts = {}
     with db._lock:
@@ -368,45 +381,140 @@ def write_network(parts: list[dict], path: Path | None = None) -> dict:
     return counts
 
 
+async def _pull_windows(reader, tenant, days: int, last_day: date, nsalt: str, window: int = 10,
+                        with_stoplist: bool = True, progress: Callable[[str], None] | None = None) -> dict:
+    """pull() in windows of `window` days, freeing the tenant's raw orders after each: one restaurant's 90 days
+    never sit in memory as raw dicts at once. net_ref and consent are joined across windows afterwards."""
+    frames, first = [], last_day - timedelta(days=days - 1)
+    end = first - timedelta(days=1)
+    while end < last_day:
+        n = min(window, (last_day - end).days)
+        end += timedelta(days=n)
+        frames.append(await pull(reader, days=n, today=end, net_salt=nsalt,
+                                 with_stoplist=with_stoplist and end >= last_day))
+        tenant.drop_cache()
+    if progress:
+        progress(f"{frames[-1]['meta']['restaurant']}: {sum(len(f['orders']) for f in frames)} orders read")
+    out = {"orders": pd.concat([f["orders"] for f in frames], ignore_index=True),
+           "items": pd.concat([f["items"] for f in frames], ignore_index=True),
+           "branches": frames[-1]["branches"], "stoplist": frames[-1]["stoplist"], "meta": dict(frames[-1]["meta"])}
+    o = out["orders"]
+    if len(o) and "net_ref" in o:   # a guest seen only via aggregators in one window is the same client elsewhere
+        g = o[o["guest_ref"].notna()]
+        net = g.dropna(subset=["net_ref"]).drop_duplicates("guest_ref").set_index("guest_ref")["net_ref"]
+        o["net_ref"] = o["guest_ref"].map(net)
+        o["net_consent"] = o["guest_ref"].map(g.groupby("guest_ref")["net_consent"].max()).fillna(False).astype(bool)
+    out["meta"].update(days=days, first_day=first.isoformat(), calls=reader.calls)
+    return out
+
+
+async def _menu(reader, restaurant: str) -> pd.DataFrame:
+    """The first active branch's menu: own price and each aggregator's price (aggregator_availability)."""
+    branches = (await reader.call("get_branches", {"limit": 100}) or {}).get("items", [])
+    b = next((x for x in branches if x.get("is_active") and x.get("menu_id")), None)
+    if not b:
+        return pd.DataFrame(columns=["restaurant"])
+    items = await _pages(reader, "get_menu_products", {"menu_id": b["menu_id"]}, "items", 100, 20)
+    rows = []
+    for p in items:
+        aggs = [a.get("price") for a in (p.get("aggregator_availability") or []) if a.get("on")]
+        rows.append({"restaurant": restaurant, "product_id": str(p.get("product_id")), "name": p.get("name"),
+                     "price": float(p.get("price") or 0), "agg_price": float(max(aggs)) if aggs else None})
+    return pd.DataFrame(rows)
+
+
+def _peak_mb() -> int | None:
+    """Peak memory of this process (working set on Windows, max RSS elsewhere), for the sync report."""
+    try:
+        import psutil
+
+        m = psutil.Process().memory_info()
+        return int(getattr(m, "peak_wset", 0) or getattr(m, "rss", 0)) // 2 ** 20
+    except Exception:
+        pass
+    try:
+        import resource
+
+        return int(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss) // 1024
+    except Exception:
+        pass
+    try:   # Windows without psutil: PROCESS_MEMORY_COUNTERS.PeakWorkingSetSize
+        import ctypes
+        from ctypes import wintypes
+
+        class PMC(ctypes.Structure):
+            _fields_ = [("cb", wintypes.DWORD), ("PageFaultCount", wintypes.DWORD),
+                        ("PeakWorkingSetSize", ctypes.c_size_t), ("WorkingSetSize", ctypes.c_size_t),
+                        ("QuotaPeakPagedPoolUsage", ctypes.c_size_t), ("QuotaPagedPoolUsage", ctypes.c_size_t),
+                        ("QuotaPeakNonPagedPoolUsage", ctypes.c_size_t), ("QuotaNonPagedPoolUsage", ctypes.c_size_t),
+                        ("PagefileUsage", ctypes.c_size_t), ("PeakPagefileUsage", ctypes.c_size_t)]
+
+        c = PMC()
+        c.cb = ctypes.sizeof(PMC)
+        k32 = ctypes.WinDLL("kernel32")
+        psapi = ctypes.WinDLL("psapi")
+        psapi.GetProcessMemoryInfo.argtypes = [wintypes.HANDLE, ctypes.POINTER(PMC), wintypes.DWORD]
+        k32.GetCurrentProcess.restype = wintypes.HANDLE
+        if psapi.GetProcessMemoryInfo(k32.GetCurrentProcess(), ctypes.byref(c), c.cb):
+            return int(c.PeakWorkingSetSize) // 2 ** 20
+    except Exception:
+        pass
+    return None
+
+
 async def sync_network(days: int = 90, progress: Callable[[str], None] | None = None, path: Path | None = None,
                        now: datetime | None = None, scale: float = 1.0, seed: int | None = None,
                        demo: bool = False, budget: int = 2_000_000) -> dict:
-    """`qayt delever-sync --fixture network`: five simulated tenants, synced one at a time (8 GB laptop)."""
+    """`qayt delever-sync --fixture network`: six simulated tenants, synced one at a time in 10-day windows."""
+    import time
+
     from .client import Reader
     from .network import HOME, RESTAURANTS, SEED, World
 
     say = progress or (lambda m: None)
+    t0 = time.time()
     world = World(seed=seed or SEED, now=now, scale=scale)
+    say(f"simulated network generated: {len(world.people)} people, "
+        f"{sum(len(v) for v in world.visits.values())} orders ({time.time() - t0:.0f} s)")
     nsalt = net_salt()
-    parts, home, calls = [], None, 0
+    parts, menus, stoplogs, home, calls = [], [], [], None, 0
+    h1 = datetime.combine(world.today, datetime.min.time()) + timedelta(hours=world.now.hour)
+    h0 = datetime.combine(world.start, datetime.min.time()) + timedelta(hours=5)
     for rk in RESTAURANTS:
         tenant = world.tenant(rk)
         reader = Reader(tenant, 8)
-        fr = await pull(reader, days=days, today=world.today, progress=say, net_salt=nsalt)
+        fr = await _pull_windows(reader, tenant, days, world.today, nsalt, progress=say)
         parts.append({**fr, "period": "recent"})
         ya_days = (world.year_ago[1] - world.year_ago[0]).days
-        ya = await pull(reader, days=ya_days, today=world.year_ago[1] - timedelta(days=1), net_salt=nsalt,
-                        with_stoplist=False)
+        ya = await _pull_windows(reader, tenant, ya_days, world.year_ago[1] - timedelta(days=1), nsalt,
+                                 with_stoplist=False)
         if len(ya["orders"]):
             parts.append({**ya, "period": "year_ago"})
+        hist = await stoplist_history(reader, tenant, h0, h1)
+        stoplogs.append(hist.assign(restaurant=RESTAURANTS[rk]))
+        menus.append(await _menu(reader, RESTAURANTS[rk]))
         if rk == HOME:
-            t1 = datetime.combine(world.today, datetime.min.time()) + timedelta(hours=world.now.hour)
-            t0 = datetime.combine(world.start, datetime.min.time()) + timedelta(hours=5)
-            fr["stoplog"] = await stoplist_history(reader, tenant, t0, t1)
+            fr["stoplog"] = hist
             home = fr
         calls += reader.calls
-        say(f"{RESTAURANTS[rk]}: {len(fr['orders'])} orders (+{len(ya['orders'])} a year ago)")
+        say(f"{RESTAURANTS[rk]}: {len(fr['orders'])} orders (+{len(ya['orders'])} a year ago), "
+            f"{len(hist)} stop-list snapshots")
+        world.visits[rk] = []          # this restaurant is in frames now: free its simulated orders
         del tenant, reader
     home["meta"].update(fixture=True, simulated=True, network=True, calls=calls, seed=world.seed,
                         now=world.now.isoformat(timespec="seconds"), scale=scale,
-                        restaurants=list(RESTAURANTS.values()),
+                        restaurants=list(RESTAURANTS.values()), people=len(world.people),
                         year_ago=[world.year_ago[0].isoformat(), world.year_ago[1].isoformat()])
     out = write(home, path)
-    out["written"].update(write_network(parts, path))
+    out["written"].update(write_network(parts, path, menus, stoplogs))
     out["orders"] = int(len(home["orders"]))
     out["restaurant"] = home["meta"].get("restaurant")
     out["calls"] = calls
-    out["network_orders"] = int(sum(len(p["orders"]) for p in parts))
+    out["network_orders"] = int(sum(len(p["orders"]) for p in parts if p["period"] == "recent"))
+    out["network_lines"] = int(sum(len(p["items"]) for p in parts if p["period"] == "recent"))
+    out["year_ago_orders"] = int(sum(len(p["orders"]) for p in parts if p["period"] == "year_ago"))
+    out["people"] = len(world.people)
+    del parts, menus, stoplogs, home
     if demo:   # the demo campaign on all seven scenarios, then the simulated week after it
         from . import patterns as P
         from . import scenarios as SC
@@ -416,6 +524,10 @@ async def sync_network(days: int = 90, progress: Callable[[str], None] | None = 
         p = SC.plan(budget=budget, goal="scenarios", d=P.load(path), now=world.now, respect_cap=False)
         out["demo_plan"] = p.get("plan_id")
         out["week_after"] = await SC.week_after(p["plan_id"], path, world)
+        say("saving the scenario summary for the page ...")
+        SC.summary_cached(path)
+    out["seconds"] = round(time.time() - t0)
+    out["peak_memory_mb"] = _peak_mb()
     return out
 
 

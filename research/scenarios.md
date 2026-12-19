@@ -496,29 +496,38 @@ This is background research, not legal advice. The primary texts were read on le
 
 **Chosen:** 1 Price switch, 2 Taste match, 3 Quiet here, active elsewhere, 12 Moved, not left, 16 The dish that vanished, 14 The big table, 21 Away, not gone.
 
-**Built in** `qayt/qayt/delever/network.py`. To run it, use `uv run qayt delever-sync --fixture network` (about 80 seconds on the laptop). The old `--fixture` is unchanged.
+**Built in** `qayt/qayt/delever/network.py`. To run it, use `uv run qayt delever-sync --fixture network`. On the 8 GB laptop this takes about 3 minutes, including a demo plan and the simulated week, and peak memory is 1.8 GB. The old `--fixture` is unchanged.
+
+**Size:**
+- Scale 1.0 is the demo: 420,713 orders and 1.10 million order lines in 90 days, plus 26,451 orders from a year ago, by 45,640 people. Planted groups are 4 times the base sizes in E4.
+- Tests run at scale 0.25, with the base sizes and about 105,000 orders.
 
 ### E1. Rules
 
 | Rule | How it is kept |
 |---|---|
 | Everything is marked simulated | Restaurant names end in "(simulated)", branches start with `SIM-`, guests are "Guest N", and phones use the unassigned `+998 00` prefix. `dlv_meta` has `simulated: true`. Every rate is set by us |
-| No real company and no real MaxWay numbers | The home restaurant is "Demo Burger (simulated)", and the rivals are Chains B to E. Dish names are generic |
+| No real company and no real MaxWay numbers | The home restaurant is "Demo Burger (simulated)", and the rivals are Chains B, C, D, E and F. Dish names are generic |
 | Exact Delever shapes | Same tools and fields as `fixture.py`. Money is integer UZS, discounts are negative, a business day runs 05:00 to 05:00, and pages hold 50 and 100 |
-| One fake tenant per restaurant | Each restaurant answers only for itself. The sync reads them one at a time (8 GB laptop) |
+| One fake tenant per restaurant | Each restaurant is a full tenant: branches with locations, sources, a menu with own and aggregator prices, orders with lines, delivery distance, and a stop-list history. The sync reads them one at a time, in 10-day windows, so one restaurant's raw orders never sit in memory at once (8 GB laptop) |
 | The answers are hidden | Planted groups live only in `World.truth`, which is never synced. The detectors must find them in the data |
 
 ### E2. Restaurants
 
-| Key | Name | Role | Branches | Orders (90 days) |
-|---|---|---|---|---|
-| home | Demo Burger (simulated) | The restaurant Refill works for. Fast food, MaxWay-shaped | 6 in Tashkent | about 80,000, plus 6,600 a year ago |
-| B | Chain B (simulated) | Fast-food rival. Lavash 36,000 against home's 39,000; 6% dearer on aggregators | 5 (one in Samarkand) | about 19,000 |
-| C | Chain C (simulated) | Plov house | 4 | about 21,000 |
-| D | Chain D (simulated) | Plov house | 3 | about 13,500 |
-| E | Chain E (simulated) | Small plov house that wants new guests | 2 | about 4,300 |
+These are scale 1.0 counts.
 
-There are 6,000 background guests. Each orders at one to three restaurants, every 5 to 16 days, and 20% order only once.
+| Key | Name | Type | Branches | Orders (90 days) | Guests | Menu price vs home |
+|---|---|---|---|---|---|---|
+| home | Demo Burger (simulated) | Fast food, MaxWay-shaped. Refill works here | 6 in Tashkent | 256,164, plus 26,225 a year ago | 29,719 | — |
+| B | Chain B (simulated) | Fast food. Lavash costs 36,000 against home's 39,000; 6% dearer on aggregators | 5 (one in Samarkand) | 41,650 | 8,339 | 2% cheaper |
+| F | Chain F (simulated) | Fast food, dearer on every item. Guests who leave for it did not leave over price | 4 | 23,922 | 4,574 | 13% dearer |
+| C | Chain C (simulated) | Plov house | 4 | 55,352 | 6,798 | other cuisine |
+| D | Chain D (simulated) | Plov house | 3 | 34,496 | 5,567 | other cuisine |
+| E | Chain E (simulated) | Small plov house that wants new guests | 2 | 9,129 | 1,711 | other cuisine |
+
+**Background guests:**
+- There are 28,000 of them.
+- 35% order once. The rest order every 7 to 20 days at home, or every 6 to 18 days at a rival.
 
 ### E3. What the sync adds (network mode only)
 
@@ -529,31 +538,51 @@ There are 6,000 background guests. Each orders at one to three restaurants, ever
 | `delivery_distance_km` | From `search_orders`, as in `delever_schema.json`. Branch locations come from `get_branches` | 12 |
 | Stop-list history | `dlv_stoplist_log`: a dated copy of the stop list at every sync. The fixture replays 90 days of hourly snapshots | 16 |
 | Year-ago window | 24 Nov 2025 to 1 Feb 2026, with orders only for the planted guests and decoys of 14 and 21 | 14, 21 |
-| Network tables | `net_orders`, `net_items`, `net_branches` and `net_guests`. These are Delever's view across restaurants. The restaurant's own `dlv_*` tables hold only its own guests | all |
+| Network tables | `net_orders`, `net_items`, `net_branches`, `net_guests`, `net_menu` (own and aggregator prices) and `net_stoplog` (every restaurant's hourly stop-list snapshots). These are Delever's view across restaurants. The restaurant's own `dlv_*` tables hold only its own guests | all |
 
 ### E4. Planted groups and decoys
 
+These are the base sizes, at scale 0.25. The demo (scale 1.0) has 4 times as many of each.
+
 | # | Planted | Decoys (must not be picked) |
 |---|---|---|
-| 1 | 450 lavash regulars. Home raised lavash from 36,000 to 39,000 on day 40, and they left on days 50 to 60 for Chain B at 36,000; a quarter order there only via aggregators, so they are invisible. Another 60 left for Chain B's shaurma at 27,000, but Chain B raised it to 32,000 on day 80, so the rival is now dearer than home | 350 who stay despite the price, 200 who stop everywhere, 120 slow regulars (every 25 to 30 days) |
+| 1 | 450 lavash regulars. Home raised lavash from 36,000 to 39,000 on day 40, and they left on days 50 to 60 for Chain B at 36,000; a quarter order there only via aggregators, so they are invisible. Another 60 left for Chain B's shaurma at 27,000, but Chain B raised it to 32,000 on day 80, so the rival is now dearer than home. And 120 left for Chain F's lavash at 43,000: price is not their reason, so they get a reminder and no discount | 350 who stay despite the price, 200 who stop everywhere, 120 slow regulars (every 25 to 30 days) |
 | 2 | 200 who order plov at both C and D (3 or more times each), never at E, live near an E branch, and gave consent | 100 who match but gave no consent, 200 loyal to C only, 120 outside E's area |
 | 3 | 220 who rotate home (every 7 days), C (every 10) and D (every 14) and stopped only at home around day 60. Another 100 stopped only at D | 120 who rotate with no break, 100 who stopped at all three |
-| 12 | 250 Chilonzor regulars who moved around day 55. 160 now live near SIM-05 (100 placed one last 13 km order from their old branch), 55 live out of reach, and 35 moved to Samarkand. All now order at Chain B near their new home | 150 who went silent with no change of distance and no orders anywhere |
+| 12 | 250 Chilonzor regulars who moved around day 55. 160 now live near SIM-05 (100 placed one last 13 km order from their old branch), 55 live out of reach, and 35 moved to Samarkand. They now order near their new home, at Chain B or (a third of those near SIM-05) at the dearer Chain F. The offer is free delivery and never a dish discount | 150 who went silent with no change of distance and no orders anywhere |
 | 14 | 130 with two rhythms: a small order every 5 to 8 days and a big weekend order every 28 to 35 days, the last one 24 to 30 days ago. Another 90 do the same but place the big order at Chain B. And 260 placed a big order on New Year's Eve last year | 150 with exactly one big order |
-| 16 | 180 Friday-evening Burger Max regulars at SIM-03. The dish was on the stop list there from 18:00 to 22:00 on 20 Nov, 27 Nov and 4 Dec. Since then 110 order a burger at Chain B and 70 are silent | 150 at other branches, 80 at SIM-03 who order another dish, 60 at SIM-03 who order it at weekday lunch |
+| 16 | 180 Friday-evening Burger Max regulars at SIM-03. The dish was on the stop list there from 18:00 to 22:00 on 20 Nov, 27 Nov and 4 Dec. Since then 110 order a burger at a rival and 70 are silent. Four in ten of the 110 go to the dearer Chain F, so their ladder has no code step | 150 at other branches, 80 at SIM-03 who order another dish, 60 at SIM-03 who order it at weekday lunch |
 | 21 | 200 students near SIM-04 who were silent last winter from about 20 Dec to 18 Jan. 120 have already left (last order 14 to 17 Dec) and 80 still order | 150 regulars who are quiet now but ordered right through last winter, 100 student-like guests with no history a year ago |
 
-### E5. What Refill should report (the tests check this)
+### E5. What Refill should report (the tests check this, at scale 0.25)
 
 | # | Expected |
 |---|---|
-| 1 | About 3 in 4 of the 510 visible at the rival: a price-gap ladder for the lavash group, and a reminder with no discount for the shaurma group. The coverage limit is stated openly. Decoys get nothing |
+| 1 | About 3 in 4 of the 630 visible at the rival: a price-gap ladder for the lavash group, and a reminder with no discount for the shaurma group and the Chain F group. The coverage limit is stated openly. Decoys get nothing |
 | 2 | About 200 eligible for Chain E's offer, with no donor named. 100 are blocked for lack of consent, and the report gives that count. Loyalists and guests outside the area are never proposed |
 | 3 | About 220 home habits and 100 Chain D habits that went quiet while the other two stay active. Guests who stopped everywhere are not on the list |
 | 12 | 160 told "we deliver to you from SIM-05" (free delivery, no dish discount). 55 marked out of reach and 35 marked other city, with nothing sent to either |
 | 14 | 220 with a big order due this week (90 of them "big orders go elsewhere"), and 260 New Year candidates, with a pre-order offer before 29 Dec |
 | 16 | 180 linked to the three stop-list evenings. One branch and one dish named to the owner, with the money lost |
 | 21 | 200 on a hold list: no spend from 21 Dec, and a welcome back around 18 Jan. The quiet regulars go to ordinary win-back |
+| all | No guest who moved to Chain F gets a price offer, at any step, in any scenario, if the network can link them |
+
+**Measured at scale 1.0, on 20 December 2026 at 09:00:**
+
+| # | Planted | Found | Decoys picked | Money a month | 7 days later (simulated) |
+|---|---|---|---|---|---|
+| 1 | 2,520 | 1,112 | 0 of 2,680 | 281 mln | +6.7 pp (95% 1.5 to 11.9), proven |
+| 2 | 800 | 874 | 32 of 1,680 | 265 mln | +6.2 pp (2.0 to 10.4), proven |
+| 3 | 1,280 | 1,217 | 5 of 880 | 256 mln | +12.2 pp (7.1 to 17.3), proven |
+| 12 | 1,000 | 787 | 0 of 600 | 139 mln | +16.6 pp (10.4 to 22.8), proven |
+| 16 | 720 | 719 | 0 of 1,160 | 190 mln | +12.6 pp (7.6 to 17.6), proven |
+| 14 | 1,920 | 1,611 | 0 of 600 | 428 mln | +13.7 pp (3.7 to 23.7), proven |
+| 21 | 800 | 716 | 0 of 1,000 | 262 mln | 679 held, 5% ordered while away |
+
+**Chain F switchers:**
+- 879 planted guests moved to Chain F; 644 of them can be linked.
+- None of the 644 gets a price offer.
+- The 34 who still get a code step order at home only through aggregators, so the network cannot see where they went.
 
 ### E6. The hidden "7 days later"
 
@@ -574,7 +603,8 @@ After a campaign, `World.respond` writes the week after: who orders, by planted 
 - The network key needs a phone. Guests who only use aggregators stay invisible, and the report counts them instead of guessing.
 - Consent to partner offers is not a Delever field today. Here it is invented.
 - The stop-list history exists only because Refill saves a copy at each sync. Delever shows only the current list.
-- Group sizes give lifts with 95% intervals of about ±8 points. A bigger restaurant gets tighter intervals.
+- Group sizes give lifts with 95% intervals of about ±5 points at scale 1.0, and ±8 at the test scale.
+- Delivery times per order are not simulated. Only the distance and each branch's delivery-time setting are. Delever's `get_order_report` has kitchen and courier times, but the fake tenants do not serve it.
 
 ## F. Open questions
 

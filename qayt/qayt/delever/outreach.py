@@ -130,9 +130,9 @@ def plans(limit: int = 20) -> list[dict]:
     if not pdir.exists():
         return []
     out = []
-    for f in sorted(pdir.glob("dlv_*.json"), reverse=True)[:limit]:
+    for f in sorted(pdir.glob("dlv_*.json"), key=lambda f: f.stat().st_mtime, reverse=True)[:limit]:
         p = json.loads(f.read_text(encoding="utf-8"))
-        out.append({k: p.get(k) for k in ("plan_id", "created_at", "goal", "budget", "treated", "local_control")})
+        out.append({k: p.get(k) for k in ("plan_id", "created_at", "goal", "budget", "treated", "local_control", "kind")})
     return out
 
 
@@ -142,6 +142,10 @@ SEND_COLUMNS = ["guest_ref", "reach", "send_at", "code", "offer", "valid_until",
 def send_list(plan_id: str) -> list[dict]:
     """Every treated guest of a saved plan with code, time and text. Control guests are not on it."""
     p = load_plan(plan_id)
+    if p.get("kind") == "scenarios":
+        from .scenarios import send_list as scenario_send_list
+
+        return scenario_send_list(p)
     rows = [r for r in p.get("assignments", []) if not r.get("control")]
     now = datetime.fromisoformat(p["created_at"]) if p.get("created_at") else datetime.now()
     return decorate(rows, p["plan_id"], p.get("restaurant") or "", now)
@@ -162,6 +166,10 @@ def measure(plan_id: str, d: dict | None = None, horizon_days: int = VALID_DAYS)
     """Treated vs local control after the offers went out: who ordered, extra orders, money kept. Needs a new sync."""
     p = load_plan(plan_id)
     d = d or P.load()
+    if p.get("kind") == "scenarios":
+        from .scenarios import measure as scenario_measure
+
+        return scenario_measure(p, d, horizon_days)
     start = pd.Timestamp(p["created_at"])
     end = start + pd.Timedelta(days=horizon_days)
     asof = pd.Timestamp(d["asof"])

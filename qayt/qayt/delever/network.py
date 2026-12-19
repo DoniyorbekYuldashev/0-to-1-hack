@@ -371,7 +371,7 @@ class World:
     # ------------------------------------------------------------------ 3. quiet here, active elsewhere
     def _s3_quiet_elsewhere(self) -> None:
         rng = self.rng
-        areas = [self.branch_loc("home", i) for i in (0, 2)]              # Center, Yunusobod: C and D both nearby
+        areas = [self.branch_loc("home", 0)]                              # Center: C nearby, D a few km away
         mains = ["Burger Max", "Cheeseburger", "Maxi Box", "Nuggets 9"]
         for group, n, role in (("quiet_home", 220, "planted"), ("quiet_D", 100, "planted"),
                                ("rotating", 120, "decoy"), ("stopped_all", 100, "decoy")):
@@ -382,13 +382,13 @@ class World:
                 self._chan(pid, "home", 0.8)
                 for r in ("C", "D"):
                     p["chan"][r], p["src"][r] = "own", "bot"
-                stop = rng.randint(58, 64)
+                stop = rng.randint(48, 54) if group == "quiet_D" else rng.randint(58, 64)
                 end = {"home": stop if group in ("quiet_home", "stopped_all") else DAYS,
                        "C": stop if group == "stopped_all" else DAYS,
                        "D": stop if group in ("quiet_D", "stopped_all") else DAYS}
                 for r, gap, fav in (("home", rng.uniform(6, 8), rng.choice(mains)),
                                     ("C", rng.uniform(9, 11), "Osh choyxona"),
-                                    ("D", rng.uniform(13, 15), "Plov to'y oshi")):
+                                    ("D", rng.uniform(11, 13), "Plov to'y oshi")):
                     self._plan(pid, r, self._rhythm(0, end[r], gap, shape=10), fav)
 
     # ------------------------------------------------------------------ 12. moved, not left

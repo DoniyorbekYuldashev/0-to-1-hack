@@ -369,7 +369,8 @@ def write_network(parts: list[dict], path: Path | None = None) -> dict:
 
 
 async def sync_network(days: int = 90, progress: Callable[[str], None] | None = None, path: Path | None = None,
-                       now: datetime | None = None, scale: float = 1.0, seed: int | None = None) -> dict:
+                       now: datetime | None = None, scale: float = 1.0, seed: int | None = None,
+                       demo: bool = False, budget: int = 2_000_000) -> dict:
     """`qayt delever-sync --fixture network`: five simulated tenants, synced one at a time (8 GB laptop)."""
     from .client import Reader
     from .network import HOME, RESTAURANTS, SEED, World
@@ -397,6 +398,7 @@ async def sync_network(days: int = 90, progress: Callable[[str], None] | None = 
         say(f"{RESTAURANTS[rk]}: {len(fr['orders'])} orders (+{len(ya['orders'])} a year ago)")
         del tenant, reader
     home["meta"].update(fixture=True, simulated=True, network=True, calls=calls, seed=world.seed,
+                        now=world.now.isoformat(timespec="seconds"), scale=scale,
                         restaurants=list(RESTAURANTS.values()),
                         year_ago=[world.year_ago[0].isoformat(), world.year_ago[1].isoformat()])
     out = write(home, path)
@@ -405,6 +407,15 @@ async def sync_network(days: int = 90, progress: Callable[[str], None] | None = 
     out["restaurant"] = home["meta"].get("restaurant")
     out["calls"] = calls
     out["network_orders"] = int(sum(len(p["orders"]) for p in parts))
+    if demo:   # the demo campaign on all seven scenarios, then the simulated week after it
+        from . import patterns as P
+        from . import scenarios as SC
+
+        P._cache.clear()
+        say("planning the seven scenarios and simulating the week after ...")
+        p = SC.plan(budget=budget, goal="scenarios", d=P.load(path), now=world.now, respect_cap=False)
+        out["demo_plan"] = p.get("plan_id")
+        out["week_after"] = await SC.week_after(p["plan_id"], path, world)
     return out
 
 
@@ -413,7 +424,7 @@ async def sync(days: int = 30, fixture: bool | str = False, interactive: bool = 
     from .client import Reader, open_reader
 
     if fixture == "network":
-        return await sync_network(days=max(days, 90), progress=progress, path=path)
+        return await sync_network(days=max(days, 90), progress=progress, path=path, demo=True)
     if fixture:
         from .fixture import FakeDelever
         frames = await pull(Reader(FakeDelever(days=days), concurrency), days=days, progress=progress)

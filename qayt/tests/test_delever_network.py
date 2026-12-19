@@ -26,7 +26,7 @@ def net(tmp_path_factory):
         path, out = Path(cached), {"restaurant": "Demo Burger (simulated)", "orders": 10 ** 5, "network_orders": 10 ** 6}
     else:
         path = tmp_path_factory.mktemp("net") / "qayt_delever.duckdb"
-        out = asyncio.run(sync.sync_network(path=path, now=NOW, scale=SCALE))
+        out = asyncio.run(sync.sync_network(path=path, now=NOW, scale=SCALE, demo=True))
     d = P.load(path)
     w = World(now=NOW, scale=SCALE)
     salt, nsalt = sync._salt(), sync.net_salt()
@@ -160,3 +160,154 @@ def test_s21_away_clue(net):
     assert (gaps.reindex(_grp(t, 21, "left_early")["net_ref"]).dropna() >= 25).mean() > 0.9
     assert (gaps.reindex(_grp(t, 21, "quiet_regular")["net_ref"]).dropna() < 15).mean() > 0.9
     assert _grp(t, 21, "no_history")["net_ref"].isin(set(ya["net_ref"])).sum() == 0
+
+
+# ------------------------------------------------------------------ phase 2: detectors, offers, the simulated week
+
+@pytest.fixture(scope="module")
+def found(net):
+    from qayt.delever import scenarios as SC
+
+    al = SC.detect_all(net["d"])
+    s = SC._prep(net["d"])
+    t = net["truth"].copy()
+    hr = SC._home_rows(s)
+    linked_home = set(hr.index[hr["net_ref"].notna()])
+    linked_net = set(net["d"]["net"]["guests"]["net_ref"])
+    t["linkable"] = t["guest_ref"].isin(linked_home) | (t["scenario"].isin([2, 3]) & t["net_ref"].isin(linked_net))
+    keys = {}
+    for sc, df in al["rows"].items():
+        g = set(df["guest_ref"].dropna()) if len(df) and "guest_ref" in df else set()
+        keys[sc] = g | (set(df["net_ref"].dropna()) if len(df) else set())
+    t["found"] = [r.guest_ref in keys.get(r.scenario, ()) or r.net_ref in keys.get(r.scenario, ())
+                  for r in t.itertuples()]
+    return {"al": al, "rows": al["rows"], "t": t, "SC": SC}
+
+
+# planted group -> least share of its linkable guests the detector must find
+RECALL = {(1, "lavash"): 0.6, (1, "shaurma_dearer"): 0.5, (2, "match"): 0.85, (3, "quiet_home"): 0.7,
+          (3, "quiet_D"): 0.8, (12, "near_branch"): 0.75, (12, "out_of_reach"): 0.6, (12, "other_city"): 0.6,
+          (14, "two_rhythms"): 0.85, (14, "big_elsewhere"): 0.6, (14, "new_year"): 0.75, (16, "to_rival"): 0.9,
+          (16, "silent"): 0.9, (21, "left_early"): 0.8, (21, "still_here"): 0.8}
+
+
+def test_detectors_find_planted_and_skip_decoys(found):
+    t = found["t"]
+    for (sc, g), need in RECALL.items():
+        x = t[(t["scenario"] == sc) & (t["group"] == g) & t["linkable"]]
+        assert len(x) >= 10, (sc, g)
+        assert x["found"].mean() >= need, (sc, g, round(x["found"].mean(), 2))
+    dec = t[t["role"] == "decoy"]
+    assert dec["found"].mean() <= 0.03, dec.groupby(["scenario", "group"])["found"].mean()
+    for sc, df in found["rows"].items():
+        planted = (t["scenario"] == sc).sum() - (t[(t["scenario"] == sc) & (t["role"] == "decoy")]).shape[0]
+        assert 0 < len(df) <= 1.3 * planted, (sc, len(df), planted)
+
+
+def test_one_scenario_per_home_guest(found):
+    rows = found["rows"]
+    seen = []
+    for sc, df in rows.items():
+        if len(df) and sc != 2:
+            seen += list(df.loc[df["sender"] == "Demo Burger (simulated)", "guest_ref"].dropna())
+    assert len(seen) == len(set(seen))
+
+
+def test_s1_price_ladder_and_dearer_rival(found):
+    df = found["rows"][1]
+    lad = df[df["offer"].map(lambda o: o["kind"] == "price_ladder")]
+    rem = df[df["offer"].map(lambda o: o["kind"] == "reminder")]
+    assert len(lad) > 50 and len(rem) > 10
+    for o, f in zip(lad["offer"], lad["facts"]):
+        s1, s2, s3 = o["ladder"]
+        assert s1["price"] <= f["rival_price_now"] - 1000 + 100 and s1["level"] <= 0.20
+        assert s2["level"] >= s1["level"] and s2["level"] <= 0.20 and "stop" in s3["action"]
+        assert 1 - 0.35 / (1 - s2["level"]) >= 0.30            # margin floor holds at the deepest step
+    assert all(o["level"] == 0 for o in rem["offer"])           # rival now dearer: no discount
+    assert (rem["facts"].map(lambda f: f["rival_price_now"] > f["home_price"])).all()
+
+
+def test_s2_consent_and_donors_never_named(found):
+    df, st = found["rows"][2], found["al"]["taste_stats"]
+    assert st["blocked_no_consent"] > 0 and st["outside_area"] > 0
+    assert df["facts"].map(lambda f: f["consent"] and not f["donors_named"]).all()
+    assert not df["reason"].str.contains("Chain|Demo Burger").any()
+    assert set(df["sender"]) == {"Chain E (simulated)"}
+
+
+def test_s12_offer_by_distance(found):
+    df = found["rows"][12]
+    near = df[df["group"] == "near_branch"]
+    assert near["offer"].map(lambda o: o["kind"] == "free_delivery" and o["level"] == 0).all()
+    assert df[df["group"] != "near_branch"]["offer"].map(lambda o: o["kind"] == "none").all()
+    assert near["facts"].map(lambda f: f["nearest_km"] <= 7).all()
+
+
+def test_s16_its_back_first_and_branch_loss(found):
+    SC, df = found["SC"], found["rows"][16]
+    assert df["offer"].map(lambda o: o["ladder"][0]["level"] == 0 and o["ladder"][1]["level"] > 0).all()
+    assert df["facts"].map(lambda f: f["dish"] == "Burger Max" and f["branch"].startswith("SIM-03")).mean() > 0.9
+
+
+def test_s14_and_s21_timing(found):
+    df14, df21 = found["rows"][14], found["rows"][21]
+    assert {"two_rhythms", "big_elsewhere", "new_year"} <= set(df14["group"])
+    due = pd.to_datetime(df14["facts"].map(lambda f: f["next_due"]).dropna())
+    today = pd.Timestamp(NOW.date())
+    assert due.between(today - pd.Timedelta(days=4), today + pd.Timedelta(days=12)).all()
+    back = pd.to_datetime(df21["offer"].map(lambda o: o["welcome_back"]))
+    assert df21["offer"].map(lambda o: o["hold"]).all() and back.between("2027-01-18", "2027-01-26").all()
+
+
+def test_scenario_plan_controls_caps_and_texts(net, found):
+    from qayt.delever import offers as OF
+    from qayt.delever import outreach as O
+
+    SC = found["SC"]
+    p = OF.plan(budget=2_000_000, goal="scenarios", d=net["d"], save=True)
+    assert p["kind"] == "scenarios" and p["treated"] > 100 and p["local_control"] > 50 and p["hold"] > 50
+    saved = O.load_plan(p["plan_id"])
+    a = pd.DataFrame(saved["assignments"])
+    assert not any(OF._hash01(g + ":global") < 0.05 for g in a["guest_ref"])     # global holdout never offered
+    assert a["guest_ref"].is_unique                                              # one scenario per guest
+    for sc, x in a[~a["hold"]].groupby("scenario"):
+        assert x["control"].sum() >= 1 and (~x["control"]).sum() >= 1, sc        # a local control in each scenario
+    spend = a[~a["control"]].groupby("sender")["exp_spend"].sum()
+    assert (spend <= 2_000_000).all()
+    rows = O.send_list(p["plan_id"])
+    assert rows and all(9 <= int(r["send_at"][11:13]) <= 18 for r in rows)
+    from qayt.delever.network import RESTAURANTS
+
+    names = [n.replace(" (simulated)", "") for n in RESTAURANTS.values()]
+    for r in rows:   # a message carries its sender's own name, never another restaurant's
+        own = r["sender"].replace(" (simulated)", "")
+        assert r["text_uz"].startswith(own) and "simulated" not in r["text_uz"]
+        assert not any(n in r["text_uz"] + r["text_ru"] for n in names if n != own)
+    assert all(r["code"] is None for r in rows if r["offer_kind"] in ("its_back", "reminder", "hold"))
+    assert all(r["code"] and r["code"].startswith("RF") for r in rows if r["offer_kind"] == "price_ladder")
+    # frequency cap: a second plan straight after skips everyone just treated
+    p2 = SC.plan(budget=2_000_000, goal="scenarios", d=net["d"], save=False)
+    assert p2["frequency_capped"] >= p["treated"] - 5
+
+
+def test_week_after_measures_lift_per_scenario(net, found):
+    from qayt.delever import patterns as P
+
+    SC = found["SC"]
+    d = P.load(net["path"])
+    res = SC.results(d)
+    if res is None or res.get("status") != "measured":         # cached local DB: run the week here
+        p = SC.plan(budget=2_000_000, goal="scenarios", d=d, now=NOW, respect_cap=False)
+        asyncio.run(SC.week_after(p["plan_id"], net["path"], net["w"]))
+        d = P.load(net["path"])
+        res = SC.results(d)
+    by = res["by_scenario"]
+    lifts = [r["lift_pp"] for k, r in by.items() if "lift_pp" in r]
+    assert len(lifts) >= 6 and sum(x > 0 for x in lifts) >= 5
+    assert sum(bool(r.get("proven")) for r in by.values()) >= 3
+    held = by.get(21) or by.get("21")
+    assert held["held"] > 30 and held["ordered_while_held"] < 0.1
+    summ = SC.summary(d)
+    assert summ["banner"].startswith("Simulated network") and len(summ["scenarios"]) == 7
+    assert all(c["example"] and c["example"]["timeline"] for c in summ["scenarios"])
+    assert all(c.get("result") for c in summ["scenarios"])

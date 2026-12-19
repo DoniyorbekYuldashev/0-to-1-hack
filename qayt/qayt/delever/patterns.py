@@ -331,4 +331,5 @@ def status() -> dict:
     return {"synced": True, "restaurant": m.get("restaurant"), "fixture": bool(m.get("fixture")),
             "synced_at": m.get("synced_at"), "days": m.get("days"), "orders": int(len(d["orders"])),
             "branches_active": m.get("branches_active"), "pseudo_guests": m.get("pseudo_guests"),
-            "food_cost_ratio": m.get("food_cost_ratio"), "read_calls": m.get("calls")}
+            "food_cost_ratio": m.get("food_cost_ratio"), "read_calls": m.get("calls"),
+            "simulated": bool(m.get("simulated")), "network": bool(m.get("network"))}

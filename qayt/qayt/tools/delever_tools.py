@@ -62,7 +62,11 @@ def delever_quiet_windows(limit: int = 10):
       "anyway, the extra chance the offer adds, expected payback; for the plan: payoff range, chance it pays off, "
       "break-even, control groups, and the 'send 15% to everyone' comparison. Nothing is sent.",
       {"budget": {"type": "integer", "description": "so'm, default 2 000 000"},
-       "goal": {"type": "string", "enum": ["best", "routine", "winback", "frequency", "quiet_hours", "direct"]},
+       "goal": {"type": "string", "enum": ["best", "routine", "winback", "frequency", "quiet_hours", "direct",
+                                           "scenarios", "price_switch", "taste_match", "network_gap", "moved",
+                                           "big_table", "dish_back", "away"],
+                "description": "best/routine/...: one restaurant's data. scenarios or one scenario goal: the seven "
+                               "network scenarios (simulated network), each with its own offer and control group"},
        "commission": {"type": "number", "description": "aggregator commission share, e.g. 0.2 (assumption)"},
        "max_discount": {"type": "number", "description": "highest discount level allowed, e.g. 0.15"}})
 def delever_plan_offers(budget: int = 2_000_000, goal: str = "best", commission: float | None = None,
@@ -123,3 +127,61 @@ def delever_measure(plan_id: str):
 
     _need_sync()
     return outreach.measure(plan_id)
+
+
+# ---------------------------------------------------------------- the seven network scenarios (simulated network)
+
+def _need_network():
+    from ..delever import scenarios as S
+
+    P = _need_sync()
+    d = P.load()
+    if not S.has_network(d):
+        raise RuntimeError("no network data: run `uv run qayt delever-sync --fixture network` (simulated network: "
+                           "invented restaurants, guests and numbers)")
+    return S, d
+
+
+def _trim_example(card: dict, dots: int = 40) -> dict:
+    ex = card.get("example")
+    if ex and ex.get("timeline"):
+        ex = {**ex, "timeline": ex["timeline"][-dots:]}
+    return {**card, "example": ex}
+
+
+@tool("delever_scenarios",
+      "The seven network scenarios on the simulated network: per scenario how many guests, how many reachable, money "
+      "at stake per month, the reason and the personal offer of one example guest, and the measured result against "
+      "control after the simulated week. Scenarios: 1 price switch, 2 taste match (for Chain E), 3 quiet here / active "
+      "elsewhere, 12 moved not left, 16 the dish that vanished, 14 the big table, 21 away not gone.")
+def delever_scenarios():
+    S, d = _need_network()
+    out = S.summary(d)
+    out["scenarios"] = [_trim_example(c) for c in out["scenarios"]]
+    return out
+
+
+@tool("delever_scenario_guests", "Guests found for one scenario, by money at stake: reason, facts and offer per guest.",
+      {"scenario": {"type": "string", "description": "id (1, 2, 3, 12, 14, 16, 21) or goal (price_switch, taste_match, "
+                                                     "network_gap, moved, big_table, dish_back, away)"},
+       "limit": {"type": "integer", "description": "max guests, default 10"}}, ["scenario"])
+def delever_scenario_guests(scenario: str, limit: int = 10):
+    S, d = _need_network()
+    return S.guests(d, scenario, limit)
+
+
+@tool("delever_switch_card",
+      "One guest here against elsewhere: orders, check, distance and discounts on both sides, the scenario that "
+      "explains him, the reason, the offer, and his order timeline. Other restaurants are never named.",
+      {"guest_ref": {"type": "string"}}, ["guest_ref"])
+def delever_switch_card(guest_ref: str):
+    S, d = _need_network()
+    return S.switch_card(d, guest_ref)
+
+
+@tool("delever_price_gap",
+      "Home price per dish family against the cheapest price guests pay elsewhere (last 14 days, own channels), with "
+      "the home price change and its date. Rivals are not named.")
+def delever_price_gap():
+    S, d = _need_network()
+    return S.price_gap(d)

@@ -294,8 +294,12 @@ def _simulate(t: pd.DataFrame, a: dict, sims: int = 4000, seed: int = 7) -> dict
 def plan(budget: int = 2_000_000, goal: str = "best", commission: float | None = None, max_level: float = 0.20,
          d: dict | None = None, save: bool = True) -> dict:
     d = d or P.load()
+    from . import scenarios as S
+
+    if goal in S.GOALS:   # the seven network scenarios: same budget, controls, codes and texts, per scenario
+        return S.plan(budget=budget, goal=goal, d=d, save=save, max_level=max_level, commission=commission)
     if goal not in GOALS:
-        raise ValueError(f"goal must be one of {GOALS}")
+        raise ValueError(f"goal must be one of {GOALS + S.GOALS}")
     a = assumptions(d, aggregator_commission=commission)
     c = _candidates(d, a, goal)
     c = c[c["level"] <= max_level + 1e-9] if len(c) else c

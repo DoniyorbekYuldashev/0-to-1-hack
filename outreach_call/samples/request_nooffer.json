@@ -1,0 +1,14 @@
+{
+  "request_id": "call-demo-nooffer-001",
+  "restaurant_id": "demo-restaurant",
+  "campaign_id": "we-miss-you",
+  "variant": "A",
+  "guest_ref": "g104",
+  "channel": "call",
+  "language": "uz_latn",
+  "message": "We miss you call without a discount for a loyal guest.",
+  "offer": null,
+  "send_at": "2026-12-19T14:30:00+05:00",
+  "consent": {"sms": false, "call": true},
+  "dry_run": true
+}

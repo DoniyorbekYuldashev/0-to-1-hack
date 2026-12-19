@@ -1,0 +1,20 @@
+{
+  "request_id": "call-demo-uz-001",
+  "restaurant_id": "demo-restaurant",
+  "campaign_id": "winback-dec",
+  "variant": "A",
+  "guest_ref": "g101",
+  "channel": "call",
+  "language": "uz_latn",
+  "message": "Bring back a high-value guest who used to order plov every Friday and has not ordered for 5 weeks.",
+  "offer": {
+    "promo_code": "QYT-7F3K",
+    "discount_pct": 15,
+    "dish": "Choyxona palov",
+    "valid_from": "2026-12-19T15:00:00+05:00",
+    "valid_to": "2026-12-19T17:00:00+05:00"
+  },
+  "send_at": "2026-12-19T14:30:00+05:00",
+  "consent": {"sms": true, "call": true},
+  "dry_run": true
+}

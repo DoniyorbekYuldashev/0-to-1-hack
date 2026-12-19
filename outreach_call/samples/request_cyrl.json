@@ -1,0 +1,20 @@
+{
+  "request_id": "call-demo-cyrl-001",
+  "restaurant_id": "demo-restaurant",
+  "campaign_id": "winback-dec",
+  "variant": "A",
+  "guest_ref": "g103",
+  "channel": "call",
+  "language": "uz_cyrl",
+  "message": "Bring back a guest who used to order manti for family dinners.",
+  "offer": {
+    "promo_code": "QYT-9MX2",
+    "discount_pct": 20,
+    "dish": "Манти",
+    "valid_from": "2026-12-19T15:00:00+05:00",
+    "valid_to": "2026-12-19T17:00:00+05:00"
+  },
+  "send_at": "2026-12-19T14:30:00+05:00",
+  "consent": {"sms": false, "call": true},
+  "dry_run": true
+}

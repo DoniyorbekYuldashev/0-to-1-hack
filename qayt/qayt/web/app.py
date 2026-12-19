@@ -1,0 +1,180 @@
+"""Dashboard + REST API (FastAPI). Also mounts the Qayt MCP server (streamable HTTP) at /mcp.
+
+Run: uv run qayt web   ->  http://127.0.0.1:8700
+"""
+from __future__ import annotations
+
+import asyncio
+import hmac
+import json
+from contextlib import asynccontextmanager
+from pathlib import Path
+
+from fastapi import Body, FastAPI, Header, HTTPException, Request
+from fastapi.responses import FileResponse, JSONResponse
+
+from ..agent import approval
+from ..analytics import models
+from ..config import env
+from ..tools import core
+from ..tools.registry import TOOLS, call, to_json
+
+STATIC = Path(__file__).parent / "static"
+_mcp = None
+
+
+def _get_mcp():
+    global _mcp
+    if _mcp is None:
+        from ..mcp_server import build
+
+        _mcp = build()
+    return _mcp
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    await asyncio.to_thread(models.train_all)
+    srv = _get_mcp()
+    bot_task = None
+    if env("QAYT_WEB_RUN_BOT", "0") == "1" and env("TELEGRAM_BOT_TOKEN"):
+        from ..bot.main import start_polling
+
+        bot_task = asyncio.create_task(start_polling())
+    async with srv.session_manager.run():
+        yield
+    if bot_task:
+        bot_task.cancel()
+
+
+app = FastAPI(title="Qayt", version="0.1.0", lifespan=lifespan)
+
+
+def _owner(token: str | None) -> None:
+    """Approvals need the owner token when QAYT_OWNER_TOKEN is set (always set it when not on localhost)."""
+    expected = env("QAYT_OWNER_TOKEN")
+    if expected and not (token and hmac.compare_digest(token, expected)):
+        raise HTTPException(401, "owner token required")
+
+
+async def _run(fn, *a, **kw):
+    return await asyncio.to_thread(fn, *a, **kw)
+
+
+@app.get("/")
+async def index():
+    return FileResponse(STATIC / "index.html")
+
+
+@app.get("/api/health")
+async def health():
+    return {"ok": True}
+
+
+@app.get("/api/overview")
+async def overview():
+    return await _run(core.get_overview)
+
+
+@app.get("/api/forecast")
+async def forecast_api(days: int = 2, branch_id: str | None = None):
+    return await _run(core.forecast_quiet_slots, days=days, branch_id=branch_id, include_hours=True)
+
+
+@app.get("/api/peak_shaving")
+async def peak_api(day: str | None = None):
+    return await _run(core.peak_shaving_plan, day=day)
+
+
+@app.get("/api/campaigns")
+async def campaigns_api():
+    def work():
+        out = []
+        for c in core.list_campaigns()["campaigns"]:
+            try:
+                m = core.campaign_results(c["campaign_id"])
+            except Exception as e:  # noqa: BLE001
+                m = {"error": repr(e)}
+            out.append({**c, "results": m})
+        return {"campaigns": out}
+
+    return await _run(work)
+
+
+@app.get("/api/earned")
+async def earned_api():
+    return await _run(core.qayt_earned)
+
+
+@app.get("/api/plan")
+async def plan_api(goal: str = "sleeping", budget_uzs: int | None = 1_000_000, bring_back_n: int | None = None):
+    return await _run(core.plan_campaign, goal=goal, budget_uzs=None if bring_back_n else budget_uzs, bring_back_n=bring_back_n)
+
+
+@app.get("/api/brief")
+async def brief_api(budget_uzs: int = 1_000_000, goal: str = "sleeping"):
+    """Preview only: no approval is created (the Telegram/console brief creates one)."""
+    from ..bot.brief import build_brief
+
+    def work():
+        b = build_brief(budget_uzs=budget_uzs, goal=goal, use_llm=False, create_approval=False)
+        return json.loads(to_json({k: v for k, v in b.items() if k != "plan"}))
+
+    return await _run(work)
+
+
+@app.get("/api/approvals")
+async def approvals_api():
+    return {"pending": await _run(approval.pending)}
+
+
+@app.post("/api/approvals/{approval_id}/{decision}")
+async def decide_api(approval_id: str, decision: str, x_owner_token: str | None = Header(default=None)):
+    _owner(x_owner_token)
+    if decision not in ("approve", "reject"):
+        raise HTTPException(400, "approve or reject")
+    return await _run(approval.decide, approval_id, decision == "approve", "owner:dashboard")
+
+
+@app.get("/api/tools")
+async def tools_api():
+    return {"tools": [{"name": t.name, "description": t.description, "kind": t.kind, "input_schema": t.input_schema}
+                      for t in TOOLS.values()]}
+
+
+@app.post("/api/tools/{name}")
+async def tool_call_api(name: str, args: dict = Body(default_factory=dict)):
+    if name not in TOOLS:
+        raise HTTPException(404, "unknown tool")
+    try:
+        return JSONResponse(content=json.loads(to_json(await _run(call, name, args))))
+    except (ValueError, KeyError) as e:
+        raise HTTPException(400, str(e)) from e
+
+
+@app.post("/internal/resolve_contact")
+async def resolve_contact_api(request: Request, body: dict = Body(...), x_qayt_token: str | None = Header(default=None)):
+    """For the sms/call services: phone for one guest at send time. Localhost only; never logged.
+
+    If QAYT_INTERNAL_TOKEN is set, the caller must send it (X-Qayt-Token header or ?token=). 404 = unknown guest.
+    """
+    if request.client and request.client.host not in ("127.0.0.1", "::1", "localhost"):
+        raise HTTPException(403, "local only")
+    expected = env("QAYT_INTERNAL_TOKEN")
+    given = x_qayt_token or request.query_params.get("token")
+    if expected and not (given and hmac.compare_digest(given, expected)):
+        raise HTTPException(401, "token required")
+    if not body.get("restaurant_id") or not body.get("guest_ref"):
+        raise HTTPException(422, "restaurant_id and guest_ref required")
+    from ..config import Guardrails
+    from ..outreach.resolver import default_resolver
+
+    res = await _run(default_resolver(Guardrails().dry_run).resolve_contact, body["restaurant_id"], body["guest_ref"])
+    if not res or not res.get("phone"):
+        raise HTTPException(404, "unknown guest")
+    return {"phone": res["phone"]}
+
+
+# MCP over streamable HTTP at /mcp (mounted last so it does not shadow the routes above)
+_mcp_app = _get_mcp().streamable_http_app(streamable_http_path="/mcp")
+app.mount("/", _mcp_app)

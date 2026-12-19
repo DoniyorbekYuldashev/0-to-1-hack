@@ -1,0 +1,287 @@
+"""Qayt tools: pure functions with JSON schemas. Shared by the agent, the MCP server and REST."""
+from __future__ import annotations
+
+import threading
+from datetime import date, datetime, timedelta
+
+import numpy as np
+import pandas as pd
+
+from .. import db
+from ..analytics import capacity, experiments, forecast, models, peak_shaving, planner
+from ..analytics.guests import guest_features, segment
+from ..config import CHANNELS, DISCOUNT_LEVELS, SKILLS_DIR, Guardrails
+from .registry import tool
+
+_fc_cache: dict = {}
+_fc_lock = threading.Lock()
+
+
+def _forecast_frame(days: int = 2) -> tuple[pd.DataFrame, dict, models.forecast.ForecastModel]:
+    fm = models.forecast_model()
+    as_of = models.today()
+    key = (models.data_signature(), str(as_of.date()), days)
+    with _fc_lock:
+        if key in _fc_cache:
+            return _fc_cache[key]
+    hist = forecast.hourly_demand()
+    fc = fm.predict(hist, as_of.date(), days=days)
+    caps = capacity.capacities()
+    fc = capacity.annotate(fc, caps)
+    with _fc_lock:
+        _fc_cache.clear()
+        _fc_cache[key] = (fc, caps, fm)
+    return fc, caps, fm
+
+
+def _branch_names() -> dict[str, str]:
+    return db.df("SELECT branch_id, name FROM branches").set_index("branch_id")["name"].to_dict()
+
+
+# ------------------------------------------------------------------ read tools
+
+@tool("get_overview", "Restaurant snapshot: branches, last 30 days orders and revenue, guest segments, model quality.")
+def get_overview() -> dict:
+    as_of = models.today()
+    r = db.df("SELECT * FROM restaurants LIMIT 1").iloc[0].to_dict()
+    o = db.df(
+        """SELECT count(*) orders, sum(total_uzs) revenue, avg(subtotal_uzs) aov,
+                  count(DISTINCT guest_ref) guests,
+                  sum(CASE WHEN cancel_reason='overload' THEN 1 ELSE 0 END) lost_overload
+           FROM orders WHERE created_at >= ?::TIMESTAMP - INTERVAL 30 DAY AND created_at < ?::TIMESTAMP""",
+        [as_of, as_of]).iloc[0].to_dict()
+    f = guest_features(as_of)
+    seg = segment(f).value_counts().to_dict()
+    fm = models.forecast_model()
+    um = models.uplift_model()
+    return {
+        "restaurant": {"id": r["restaurant_id"], "name": r["name"], "source": r.get("source"),
+                       "margin_floor_pct": r.get("margin_floor_pct")},
+        "today": str(as_of.date()),
+        "branches": _branch_names(),
+        "last_30_days": {"orders": int(o["orders"]), "revenue_uzs": int(o["revenue"] or 0), "aov_uzs": int(o["aov"] or 0),
+                         "active_guests": int(o["guests"]), "orders_lost_to_overload": int(o["lost_overload"] or 0)},
+        "guests_total": int(len(f)), "segments": {k: int(v) for k, v in seg.items()},
+        "models": {"forecast_wape_daily": {k: round(v, 3) for k, v in fm.wape.items() if k.endswith("_daily")},
+                   "uplift": None if um is None else {"kind": um.kind, "control_rows": um.n_control,
+                                                      "contacted_rows": um.n_treated}},
+    }
+
+
+@tool("forecast_quiet_slots",
+      "Hourly demand forecast per branch with kitchen capacity, quiet slots (spare capacity to fill with offers)"
+      " and peak-risk slots. Up to 7 days ahead.",
+      {"days": {"type": "integer", "minimum": 1, "maximum": 7, "default": 2},
+       "branch_id": {"type": "string", "description": "optional branch filter"},
+       "include_hours": {"type": "boolean", "default": False, "description": "include the hourly series"}})
+def forecast_quiet_slots(days: int = 2, branch_id: str | None = None, include_hours: bool = False) -> dict:
+    fc, caps, fm = _forecast_frame(max(days, 2))
+    fc = fc[fc.ts < pd.Timestamp(models.today()) + pd.Timedelta(days=days)]
+    if branch_id:
+        fc = fc[fc.branch_id == branch_id]
+    s = capacity.slots(fc)
+    names = _branch_names()
+    daily = fc.groupby([fc.branch_id, fc.ts.dt.date])["forecast"].sum().round(0)
+    out = {
+        "as_of": str(models.today().date()),
+        "daily_forecast": [{"branch_id": b, "branch": names.get(b, b), "day": str(d), "orders": int(v)}
+                           for (b, d), v in daily.items()],
+        "capacity": {b: {k: c[k] for k in ("capacity", "learned", "override", "lost_orders_recent")} for b, c in caps.items()},
+        "quiet_slots": s["quiet"], "peak_slots": s["peaks"],
+        "accuracy": {"wape_daily": {k: round(v, 3) for k, v in fm.wape.items() if k.endswith("_daily")},
+                     "wape_hourly": round(fm.wape.get("all_hourly", float("nan")), 3)},
+    }
+    if include_hours:
+        out["hours"] = [{"branch_id": r.branch_id, "ts": r.ts.isoformat(), "forecast": round(float(r.forecast), 1),
+                         "lo": round(float(r.lo), 1), "hi": round(float(r.hi), 1), "capacity": int(r.capacity),
+                         "quiet": bool(r.quiet), "peak": bool(r.peak)} for r in fc[fc.open].itertuples()]
+    return out
+
+
+@tool("guest_segments", "Guest counts by segment (active, sleeping, vip_at_risk, lost) with average return chance.")
+def guest_segments() -> dict:
+    f = planner.score_guests(models.today())
+    g = f.groupby("segment").agg(guests=("guest_ref", "size"), avg_p_return_7d=("p0", "mean"),
+                                 avg_recency_days=("recency_days", "mean"), avg_spend_180=("spend_180", "mean"))
+    return {"as_of": str(models.today().date()),
+            "segments": [{"segment": k, "guests": int(r.guests), "avg_p_return_7d": round(float(r.avg_p_return_7d), 3),
+                          "avg_recency_days": round(float(r.avg_recency_days), 1), "avg_spend_180_uzs": int(r.avg_spend_180)}
+                         for k, r in g.iterrows()]}
+
+
+@tool("plan_campaign",
+      "Plan a retention campaign: per guest offer (discount) + cheapest working channel, expected extra returns and"
+      " profit after discounts, margin floor, legal send windows, 10% control group. Give budget_uzs OR bring_back_n.",
+      {"goal": {"type": "string", "enum": list(planner.GOALS), "default": "sleeping"},
+       "budget_uzs": {"type": "integer", "minimum": 0},
+       "bring_back_n": {"type": "integer", "minimum": 1},
+       "include_ltv": {"type": "boolean", "default": False, "description": "count future value of reactivated guests"},
+       "max_discount_pct": {"type": "integer", "minimum": 0, "maximum": 25},
+       "channels": {"type": "array", "items": {"type": "string", "enum": list(CHANNELS)}},
+       "control_share": {"type": "number", "minimum": 0.05, "maximum": 0.5}})
+def plan_campaign(goal: str = "sleeping", budget_uzs: int | None = None, bring_back_n: int | None = None,
+                  include_ltv: bool = False, max_discount_pct: int | None = None, channels: list[str] | None = None,
+                  control_share: float | None = None) -> dict:
+    fc, _, _ = _forecast_frame(2)
+    quiet = capacity.slots(fc)["quiet"]
+    req = planner.PlanRequest(goal=goal, budget_uzs=budget_uzs, bring_back_n=bring_back_n, include_ltv=include_ltv,
+                              max_discount_pct=max_discount_pct, channels=tuple(channels or CHANNELS),
+                              control_share=control_share)
+    p = planner.plan(req, quiet_slots=quiet)
+    return planner.public(p) if "error" not in p else p
+
+
+@tool("explain_guest", "Why Qayt would (or would not) contact one guest: history, return chance, uplift per offer.",
+      {"guest_ref": {"type": "string"}}, ["guest_ref"])
+def explain_guest(guest_ref: str) -> dict:
+    as_of = models.today()
+    f = guest_features(as_of, [guest_ref])
+    if f.empty:
+        return {"error": "unknown guest"}
+    prof = db.df("SELECT * FROM guests WHERE guest_ref = ?", [guest_ref]).iloc[0].to_dict()
+    um = models.uplift_model()
+    p0 = float(um.p0(f)[0]) if um else None
+    table = []
+    if um:
+        for c in CHANNELS:
+            for d in DISCOUNT_LEVELS:
+                table.append({"channel": c, "discount_pct": d, "uplift": round(float(um.uplift(f, d, c, p0=np.array([p0]))[0]), 4)})
+    row = f.iloc[0]
+    return {"guest_ref": guest_ref, "segment": str(segment(f).iloc[0]),
+            "history": {k: (round(float(row[k]), 2) if isinstance(row[k], (float, np.floating)) else int(row[k]))
+                        for k in ("recency_days", "n_orders", "n_90", "avg_gap_days", "overdue", "aov", "promo_share")
+                        if pd.notna(row[k])},
+            "consent": {c: bool(prof.get(f"consent_{c}")) for c in CHANNELS},
+            "language": prof.get("language"), "p_return_7d_no_contact": None if p0 is None else round(p0, 3),
+            "uplift_by_action": sorted(table, key=lambda x: -x["uplift"])[:6]}
+
+
+@tool("list_campaigns", "Past and running campaigns with status and whether they had a control group.")
+def list_campaigns() -> dict:
+    c = db.df("SELECT campaign_id, name, source, start_at, status, has_control FROM campaigns ORDER BY start_at DESC")
+    return {"campaigns": c.assign(start_at=c.start_at.astype(str)).to_dict("records")}
+
+
+@tool("campaign_results",
+      "Real effect of a campaign vs its control group (95% bootstrap CI), per variant and channel; for campaigns"
+      " without control: how many returns would have happened anyway and the wasted discount.",
+      {"campaign_id": {"type": "string"}}, ["campaign_id"])
+def campaign_results(campaign_id: str) -> dict:
+    return experiments.measure(campaign_id)
+
+
+@tool("qayt_earned", "The 'Qayt earned you' counter: real net effect of Qayt campaigns after discounts, vs control.")
+def qayt_earned() -> dict:
+    return experiments.qayt_earned()
+
+
+@tool("experiment_allocation", "Thompson sampling over discount levels: probability each is best, next test split.")
+def experiment_allocation() -> dict:
+    return experiments.thompson_allocation()
+
+
+@tool("peak_shaving",
+      "Plan to move excess peak demand to shoulder hours with pre-order offers: lost orders avoided, delivery time,"
+      " cost. Default: the day with the biggest expected overload in the next 7 days.",
+      {"day": {"type": "string", "description": "YYYY-MM-DD, optional"}})
+def peak_shaving_plan(day: str | None = None) -> dict:
+    fc, caps, fm = _forecast_frame(7)
+    d = date.fromisoformat(day) if day else peak_shaving.best_day(fc, fm.dispersion)
+    margin = float(db.scalar("SELECT sum(subtotal_uzs-cost_uzs-(SELECT max(courier_cost_uzs) FROM restaurants))"
+                             "/sum(subtotal_uzs) FROM orders"))
+    out = peak_shaving.plan(fc, fm.dispersion, d, models.today(), margin)
+    for b in out["branches"]:
+        b.pop("guest_refs", None)
+    return out
+
+
+@tool("debate_plan",
+      "Growth vs CFO debate on a campaign at the owner's budget: Growth argues for more reach, CFO checks margin,"
+      " cannibalization and message fatigue. Returns both views and the final plan.",
+      {"goal": {"type": "string", "enum": list(planner.GOALS), "default": "sleeping"},
+       "budget_uzs": {"type": "integer", "minimum": 0, "default": 1000000}})
+def debate_plan(goal: str = "sleeping", budget_uzs: int = 1_000_000) -> dict:
+    from ..agent.debate import debate
+
+    fc, _, _ = _forecast_frame(2)
+    quiet = capacity.slots(fc)["quiet"]
+    base = planner.plan(planner.PlanRequest(goal=goal, budget_uzs=budget_uzs), quiet_slots=quiet)
+    if "error" in base:
+        return base
+    sweet = max(base["sweet_spot"]["spend"], int(budget_uzs * 1.5))
+    growth = planner.plan(planner.PlanRequest(goal=goal, budget_uzs=sweet, include_ltv=True), quiet_slots=quiet)
+    return debate(base, growth)
+
+
+@tool("morning_brief",
+      "Today's morning brief for the owner (Uzbek): forecast, quiet and peak slots, sleeping guests, the proposed"
+      " campaign with expected profit, the CFO check, and the 'Qayt earned you' counter. Creates a pending approval.",
+      {"budget_uzs": {"type": "integer", "minimum": 0, "default": 1000000},
+       "goal": {"type": "string", "enum": list(planner.GOALS), "default": "sleeping"}})
+def morning_brief(budget_uzs: int = 1_000_000, goal: str = "sleeping") -> dict:
+    from ..bot.brief import build_brief
+
+    b = build_brief(budget_uzs=budget_uzs, goal=goal, use_llm=False)
+    return {k: v for k, v in b.items() if k != "plan"}
+
+
+@tool("pending_approvals", "Actions waiting for the owner's approval.")
+def pending_approvals() -> dict:
+    from ..agent import approval
+
+    return {"pending": approval.pending()}
+
+
+@tool("list_skills", "Playbooks the agent can follow (morning_brief, bring_back_n, vip_at_risk, ...).")
+def list_skills() -> dict:
+    out = []
+    for p in sorted(SKILLS_DIR.glob("*.md")):
+        first = p.read_text(encoding="utf-8").splitlines()
+        desc = next((l.removeprefix("description:").strip() for l in first if l.startswith("description:")), "")
+        out.append({"name": p.stem, "description": desc})
+    return {"skills": out}
+
+
+@tool("load_skill", "Read one playbook in full before following it.", {"name": {"type": "string"}}, ["name"])
+def load_skill(name: str) -> dict:
+    p = SKILLS_DIR / f"{name}.md"
+    if not p.exists() or p.parent != SKILLS_DIR:
+        return {"error": "unknown skill"}
+    return {"name": name, "content": p.read_text(encoding="utf-8")}
+
+
+@tool("guardrails", "The owner's hard limits: margin floor, max discount, daily budget cap, SMS/call window, caps.")
+def guardrails() -> dict:
+    g = Guardrails()
+    floor = db.scalar("SELECT margin_floor_pct FROM restaurants LIMIT 1")
+    return {"margin_floor_pct": floor or g.margin_floor_pct, "max_discount_pct": g.max_discount_pct,
+            "daily_budget_cap_uzs": g.daily_budget_cap_uzs, "promo_contacts_per_guest_per_7d": g.weekly_contacts_per_guest,
+            "sms_call_window_tashkent": f"{g.sms_call_window[0]:02d}:00-{g.sms_call_window[1]:02d}:00",
+            "control_share": g.control_share, "dry_run": g.dry_run}
+
+
+# ------------------------------------------------------------------ write tools (approval gate)
+
+@tool("request_campaign_launch",
+      "Ask the owner to approve launching a planned campaign. Does NOT send anything by itself.",
+      {"plan_id": {"type": "string"}, "note": {"type": "string"}}, ["plan_id"], kind="write")
+def request_campaign_launch(plan_id: str, note: str = "") -> dict:
+    from ..agent import approval
+
+    p = planner.load_plan(plan_id)
+    e = p["expected"]
+    if e["spend_uzs"] > Guardrails().daily_budget_cap_uzs:
+        return {"error": f"plan spend {e['spend_uzs']} exceeds the daily budget cap"}
+    summary = (f"{p['contacted']} mehmon (+{p['control']} nazorat), kutilgan +{e['returns']} qaytish,"
+               f" xarajat {e['spend_uzs']:,} so'm, foyda {e['profit_uzs']:,} so'm".replace(",", " "))
+    return approval.request("launch_campaign", summary + (f". {note}" if note else ""), {"plan_id": plan_id})
+
+
+@tool("request_capacity_override", "Ask the owner/manager to set a branch's kitchen capacity (orders per hour).",
+      {"branch_id": {"type": "string"}, "capacity": {"type": "integer", "minimum": 1}}, ["branch_id", "capacity"],
+      kind="write")
+def request_capacity_override(branch_id: str, capacity: int) -> dict:
+    from ..agent import approval
+
+    return approval.request("capacity_override", f"{branch_id}: capacity {capacity}/hour",
+                            {"branch_id": branch_id, "capacity": capacity})

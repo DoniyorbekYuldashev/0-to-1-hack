@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Qayt · AI call demo</title>
+<link rel="stylesheet" href="/demo/static/demo.css">
+</head>
+<body>
+<header>
+  <div class="brand">Qayt <span>AI call channel</span></div>
+  <div class="badges" id="badges"></div>
+</header>
+
+<main>
+  <section class="phone">
+    <div class="caller">
+      <div class="avatar" id="avatar">AI</div>
+      <div>
+        <div class="who" id="who">Demo Osh</div>
+        <div class="sub">AI assistant · outbound call</div>
+      </div>
+    </div>
+    <div class="status" id="status">Ready</div>
+    <div class="timer" id="timer">00:00</div>
+
+    <div class="meter"><div id="level"></div></div>
+    <div class="hint" id="hint">Press “Call me”, then talk like the guest.</div>
+
+    <div class="buttons">
+      <button id="call" class="green">Call me</button>
+      <button id="hang" class="red" disabled>Hang up</button>
+    </div>
+    <button id="done" class="ghost" disabled>I finished speaking</button>
+
+    <form id="typed" class="typed" autocomplete="off">
+      <input id="text" placeholder="…or type the guest's reply" disabled>
+      <button id="send" disabled>Send</button>
+    </form>
+
+    <details class="settings" open>
+      <summary>Call settings</summary>
+      <label>Offer
+        <select id="sample"></select>
+      </label>
+      <label>Language
+        <select id="language">
+          <option value="">from offer</option>
+          <option value="uz_latn">Oʻzbekcha (lotin)</option>
+          <option value="uz_cyrl">Ўзбекча (кирилл)</option>
+          <option value="ru">Русский</option>
+        </select>
+      </label>
+      <label>Guest speaks via
+        <select id="mode">
+          <option value="server">Mic → server STT (own Whisper / fallbacks)</option>
+          <option value="browser">Mic → browser speech recognition</option>
+          <option value="typed">Keyboard only</option>
+        </select>
+      </label>
+      <label class="check"><input type="checkbox" id="ignoreHours"> Rehearsal: ignore 09:00–18:00</label>
+      <label class="check"><input type="checkbox" id="reuseGuest"> Same guest every call (shows frequency cap / opt-out)</label>
+    </details>
+  </section>
+
+  <section class="talk">
+    <div class="offer" id="offer"></div>
+    <div class="transcript" id="transcript">
+      <div class="empty">The conversation appears here, with what the AI understood and how long each step took.</div>
+    </div>
+    <details class="result" id="resultBox">
+      <summary>Contract result <span id="outcome"></span></summary>
+      <pre id="result">—</pre>
+    </details>
+  </section>
+</main>
+
+<script src="/demo/static/demo.js"></script>
+</body>
+</html>

@@ -1,0 +1,226 @@
+[
+  {
+    "request_id": "demo-001",
+    "restaurant_id": "demo-restaurant",
+    "campaign_id": "quiet-hours-sat",
+    "variant": "A",
+    "guest_ref": "g001",
+    "channel": "sms",
+    "language": "uz_latn",
+    "message": "Demo Osh: Aziz, toʻy oshi -15%! Bugun 15:00-17:00. Promokod: QYT-7F3K. Rad etish: STOP",
+    "offer": {
+      "promo_code": "QYT-7F3K",
+      "discount_pct": 15,
+      "dish": "Toʻy oshi",
+      "valid_from": "2026-12-19T15:00:00+05:00",
+      "valid_to": "2026-12-19T17:00:00+05:00"
+    },
+    "send_at": "2026-12-19T14:00:00+05:00",
+    "consent": {
+      "sms": true,
+      "call": false
+    },
+    "dry_run": true
+  },
+  {
+    "request_id": "demo-002",
+    "restaurant_id": "demo-restaurant",
+    "campaign_id": "quiet-hours-sat",
+    "variant": "B",
+    "guest_ref": "g002",
+    "channel": "sms",
+    "language": "uz_cyrl",
+    "message": "Demo Osh: Дилноза, Лағмон -10%! 19.12 15:00-17:00. Код QYT-2KD9. Рад этиш: STOP",
+    "offer": {
+      "promo_code": "QYT-2KD9",
+      "discount_pct": 10,
+      "dish": "Лағмон",
+      "valid_from": "2026-12-19T15:00:00+05:00",
+      "valid_to": "2026-12-19T17:00:00+05:00"
+    },
+    "send_at": "2026-12-19T14:00:00+05:00",
+    "consent": {
+      "sms": true,
+      "call": false
+    },
+    "dry_run": true
+  },
+  {
+    "request_id": "demo-003",
+    "restaurant_id": "demo-restaurant",
+    "campaign_id": "quiet-hours-sat",
+    "variant": "A",
+    "guest_ref": "g003",
+    "channel": "sms",
+    "language": "ru",
+    "message": "Demo Osh: Иван, Плов -15%! 19.12 15:00-17:00. Код QYT-8QM4. Отказ: STOP",
+    "offer": {
+      "promo_code": "QYT-8QM4",
+      "discount_pct": 15,
+      "dish": "Плов",
+      "valid_from": "2026-12-19T15:00:00+05:00",
+      "valid_to": "2026-12-19T17:00:00+05:00"
+    },
+    "send_at": "2026-12-19T14:00:00+05:00",
+    "consent": {
+      "sms": true,
+      "call": false
+    },
+    "dry_run": true
+  },
+  {
+    "request_id": "demo-004",
+    "restaurant_id": "demo-restaurant",
+    "campaign_id": "quiet-hours-sat",
+    "variant": "control",
+    "guest_ref": "g004",
+    "channel": "sms",
+    "language": "uz_latn",
+    "message": "Demo Osh: To'y oshi -15%! 19.12 15:00-17:00. Promokod: QYT-1AA1. Rad etish: STOP",
+    "offer": {
+      "promo_code": "QYT-1AA1",
+      "discount_pct": 15,
+      "dish": "Toʻy oshi",
+      "valid_from": "2026-12-19T15:00:00+05:00",
+      "valid_to": "2026-12-19T17:00:00+05:00"
+    },
+    "send_at": "2026-12-19T14:00:00+05:00",
+    "consent": {
+      "sms": true,
+      "call": false
+    },
+    "dry_run": true
+  },
+  {
+    "request_id": "demo-005",
+    "restaurant_id": "demo-restaurant",
+    "campaign_id": "quiet-hours-sat",
+    "variant": "A",
+    "guest_ref": "g005",
+    "channel": "sms",
+    "language": "ru",
+    "message": "Demo Osh: Плов -15%! 19.12 15:00-17:00. Код QYT-5BC2. Отказ: STOP",
+    "offer": {
+      "promo_code": "QYT-5BC2",
+      "discount_pct": 15,
+      "dish": "Плов",
+      "valid_from": "2026-12-19T15:00:00+05:00",
+      "valid_to": "2026-12-19T17:00:00+05:00"
+    },
+    "send_at": "2026-12-19T14:00:00+05:00",
+    "consent": {
+      "sms": false,
+      "call": false
+    },
+    "dry_run": true
+  },
+  {
+    "request_id": "demo-001",
+    "restaurant_id": "demo-restaurant",
+    "campaign_id": "quiet-hours-sat",
+    "variant": "A",
+    "guest_ref": "g001",
+    "channel": "sms",
+    "language": "uz_latn",
+    "message": "Demo Osh: Aziz, toʻy oshi -15%! Bugun 15:00-17:00. Promokod: QYT-7F3K. Rad etish: STOP",
+    "offer": {
+      "promo_code": "QYT-7F3K",
+      "discount_pct": 15,
+      "dish": "Toʻy oshi",
+      "valid_from": "2026-12-19T15:00:00+05:00",
+      "valid_to": "2026-12-19T17:00:00+05:00"
+    },
+    "send_at": "2026-12-19T14:00:00+05:00",
+    "consent": {
+      "sms": true,
+      "call": false
+    },
+    "dry_run": true
+  },
+  {
+    "request_id": "demo-007",
+    "restaurant_id": "demo-restaurant",
+    "campaign_id": "quiet-hours-sat",
+    "variant": "B",
+    "guest_ref": "g001",
+    "channel": "sms",
+    "language": "uz_latn",
+    "message": "Demo Osh: Manti -20%! 19.12 15:00-17:00. Promokod: QYT-9ZX8. Rad etish: STOP",
+    "offer": {
+      "promo_code": "QYT-9ZX8",
+      "discount_pct": 20,
+      "dish": "Manti",
+      "valid_from": "2026-12-19T15:00:00+05:00",
+      "valid_to": "2026-12-19T17:00:00+05:00"
+    },
+    "send_at": "2026-12-19T14:00:00+05:00",
+    "consent": {
+      "sms": true,
+      "call": false
+    },
+    "dry_run": true
+  },
+  {
+    "request_id": "demo-008",
+    "restaurant_id": "demo-restaurant",
+    "campaign_id": "quiet-hours-sat",
+    "variant": "A",
+    "guest_ref": "g006",
+    "channel": "sms",
+    "language": "uz_latn",
+    "message": "Demo Osh: To'y oshi -15%! 19.12 15:00-17:00. Promokod: QYT-3LP6. Rad etish: STOP",
+    "offer": {
+      "promo_code": "QYT-3LP6",
+      "discount_pct": 15,
+      "dish": "Toʻy oshi",
+      "valid_from": "2026-12-19T15:00:00+05:00",
+      "valid_to": "2026-12-19T17:00:00+05:00"
+    },
+    "send_at": "2026-12-19T20:00:00+05:00",
+    "consent": {
+      "sms": true,
+      "call": false
+    },
+    "dry_run": true
+  },
+  {
+    "request_id": "demo-009",
+    "restaurant_id": "demo-restaurant",
+    "campaign_id": "quiet-hours-sat",
+    "variant": "A",
+    "guest_ref": "g007",
+    "channel": "sms",
+    "language": "uz_latn",
+    "message": "Demo Osh: Sardor, sizni sog'indik, buyurtmangizni kutamiz! Rad etish: STOP",
+    "offer": null,
+    "send_at": "2026-12-19T14:00:00+05:00",
+    "consent": {
+      "sms": true,
+      "call": false
+    },
+    "dry_run": true
+  },
+  {
+    "request_id": "demo-010",
+    "restaurant_id": "demo-restaurant",
+    "campaign_id": "quiet-hours-sat",
+    "variant": "B",
+    "guest_ref": "g008",
+    "channel": "sms",
+    "language": "ru",
+    "message": "Demo Osh: Самса -10%! 19.12 15:00-17:00. Код QYT-6TR5. Отказ: STOP",
+    "offer": {
+      "promo_code": "QYT-6TR5",
+      "discount_pct": 10,
+      "dish": "Самса",
+      "valid_from": "2026-12-19T15:00:00+05:00",
+      "valid_to": "2026-12-19T17:00:00+05:00"
+    },
+    "send_at": "2026-12-19T16:00:00+05:00",
+    "consent": {
+      "sms": true,
+      "call": false
+    },
+    "dry_run": true
+  }
+]

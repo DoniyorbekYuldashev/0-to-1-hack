@@ -82,7 +82,7 @@ def forecast_model() -> forecast.ForecastModel:
 
 def uplift_model() -> uplift.UpliftModel | None:
     """Uplift model of this data source; on real data with no randomized campaign yet, the simulator-trained
-    model is used as a prior (flagged `prior=True`) until Qayt's first test with a control group comes back."""
+    model is used as a prior (flagged `prior=True`) until Refill's first test with a control group comes back."""
     um = get("uplift")
     if um is not None:
         return um

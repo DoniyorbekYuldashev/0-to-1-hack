@@ -107,7 +107,7 @@ def global_effect(rows: pd.DataFrame) -> dict | None:
 
 
 def earned(kinds: tuple[str, ...] | None = None) -> dict:
-    """'Qayt earned you': every run's targeted guests vs the 5% global control, summed (intervals add in variance)."""
+    """'Refill earned you': every run's targeted guests vs the 5% global control, summed (intervals add in variance)."""
     items, o_sum, m_sum, o_var, m_var = [], 0.0, 0.0, 0.0, 0.0
     for r in store.runs():
         if kinds and r["kind"] not in kinds:

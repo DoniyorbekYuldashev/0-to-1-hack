@@ -1,6 +1,6 @@
 # Outreach channel contract (v1.2)
 
-Every channel (push, telegram, sms, call) exposes the same small interface, so Qayt's agent can pick a channel per
+Every channel (push, telegram, sms, call) exposes the same small interface, so Refill's agent can pick a channel per
 guest and the budget math can compare channels. Channels live in separate Python projects, so they exchange
 **plain JSON-serializable dicts** (no shared imports). Field names below are exact.
 
@@ -11,8 +11,8 @@ optional request fields, the full reason list, opt-out events, and the dry-run c
 
 - **v1.2 (2026-12-19, win-back funnel)**: request `purpose` (`offer` | `interview`); `restaurant_name` is used by the
   call too; `simulate.now` (dry-run clock) and `simulate` interview keys; Result `purpose`, interview outcomes and an
-  `insight` object; channels post finished results to Qayt (`POST /internal/outreach_result`); price defaults aligned
-  (Qayt's all-in call price is now `QAYT_CALL_PRICE_UZS_PER_MIN`, so it no longer shares a name with the call
+  `insight` object; channels post finished results to Refill (`POST /internal/outreach_result`); price defaults aligned
+  (Refill's all-in call price is now `QAYT_CALL_PRICE_UZS_PER_MIN`, so it no longer shares a name with the call
   service's telephony-only `CALL_PRICE_UZS_PER_MIN`). Everything new is optional: v1.1 requests behave as before.
 - v1.1: resolver, `now` in `/check`, reasons, opt-out events, dry-run cost rule.
 
@@ -31,7 +31,7 @@ Each channel also ships an HTTP wrapper (FastAPI) with the same operations:
 `POST /estimate`, `POST /check`, `POST /send`, `GET /status/{request_id}`, and `POST /events` (provider callbacks
 and opt-out events). Ports: qayt 8700, sms 8701, call 8702.
 
-- `POST /check` body: the request, plus optional `"now"` (ISO time) sent by Qayt so every service judges quiet
+- `POST /check` body: the request, plus optional `"now"` (ISO time) sent by Refill so every service judges quiet
   hours on the same clock. Without `now`, the service uses its own clock.
 - Extras are allowed and optional: sms `POST /render` (final text in the right language), call
   `GET /calls/{request_id}/transcript`.
@@ -67,10 +67,10 @@ and opt-out events). Ports: qayt 8700, sms 8701, call 8702.
 - `offer` may be `null` (a "we miss you" message without a discount).
 - `simulate` is optional and honored only when `dry_run` is true (scripted demos).
 - v1.2 `simulate.now`: the clock for this one dry-run request. Every rule (quiet hours, frequency cap, offer expiry)
-  is applied on it, so Qayt can run a simulated campaign at any hour. Ignored for live sends.
+  is applied on it, so Refill can run a simulated campaign at any hour. Ignored for live sends.
 - v1.2 interview simulation (call, dry-run only): `simulate = {"persona": "interview", "reason": "<reason code>",
   "detail": {"dish", "branch", "approx_date"}, "wants_callback": bool, "answer": "answers|no_answer|declined|opt_out"}`.
-  Qayt passes the simulator's hidden truth here, so the report can be checked against it.
+  Refill passes the simulator's hidden truth here, so the report can be checked against it.
 
 ### Interview calls (v1.2, `purpose: "interview"`)
 
@@ -79,7 +79,7 @@ while; could you tell us why?" -> listen -> one follow-up probe -> "may a manage
 and goodbye. No discount, price, promo code or offer is ever mentioned (`offer` is ignored). Opt-out is honored at
 once. Uzbek Latin, Uzbek Cyrillic and Russian. Same consent, 09:00-18:00 window and frequency rules as any call.
 
-## Contact resolution (served by Qayt core)
+## Contact resolution (served by Refill core)
 
 ```
 POST http://127.0.0.1:8700/internal/resolve_contact
@@ -111,8 +111,8 @@ body {"restaurant_id": "...", "guest_ref": "..."}
 }
 ```
 
-- **Dry-run results carry a simulated `cost_uzs`. Qayt must not count any result with `dry_run: true` as spend.**
-- Conversions (an order using `promo_code`) are matched by Qayt core from Delever orders, not by the channel.
+- **Dry-run results carry a simulated `cost_uzs`. Refill must not count any result with `dry_run: true` as spend.**
+- Conversions (an order using `promo_code`) are matched by Refill core from Delever orders, not by the channel.
 
 ### Insight (v1.2, interview calls)
 
@@ -132,9 +132,9 @@ body {"restaurant_id": "...", "guest_ref": "..."}
 Reason codes: `food_quality`, `wrong_or_missing_items`, `late_delivery` (incl. "arrived cold"), `courier_behaviour`,
 `price`, `moved_or_away`, `switched_competitor` (another place or an aggregator), `ordering_problem` (app/site/phone),
 `health_diet`, `other`. Any `details` value may be null. The full transcript stays in the call service; only the
-insight (scrubbed) leaves it. Qayt stores insights by `guest_ref` only.
+insight (scrubbed) leaves it. Refill stores insights by `guest_ref` only.
 
-### Results pushed to Qayt (v1.2)
+### Results pushed to Refill (v1.2)
 
 ```
 POST http://127.0.0.1:8700/internal/outreach_result
@@ -165,12 +165,12 @@ token). Simulated dry-run calls are read from the `/send` response instead.
 ## Opt-out events
 
 `POST /events {"event": "opt_out", "guest_ref" | "request_id": "...", "restaurant_id": "...", "channel": "sms"}`.
-Each channel keeps its own list. Planned (not built yet): channels also post the event to Qayt, and Qayt forwards
+Each channel keeps its own list. Planned (not built yet): channels also post the event to Refill, and Refill forwards
 it to the other channels when the guest asked to stop everything.
 
 ## Costs (config, not hard-coded)
 
-Each channel reads unit prices from config and reports real cost per Result, so Qayt can compute cost per
+Each channel reads unit prices from config and reports real cost per Result, so Refill can compute cost per
 returned guest per channel. Researched starting values (to confirm with real contracts):
 
 | Setting | Value | Source |
@@ -178,7 +178,7 @@ returned guest per channel. Researched starting values (to confirm with real con
 | `SMS_PRICE_UZS_PER_SEGMENT` | 175 (Uzmobile may be 350) | Eskiz advertising price, see `outreach_sms/NOTES.md` |
 | `CALL_PRICE_UZS_PER_MIN` (call service, telephony only) | 250; about 225 via OnlinePBX, about 2,443 via Twilio | `outreach_call/NOTES.md` |
 | `CALL_AI_PRICE_UZS_PER_MIN` (call service) | 350 (STT + TTS + LLM) | `outreach_call/config.py` |
-| `QAYT_SMS_PRICE_UZS_PER_SEGMENT` / `QAYT_CALL_PRICE_UZS_PER_MIN` (Qayt planning) | 175 / 600 all-in, `CALL_AVG_MIN` 1.5 | v1.2 alignment |
+| `QAYT_SMS_PRICE_UZS_PER_SEGMENT` / `QAYT_CALL_PRICE_UZS_PER_MIN` (Refill planning) | 175 / 600 all-in, `CALL_AVG_MIN` 1.5 | v1.2 alignment |
 
-Cyrillic SMS often take 2 segments; the SMS service's `/estimate` is the source of truth (Qayt's win-back funnel
+Cyrillic SMS often take 2 segments; the SMS service's `/estimate` is the source of truth (Refill's win-back funnel
 calls `/estimate` per message and per call when the services run).

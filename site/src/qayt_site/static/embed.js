@@ -4,9 +4,9 @@
   let lang = "uz";
   try { lang = localStorage.getItem("qayt-lang") || (document.cookie.match(/(?:^|; )qlang=(\w+)/) || [])[1] || "uz"; } catch (e) { /* ignore */ }
   const T = {
-    uz: ["Qayt ommaviy demo · simulyator ma'lumotlari · takliflar va SMS dry-run, hech narsa yuborilmaydi", "← Yo'riqnoma"],
-    ru: ["Публичное демо Qayt · данные симулятора · предложения и SMS в dry-run, ничего не отправляется", "← Обзор"],
-    en: ["Qayt public demo · simulator data · offers and SMS are dry-run, nothing is sent", "← Walkthrough"],
+    uz: ["Refill ommaviy demo · simulyator ma'lumotlari · takliflar va SMS dry-run, hech narsa yuborilmaydi", "← Yo'riqnoma"],
+    ru: ["Публичное демо Refill · данные симулятора · предложения и SMS в dry-run, ничего не отправляется", "← Обзор"],
+    en: ["Refill public demo · simulator data · offers and SMS are dry-run, nothing is sent", "← Walkthrough"],
   }[lang] || null;
   const top = window.top === window.self;
   if (top && T) {

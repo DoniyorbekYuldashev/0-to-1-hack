@@ -2,7 +2,7 @@
 
 Per dataset: one random 70/30 split (seeded). Every learner is fit on the 70% only. On the 30% held out:
 normalized Qini (with a 90% bootstrap interval), AUUC, uplift in the top 30%, uplift by decile, the cost curve,
-and an off-policy replay of four policies (Qayt's top-30% targeting, everyone, random 30%, nobody) in extra
+and an off-policy replay of four policies (Refill's top-30% targeting, everyone, random 30%, nobody) in extra
 conversions per 1,000 sends. The in-sample Qini on the 70% is reported too: the gap is the overfitting check
 (DoorDash's S-learner: 31.8% in-sample vs 0.49% out-of-sample).
 

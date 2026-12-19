@@ -6,7 +6,7 @@ salted hash (guest_ref) and names/phones/addresses/comments are dropped before a
 
 Tables written:
   dlv_orders, dlv_items, dlv_branches, dlv_stoplist, dlv_meta   (Delever-shaped, for patterns and offers)
-  restaurants, branches, menu_items, guests, orders, order_items (Qayt's canonical model, for the existing agent)
+  restaurants, branches, menu_items, guests, orders, order_items (Refill's canonical model, for the existing agent)
 """
 from __future__ import annotations
 
@@ -177,7 +177,7 @@ async def pull(reader, days: int = 30, today: date | None = None,
 
 
 def _canonical(frames: dict, cost_ratio: float) -> dict[str, pd.DataFrame]:
-    """Map Delever frames onto Qayt's canonical tables so the existing agent (quiet hours, win-back) runs on them."""
+    """Map Delever frames onto Refill's canonical tables so the existing agent (quiet hours, win-back) runs on them."""
     from ..adapters.base import fill_guests_from_orders, normalize_orders
 
     o = frames["orders"]

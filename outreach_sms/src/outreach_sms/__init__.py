@@ -1,4 +1,4 @@
-"""Qayt SMS outreach channel. Implements docs/outreach-contract.md, channel "sms"."""
+"""Refill SMS outreach channel. Implements docs/outreach-contract.md, channel "sms"."""
 
 from .channel import Channel
 from .config import Settings

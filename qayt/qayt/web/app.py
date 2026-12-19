@@ -1,4 +1,4 @@
-"""Dashboard + REST API (FastAPI). Also mounts the Qayt MCP server (streamable HTTP) at /mcp.
+"""Dashboard + REST API (FastAPI). Also mounts the Refill MCP server (streamable HTTP) at /mcp.
 
 Run: uv run qayt web   ->  http://127.0.0.1:8700
 """
@@ -47,7 +47,7 @@ async def lifespan(app: FastAPI):
         bot_task.cancel()
 
 
-app = FastAPI(title="Qayt", version="0.1.0", lifespan=lifespan)
+app = FastAPI(title="Refill", version="0.1.0", lifespan=lifespan)
 
 
 def _owner(token: str | None) -> None:
@@ -316,6 +316,40 @@ async def delever_plan(budget: int = 2_000_000, goal: str = "best", commission: 
             return {"error": str(e)}
 
     return _json(_nan_free(json.loads(json.dumps(await _run(work), default=str))))
+
+
+@app.get("/api/delever/send_list/{plan_id}.csv")
+async def delever_send_list(plan_id: str):
+    from fastapi.responses import Response
+
+    from ..delever import outreach
+
+    try:
+        body = await _run(lambda: outreach.send_list_csv(plan_id))
+    except (FileNotFoundError, ValueError) as e:
+        return JSONResponse(status_code=404, content={"error": str(e)})
+    return Response("\ufeff" + body, media_type="text/csv; charset=utf-8",
+                    headers={"Content-Disposition": f'attachment; filename="refill_{plan_id}.csv"'})
+
+
+@app.get("/api/delever/measure/{plan_id}")
+async def delever_measure(plan_id: str):
+    from ..delever import outreach
+
+    def work():
+        try:
+            return outreach.measure(plan_id)
+        except (FileNotFoundError, ValueError) as e:
+            return {"error": str(e)}
+
+    return _json(_nan_free(json.loads(json.dumps(await _run(work), default=str))))
+
+
+@app.get("/api/delever/plans")
+async def delever_plans():
+    from ..delever import outreach
+
+    return _json(await _run(outreach.plans))
 
 
 # proof layer: /proof page ("Can we prove it at your size?" card, out-of-sample validation chart)

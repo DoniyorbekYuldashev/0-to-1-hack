@@ -13,7 +13,7 @@ from .resolver import ContactResolver, FakeResolver, mask_phone
 
 
 class _LocalChannel:
-    """Shared logic for channels Qayt sends itself (push, telegram)."""
+    """Shared logic for channels Refill sends itself (push, telegram)."""
 
     name = "local"
 

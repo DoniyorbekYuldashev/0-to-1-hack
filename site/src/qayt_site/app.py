@@ -1,7 +1,7 @@
 """Public walkthrough site + read-only gateway (port 8703).
 
 GET /                 the guided walkthrough (uz / ru / en)
-GET /dashboard, /quiet, /winback, /proof, /api/*   Qayt dashboard, read-only (proxied)
+GET /dashboard, /quiet, /winback, /proof, /api/*   Refill dashboard, read-only (proxied)
 GET /p/status, /p/offers           walkthrough data (dry-run state; quiet-hours plan, offers shown not sent, results)
 POST /p/pilot, /p/event            pilot request, step beacon
 GET /admin                         private counts (SITE_ADMIN_TOKEN)
@@ -34,7 +34,7 @@ log = logging.getLogger("qayt_site")
 
 LANGS = ("uz", "ru", "en")
 EVENT_KINDS = {"step_view", "lang", "cta", "offers_more", "dashboard_open"}
-CONSENT_V1 = "v1: contact me about a Qayt pilot; stored only for this, deleted on request"
+CONSENT_V1 = "v1: contact me about a Refill pilot; stored only for this, deleted on request"
 TG = re.compile(r"^@?([A-Za-z][A-Za-z0-9_]{4,31})$")
 EMAIL = re.compile(r"^[A-Za-z0-9._%+\-]{1,64}@[A-Za-z0-9.\-]{1,120}\.[A-Za-z]{2,24}$")
 PHONEISH = re.compile(r"\+?\d[\d\s\-().]{7,}\d")
@@ -62,7 +62,7 @@ def create_app(settings: Settings | None = None, store: Store | None = None) -> 
         yield
         await up.close()
 
-    app = FastAPI(title="Qayt site", version="0.1.0", lifespan=lifespan, docs_url=None, redoc_url=None,
+    app = FastAPI(title="Refill site", version="0.1.0", lifespan=lifespan, docs_url=None, redoc_url=None,
                   openapi_url=None)
     app.state.settings, app.state.store, app.state.limiter, app.state.upstreams = s, st, lim, up
 
@@ -164,7 +164,7 @@ def create_app(settings: Settings | None = None, store: Store | None = None) -> 
     @app.get("/p/offers")
     async def offers(request: Request):
         """Quiet-hours plan, the offers as handed to the channels (shown, never sent from here), results vs the
-        control groups, and the latest win-back run: read-only from Qayt's campaigns store."""
+        control groups, and the latest win-back run: read-only from Refill's campaigns store."""
         if (r := limited(f"api:{ip_of(request)}", s.api_per_min, 60)) is not None:
             return r
         if offers_cache["val"] is None or time.monotonic() - offers_cache["at"] > 15:

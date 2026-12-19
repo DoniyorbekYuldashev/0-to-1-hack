@@ -174,7 +174,7 @@ def thompson_allocation(n_draws: int = 4000, seed: int = 0, con=None) -> dict:
 
 
 def qayt_earned(con=None) -> dict:
-    """'Qayt earned you' counter: sum of real (control-measured) net effects of Qayt campaigns."""
+    """'Refill earned you' counter: sum of real (control-measured) net effects of Refill campaigns."""
     camps = db.df("SELECT campaign_id FROM campaigns WHERE source = 'qayt' AND has_control AND status IN ('done','running')"
                   " ORDER BY start_at", con=con)
     items, total, lo, hi = [], 0, 0, 0

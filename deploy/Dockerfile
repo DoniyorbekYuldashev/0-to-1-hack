@@ -1,4 +1,4 @@
-# One image for the whole public demo: Qayt (dashboard, funnel), SMS and call services, and the public site.
+# One image for the whole public demo: Refill (dashboard, funnel), SMS and call services, and the public site.
 # Build context is the repo root:  docker compose -f deploy/docker-compose.yml build
 # Each project keeps its own locked virtualenv (uv.lock), exactly like on the laptop.
 FROM python:3.12-slim-bookworm

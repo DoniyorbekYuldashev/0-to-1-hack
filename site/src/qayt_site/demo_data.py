@@ -1,4 +1,4 @@
-"""Walkthrough data from Qayt's campaigns store (qayt/var/campaigns.sqlite3), read-only.
+"""Walkthrough data from Refill's campaigns store (qayt/var/campaigns.sqlite3), read-only.
 
 - Quiet hours: the latest run's plan (per-branch forecast before/after vs kitchen capacity, the quiet slot, discount
   sensitivity tiers, expected orders and margin) and the offers exactly as they were handed to the channels
@@ -6,7 +6,7 @@
   margin after discounts, cannibalization, the margin guardrail) and, on the simulator, the hidden truth.
 - Win-back: the latest SMS run with its control groups.
 
-Texts are stored with each run (rendered by Qayt's own template module); phone-like digit runs are masked anyway.
+Texts are stored with each run (rendered by Refill's own template module); phone-like digit runs are masked anyway.
 No phone numbers are read or returned.
 """
 from __future__ import annotations

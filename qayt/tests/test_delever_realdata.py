@@ -147,3 +147,113 @@ def test_explain_guest(synced):
     e = O.explain_guest(ref, d)
     assert e["offer"]["guest_ref"] == ref and 0 < e["p0_next_7d"] < 1
     assert os.environ["QAYT_VAR_DIR"]  # tests never touch the real var/
+
+
+# ---------------------------------------------------------------- routines: habits that went quiet
+
+def test_routines_find_the_planted_dropped_habits(synced):
+    from qayt.delever import routines as R
+
+    _, d, _ = synced
+    s = R.summary(d)
+    occ = {t["label"]: t["guests"] for t in s["kinds"]["occasion"]["top"]}
+    assert occ.get("weekday lunch", 0) >= 40          # 60 planted lunch droppers
+    assert s["kinds"]["channel"]["guests"] >= 30       # 45 planted bot -> aggregator movers
+    assert s["kinds"]["dish"]["guests"] >= 30          # 45 planted dish droppers
+    r = R.routines(d)
+    gap = r[r["status"] == "gap"]
+    g = d["guests"].set_index("guest_ref")
+    assert (gap["guest_ref"].map(g["last"]) > gap["last"]).all()   # a gap means they still order elsewhere
+    assert not s["network_mode"]
+    ids = {p["id"] for p in __import__("qayt.delever.patterns", fromlist=["x"]).patterns(d)["patterns"]}
+    assert {"routine_occasion", "routine_dish", "routine_channel"} <= ids
+
+
+def test_network_mode_treats_each_restaurant_as_a_habit(synced):
+    from qayt.delever import routines as R
+
+    _, d, _ = synced
+    o = d["orders"].copy()
+    names = {b: f"R{i}" for i, b in enumerate(sorted(o["branch_id"].unique()))}
+    o["restaurant"] = o["branch_id"].map(names)
+    d2 = {k: v for k, v in d.items() if k not in ("guests", "routines")} | {"orders": o}
+    r = R.routines(d2)
+    assert "restaurant" in set(r["kind"]) and R.summary(d2)["network_mode"]
+
+
+def test_routine_offers_target_the_dropped_habit(synced):
+    from qayt.delever import offers as O
+
+    _, d, _ = synced
+    p = O.plan(2_000_000, "routine", d=d, save=False)
+    assert p["treated"] > 0 and {x["goal"] for x in p["top_offers"]} == {"routine"}
+    assert all(0 <= x["p0"] < 0.5 for x in p["top_offers"])       # chance the habit comes back by itself
+    for x in p["top_offers"]:
+        if x["routine_kind"] == "dish":
+            assert x["product"] == x["routine_label"]
+        if x["routine_kind"] == "occasion" and x["level"]:
+            assert x["valid_hours"]
+
+
+def test_codes_messages_and_send_times():
+    from datetime import datetime
+
+    from qayt.delever import outreach as OUT
+
+    c = {OUT.code_for("dlv_x", f"dlv_{i}") for i in range(2000)}
+    assert len(c) == 2000 and all(len(x) == 8 and x.startswith("RF") and set(x[2:]) <= set(OUT.ALPHABET) for x in c)
+    assert OUT.code_for("p", "g") == OUT.code_for("p", "g")
+    fri_evening = datetime(2026, 12, 18, 19, 30)
+    lunch = {"routine_kind": "occasion", "routine_place": "weekday_lunch", "goal": "routine", "level": 0.15,
+             "product": "Lavash", "reach": "telegram"}
+    t = OUT.send_at(lunch, fri_evening)
+    assert t.weekday() < 5 and t.hour == 10 and t > fri_evening        # next weekday 10:00, before lunch
+    assert 9 <= OUT.send_at({"fav_hour": 23}, fri_evening).hour < 18    # never outside 09:00-18:00
+    assert 9 <= OUT.send_at({"fav_hour": 3}, fri_evening).hour < 18
+    m = OUT.message(lunch, "Demo Burger (fixture)", "RFABCDEF", "25.12")
+    assert "RFABCDEF" in m["uz"] and "RFABCDEF" in m["ru"] and "-15%" in m["uz"] and "/stop" in m["uz"]
+    assert "fixture" not in m["uz"]
+    r = OUT.message({"goal": "winback", "level": 0, "product": "Lavash"}, "X", None, "25.12")
+    assert "Promokod" not in r["uz"] and "STOP" in r["uz"]
+
+
+def test_send_list_and_measurement(synced):
+    import pandas as pd
+
+    from qayt.delever import offers as O
+    from qayt.delever import outreach as OUT
+
+    _, d, _ = synced
+    p = O.plan(2_000_000, "best", d=d, save=True)
+    rows = OUT.send_list(p["plan_id"])
+    assert len(rows) == p["treated"]
+    plan = OUT.load_plan(p["plan_id"])
+    control = {a["guest_ref"] for a in plan["assignments"] if a["control"]}
+    assert control and not control & {r["guest_ref"] for r in rows}
+    csv_text = OUT.send_list_csv(p["plan_id"])
+    assert csv_text.splitlines()[0].startswith("guest_ref,reach,send_at,code")
+    assert "+998" not in csv_text and "Guest " not in csv_text
+    assert all(r["code"] for r in rows if r["level"]) and not any(r["code"] for r in rows if not r["level"])
+    assert OUT.measure(p["plan_id"], d)["status"] == "waiting"
+    # pretend the offers went out: in the week after, every 2nd treated guest orders, every 4th control guest
+    start = pd.Timestamp(plan["created_at"])
+    treated = [r["guest_ref"] for r in rows][::2]
+    ctrl = sorted(control)[::4]
+    new = pd.DataFrame([{"order_id": f"after_{i}", "guest_ref": g, "created_at": start + pd.Timedelta(days=2),
+                         "status": "finished", "total_uzs": 50000.0, "subtotal_uzs": 50000.0, "discount_uzs": 0.0,
+                         "guest_pseudo": False, "channel": "own"} for i, g in enumerate(treated + ctrl)])
+    d2 = {k: v for k, v in d.items() if k not in ("guests", "routines")}
+    d2["orders"] = pd.concat([d["orders"], new], ignore_index=True)
+    d2["asof"] = start + pd.Timedelta(days=8)
+    m = OUT.measure(p["plan_id"], d2)
+    assert m["status"] == "measured" and m["ordered_treated"] > m["ordered_control"] and m["extra_orders"] > 0
+    with pytest.raises(ValueError):
+        OUT.load_plan("../secrets")
+
+
+def test_routine_tools_registered(synced):
+    from qayt.tools import registry
+
+    registry.ensure_loaded()
+    for name in ("delever_routines", "delever_guest_routines", "delever_send_list", "delever_measure"):
+        assert name in registry.TOOLS and registry.TOOLS[name].kind == "read"

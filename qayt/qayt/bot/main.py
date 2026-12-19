@@ -102,9 +102,9 @@ async def start_polling(handle_signals: bool = False) -> None:
         if own != m.chat.id:
             await m.answer("Bu bot restoran egasi uchun. / Этот бот только для владельца.")
             return
-        await m.answer(f"Assalomu alaykum! Men Qayt — mehmonlarni qaytaruvchi yordamchingiz.\n"
+        await m.answer(f"Assalomu alaykum! Men Refill — mehmonlarni qaytaruvchi yordamchingiz.\n"
                        f"Har kuni 09:00 da ertalabki brif yuboraman.\nChat id: {m.chat.id}\n\n"
-                       "/brief — brif hozir\n/earned — Qayt topib bergan pul\n/slots — bo'sh va tig'iz soatlar\n"
+                       "/brief — brif hozir\n/earned — Refill topib bergan pul\n/slots — bo'sh va tig'iz soatlar\n"
                        "/quiet — bo'sh soatlarni to'ldirish\n/winback — uxlab qolganlarni qaytarish\n"
                        "/approvals — tasdiq kutayotganlar\nYoki savol yozing: «nega SMS?», «50 ta mehmonni qaytar»")
 
@@ -158,7 +158,7 @@ async def start_polling(handle_signals: bool = False) -> None:
         from .brief import mln
 
         e = await asyncio.to_thread(call, "qayt_earned")
-        lines = [f"💰 Qayt topib berdi: {mln(e['earned_uzs'])} so'm (nazorat guruhiga nisbatan, chegirmalardan keyin)"]
+        lines = [f"💰 Refill topib berdi: {mln(e['earned_uzs'])} so'm (nazorat guruhiga nisbatan, chegirmalardan keyin)"]
         for c in e.get("campaigns", [])[:5]:
             ci = f" [{mln(c['ci'][0])} … {mln(c['ci'][1])}]" if isinstance(c.get("ci"), list) else ""
             lines.append(f" • {c.get('name', c.get('campaign_id'))}: {mln(c.get('net_effect_uzs', 0))}{ci}")
@@ -245,7 +245,7 @@ async def start_polling(handle_signals: bool = False) -> None:
                     log_event("telegram_brief_failed", {"error": repr(e)})
 
     await bot.set_my_commands([BotCommand(command="brief", description="Ertalabki brif"),
-                               BotCommand(command="earned", description="Qayt topib bergan pul"),
+                               BotCommand(command="earned", description="Refill topib bergan pul"),
                                BotCommand(command="slots", description="Bo'sh va tig'iz soatlar"),
                                BotCommand(command="approvals", description="Tasdiq kutayotganlar"),
                                BotCommand(command="quiet", description="Bo'sh soatlarni to'ldirish"),
@@ -285,6 +285,6 @@ def run_bot() -> int:
     from ..analytics import models
 
     models.train_all()
-    print("Qayt Telegram bot ishga tushdi. To'xtatish: Ctrl+C")
+    print("Refill Telegram bot ishga tushdi. To'xtatish: Ctrl+C")
     asyncio.run(start_polling(handle_signals=True))
     return 0

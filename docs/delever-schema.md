@@ -1,4 +1,4 @@
-# Delever data structure and how Qayt uses it
+# Delever data structure and how Refill uses it
 
 Read through `mcp.delever.uz` with **read-only tools only** on 2026-12-19. Machine-readable version:
 `qayt/qayt/data/delever_schema.json`. This page lists field names and types, never customer values.
@@ -33,14 +33,23 @@ Conventions:
 - `order_amount` is net of the order discount. Line `total_amount` is net of the line discount.
 - Statuses seen: `e665273d…` finished, `b5d1aa93…` cancelled.
 
-## Mapping to Qayt
+## Mapping to Refill
 
-| Qayt table | From |
+| Refill table | From |
 |---|---|
 | `dlv_orders` | order + header: branch, created_at, business_day, hour, status, channel (aggregator / own), aggregator name, own channel (telegram, app, website, call_center, kiosk, hall), total, subtotal, order and line discounts, discount names, guest_ref, guest_pseudo |
 | `dlv_items` | order lines: product_id, name, qty, unit price, line total, line discount |
 | `dlv_branches`, `dlv_stoplist`, `dlv_meta` | branches; current stop list per branch menu; sync metadata |
-| `orders`, `guests`, `order_items`, `menu_items`, `branches`, `restaurants` | the same data in Qayt's canonical model, so the existing agent (forecast, quiet hours, win-back) runs on it. Guests are reachable only through own channels (bot → Telegram, app → push). Aggregator guests and shared accounts are never contacted. |
+| `orders`, `guests`, `order_items`, `menu_items`, `branches`, `restaurants` | the same data in Refill's canonical model, so the existing agent (forecast, quiet hours, win-back) runs on it. Guests are reachable only through own channels (bot → Telegram, app → push). Aggregator guests and shared accounts are never contacted. |
+
+## Built on top
+
+| Module | What it does |
+|---|---|
+| `delever/patterns.py` | aggregator vs own channel, quiet hours, drifting regulars, discount hunters vs full-price regulars, promo spikes, basket pairs, stop-list conflicts |
+| `delever/routines.py` | each guest's habits (time of day, usual dish, own channel; each restaurant in network mode) with their own rhythm; which went quiet while the guest still orders ("gap") or everywhere ("lapsed") |
+| `delever/offers.py` | per guest the best offer within a budget, chance to order anyway, extra chance from the offer, payoff range, chance it pays off, control groups |
+| `delever/outreach.py` | personal promo code, message in Uzbek and Russian, send time 09:00-18:00, send list CSV (dry-run), measured result vs control after the next sync |
 
 ## Run it
 
@@ -53,10 +62,10 @@ uv run qayt delever-login
 This opens Delever sign-in in the browser. You sign in yourself, and the tokens stay in `var/`.
 
 ```powershell
-uv run qayt delever-sync --days 35
+uv run qayt delever-sync --days 60
 ```
 
-This makes about 110 read calls per synced day and takes a few minutes.
+This makes about 110 read calls per synced day and takes about 15-25 minutes. 60 days give habits enough visits to have a rhythm.
 
 ```powershell
 uv run qayt delever-patterns

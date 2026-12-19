@@ -52,7 +52,7 @@ def launch(plan_id: str, approved_by: str = "owner", dry_run: bool | None = None
         """INSERT INTO campaigns (campaign_id, restaurant_id, name, source, goal, created_at, start_at, end_at,
                                   budget_uzs, has_control, status, plan_json)
            VALUES (?, ?, ?, 'qayt', ?, ?, ?, ?, ?, ?, 'running', ?)""",
-        [campaign_id, rest, f"Qayt: {p['goal']} ({p['as_of']})", p["goal"], now, start,
+        [campaign_id, rest, f"Refill: {p['goal']} ({p['as_of']})", p["goal"], now, start,
          start + timedelta(days=CAMPAIGN_WINDOW_DAYS), p.get("budget_uzs"), p.get("control", 0) > 0,
          json.dumps(summary, ensure_ascii=False, default=str)],
     )

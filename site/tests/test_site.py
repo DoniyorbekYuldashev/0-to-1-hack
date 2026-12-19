@@ -17,7 +17,7 @@ PAGE_HTML = '<html><body><a href="/">x</a></body></html>'
 
 
 def upstream():
-    """Fake Qayt dashboard + SMS service behind the gateway."""
+    """Fake Refill dashboard + SMS service behind the gateway."""
     seen = []
 
     def handler(req: httpx.Request) -> httpx.Response:

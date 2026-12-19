@@ -1,7 +1,7 @@
 """Mindbox-style controls shared by every campaign.
 
-- Global control: a fixed 5% of guests (hash of guest_ref) never receives any Qayt campaign. Comparing the targeted
-  guests with the targeted global-control guests measures everything Qayt did together ("Qayt earned you").
+- Global control: a fixed 5% of guests (hash of guest_ref) never receives any Refill campaign. Comparing the targeted
+  guests with the targeted global-control guests measures everything Refill did together ("Refill earned you").
 - Local control per campaign: 50/50 when the segment is small (< 2,000 eligible guests), 90/10 otherwise. Once the
   campaign type's effect is proven (pooled lift's 95% interval above zero AND enough guests for that lift by the
   power formula), the local control is turned off; the global control keeps measuring.

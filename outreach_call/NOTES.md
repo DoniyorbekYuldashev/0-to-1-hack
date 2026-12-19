@@ -112,7 +112,7 @@ Unanswered calls cost 0.
 3. Pilot telephony: OnlinePBX account + +998 number + SIP credentials (ask whether an external Asterisk may
    register), a Linux VPS with Asterisk 22.6+/23 and a public IP. Or, for a quick real call: a paid Twilio
    account, a number, Uzbekistan enabled in Voice Geo Permissions, a public HTTPS/WSS URL.
-4. Qayt core: the contact resolver at `CALL_CONTACT_RESOLVER_URL` (same shape as the SMS channel's).
+4. Refill core: the contact resolver at `CALL_CONTACT_RESOLVER_URL` (same shape as the SMS channel's).
 
 ## Open questions for you
 
@@ -129,7 +129,7 @@ Unanswered calls cost 0.
 - Request: optional `restaurant_name` (the call must say it; today it comes from `CALL_RESTAURANT_NAMES`).
 - Call reasons beyond the contract list: `offer_expired`, `invalid_request`, `not_configured`, `no_contact`,
   `contact_error`, `provider_error`, `interrupted` (same names as the SMS channel).
-- Dry-run Results carry the simulated cost in `cost_uzs` (as SMS does); Qayt must not count dry runs as spend.
+- Dry-run Results carry the simulated cost in `cost_uzs` (as SMS does); Refill must not count dry runs as spend.
 - Optional `simulate: {"persona": ...}` in a request, dry run only (for scripted demos).
 - Extra endpoint `GET /calls/{request_id}/transcript`.
 - Opt-out is per `guest_ref` across restaurants (as SMS); the frequency cap is per restaurant.

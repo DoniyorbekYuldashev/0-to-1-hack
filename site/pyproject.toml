@@ -1,7 +1,7 @@
 [project]
 name = "qayt-site"
 version = "0.1.0"
-description = "Qayt public walkthrough: guided demo, pilot requests, self-hosted analytics, read-only public gateway"
+description = "Refill public walkthrough: guided demo, pilot requests, self-hosted analytics, read-only public gateway"
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
 dependencies = [

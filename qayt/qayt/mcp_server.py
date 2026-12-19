@@ -1,6 +1,6 @@
-"""Qayt MCP server (official `mcp` SDK, MCPServer): the same tools the agent uses.
+"""Refill MCP server (official `mcp` SDK, MCPServer): the same tools the agent uses.
 
-- stdio: for Claude Desktop. If the Qayt web server is running (it owns the DuckDB file), tools are proxied
+- stdio: for Claude Desktop. If the Refill web server is running (it owns the DuckDB file), tools are proxied
   to its REST API; otherwise they run in-process.
 - streamable HTTP: mounted at /mcp inside the web server (`uv run qayt web`), or standalone with
   `uv run qayt mcp --transport http`.
@@ -19,7 +19,7 @@ from .tools import core  # noqa: F401  (registers tools)
 from .tools.registry import TOOLS, to_json
 
 INSTRUCTIONS = (
-    "Qayt is a growth agent for a restaurant on Delever. Use the tools to read the forecast, quiet and peak slots, "
+    "Refill is a growth agent for a restaurant on Delever. Use the tools to read the forecast, quiet and peak slots, "
     "guest segments, plan retention campaigns with expected profit, and measure real effects against control groups. "
     "Money is in UZS (so'm). Write tools (request_*) only ask the owner for approval."
 )

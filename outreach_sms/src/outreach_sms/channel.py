@@ -89,7 +89,7 @@ class Channel:
 
     @contextlib.contextmanager
     def _simulated_clock(self, req: dict):
-        """simulate.now (contract v1.2) is honored only for dry runs: Qayt can run a simulated campaign at any
+        """simulate.now (contract v1.2) is honored only for dry runs: Refill can run a simulated campaign at any
         hour while every rule (quiet hours, caps, expiry) is still applied, on the simulated clock."""
         sim = req.get("simulate") if isinstance(req, dict) else None
         moment = None

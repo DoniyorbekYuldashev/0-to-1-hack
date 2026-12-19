@@ -1,5 +1,5 @@
 #!/bin/sh
-# Copy all data volumes (Qayt data, SMS/call stores, site database with pilot requests) to deploy/backups/.
+# Copy all data volumes (Refill data, SMS/call stores, site database with pilot requests) to deploy/backups/.
 # Run on the server from the deploy folder:  ./backup.sh
 # The archives contain pilot contacts: keep them on the server, never in git.
 set -e

@@ -1,4 +1,4 @@
--- Qayt data model (DuckDB).
+-- Refill data model (DuckDB).
 -- All TIMESTAMP columns are local Asia/Tashkent time. Money is integer UZS (so'm).
 -- Guests are pseudonymous (guest_ref). No phone numbers are ever stored here.
 
@@ -81,7 +81,7 @@ CREATE TABLE IF NOT EXISTS campaigns (
     campaign_id    VARCHAR PRIMARY KEY,
     restaurant_id  VARCHAR NOT NULL,
     name           VARCHAR NOT NULL,
-    source         VARCHAR DEFAULT 'qayt',    -- history (made before Qayt) | qayt
+    source         VARCHAR DEFAULT 'qayt',    -- history (made before Refill) | qayt
     goal           VARCHAR,
     created_at     TIMESTAMP,
     start_at       TIMESTAMP,

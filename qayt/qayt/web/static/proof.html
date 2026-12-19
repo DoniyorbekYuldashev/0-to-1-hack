@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Qayt — isbot</title>
+<title>Refill — isbot</title>
 <style>
 .viz-root {
   color-scheme: light;
@@ -88,7 +88,7 @@ th { color: var(--text-secondary); font-weight: 500; }
   </section>
 
   <section class="card">
-    <h2>Simulyatorda qayta o'ynash: Qayt vs trigger vs hammaga</h2>
+    <h2>Simulyatorda qayta o'ynash: Refill vs trigger vs hammaga</h2>
     <p class="desc">Sentyabr testida o'qitildi, noyabr testida baholandi; har bir siyosat yashirin haqiqat yonida.
       <span class="badge sim">SIMULYATSIYA</span></p>
     <div id="sim-table"></div>
@@ -139,7 +139,7 @@ $("#calc").onclick = () => {
   if ($("#in-base").value) p.set("base_rate", (+$("#in-base").value / 100).toFixed(4));
   loadCard("?" + p.toString());
 };
-const NAMES = {s: "S (Qayt)", t: "T", x: "X", dr: "DR", s_dr: "S+DR"};
+const NAMES = {s: "S (Refill)", t: "T", x: "X", dr: "DR", s_dr: "S+DR"};
 async function loadValidation() {
   const v = await (await fetch("/api/proof/validation")).json();
   const pub = v.public;

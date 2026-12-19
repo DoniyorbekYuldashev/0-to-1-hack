@@ -16,7 +16,7 @@ SNAPSHOT = Path(__file__).parent / "snapshot.json"
 CHART = PROJECT_DIR / "VALIDATION_chart.svg"
 DOC = PROJECT_DIR / "VALIDATION.md"
 KINDS = ("public", "sim", "order_log")
-NAMES = {"s": "S-learner (Qayt)", "t": "T-learner", "x": "X-learner", "dr": "DR-learner", "s_dr": "S+DR blend"}
+NAMES = {"s": "S-learner (Refill)", "t": "T-learner", "x": "X-learner", "dr": "DR-learner", "s_dr": "S+DR blend"}
 SHORT = {"hillstrom": "Hillstrom (e-mail)", "x5": "X5 RetailHero", "lenta": "Lenta", "criteo": "Criteo (ads)"}
 
 
@@ -121,7 +121,7 @@ def chart_svg(public: dict) -> str:
     for i, (name, t, e, ci) in enumerate(rows):
         y = top + i * 44
         out.append(f'<text x="{rx}" y="{y + 2}" fill="{ink2}" font-size="11">{escape(SHORT.get(name, name))}</text>')
-        for k, (v, c, lab) in enumerate(((t, blue, "Qayt top 30%"), (e, gray, "everyone"))):
+        for k, (v, c, lab) in enumerate(((t, blue, "Refill top 30%"), (e, gray, "everyone"))):
             if v is None:
                 continue
             yy = y + 8 + k * (bh + rgap)
@@ -132,12 +132,12 @@ def chart_svg(public: dict) -> str:
                        f'<text x="{rx + w + 5:.1f}" y="{yy + 9.5}" fill="{ink}" font-size="11">{v:.0f}</text></g>')
     ly = H - 18
     out.append(f'<circle cx="{x0 + 5}" cy="{ly - 4}" r="4.5" fill="{blue}"/><text x="{x0 + 14}" y="{ly}" '
-               f'fill="{ink2}">{escape(NAMES[default])}: Qayt default after this check</text>')
+               f'fill="{ink2}">{escape(NAMES[default])}: Refill default after this check</text>')
     if default != "s":
         out.append(f'<circle cx="{x0 + 300}" cy="{ly - 4}" r="4.5" fill="{orange}"/><text x="{x0 + 309}" y="{ly}" '
                    f'fill="{ink2}">S-learner: the previous default</text>')
     out.append(f'<rect x="{rx}" y="{ly - 10}" width="12" height="11" rx="3" fill="{blue}"/><text x="{rx + 17}" '
-               f'y="{ly}" fill="{ink2}">Qayt top 30%</text>'
+               f'y="{ly}" fill="{ink2}">Refill top 30%</text>'
                f'<rect x="{rx + 110}" y="{ly - 10}" width="12" height="11" rx="3" fill="{gray}"/><text x="{rx + 127}" '
                f'y="{ly}" fill="{ink2}">offer to everyone</text>')
     out.append("</svg>")

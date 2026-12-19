@@ -1,6 +1,6 @@
-# Is Qayt's analytics real? Validation on public randomized data
+# Is Refill's analytics real? Validation on public randomized data
 
-**Short answer.** On four public randomized marketing tests, Qayt's targeting model was trained on 70% of
+**Short answer.** On four public randomized marketing tests, Refill's targeting model was trained on 70% of
 each test and judged on the 30% it never saw. It finds the guests an offer actually moves on all four.
 Sending to its top 30% gives 2 to 3 times more extra conversions per 1,000 sends than sending to everyone.
 The model has the best average rank of the five methods we compared, so it stays the default. It is not the
@@ -38,7 +38,7 @@ file's size against `--max-mb`, then checks its MD5 and reads it as untrusted da
 ## Method (fixed before looking at results)
 
 - **Learners**, all on the same LightGBM settings:
-  - **S-learner:** Qayt's production model, a single model with a treatment feature.
+  - **S-learner:** Refill's production model, a single model with a treatment feature.
   - **T-learner.**
   - **X-learner.**
   - **DR-learner:** AIPW pseudo-outcome with 2-fold cross-fitting.
@@ -46,7 +46,7 @@ file's size against `--max-mb`, then checks its MD5 and reads it as untrusted da
 - **Split:** random 70/30 (seed 7). Every learner is fit on the 70% only.
 - **Metrics:** normalized Qini and AUUC (compatible with scikit-uplift), uplift in the top 30%, uplift by
   decile, a cost curve, and 90% bootstrap intervals.
-- **Off-policy replay:** compares "Qayt top 30%" with everyone, random 30% and nobody, measured in extra
+- **Off-policy replay:** compares "Refill top 30%" with everyone, random 30% and nobody, measured in extra
   conversions per 1,000 sends. The propensities are known from the randomization. We report the
   doubly-robust estimate; IPS and SNIPS are kept in the JSON.
 - **Winner rule:** lowest mean rank of held-out Qini across datasets; ties go to the higher mean relative
@@ -63,12 +63,12 @@ file's size against `--max-mb`, then checks its MD5 and reads it as untrusted da
 
 **Default model.** Unchanged: the S-learner (`DEFAULT_KIND = "s"` in `qayt/analytics/uplift.py`). It has
 the best mean rank, 2.25. The others: X 2.50, S+DR 2.75, DR 3.25, T 4.25. It also has the smallest gap
-between in-sample and held-out Qini on every dataset, which matters because Qayt's planner spends money on
+between in-sample and held-out Qini on every dataset, which matters because Refill's planner spends money on
 the top of the ranking.
 
 **Where it falls short.** On data with many strong behavioural features (X5), flexible learners rank
-better. When a venue has a long order history, the DR / S+DR learners are worth checking against Qayt's
-own campaigns before trusting S. These public-data learners serve a single treatment. Qayt's production
+better. When a venue has a long order history, the DR / S+DR learners are worth checking against Refill's
+own campaigns before trusting S. These public-data learners serve a single treatment. Refill's production
 model also chooses the discount and the channel, so X, DR and S+DR do not yet have a production version
 (`PUBLIC_TO_PRODUCTION` maps them to the closest model).
 
@@ -83,12 +83,12 @@ propensities. It runs in a separate database (`var/validation/sim_seed7.duckdb`)
 
   | Policy | True profit (so'm) | True extra returns |
   |---|---|---|
-  | Qayt | ≈9.9–10.0M | ≈372 |
+  | Refill | ≈9.9–10.0M | ≈372 |
   | "silent ≥ 30 days → 15% SMS" trigger | 5.0M | 221 |
   | 15% SMS to everyone | 1.8M | 285 |
 
   The trigger is **our assumption** of a typical Delever default and still needs checking with Delever.
-  On this seed, every policy's true value falls inside its DR 90% interval. One caveat: Qayt's own policy
+  On this seed, every policy's true value falls inside its DR 90% interval. One caveat: Refill's own policy
   picks a discount and a channel per guest, so only about 1 in 9 log rows match it, and its interval is wide
   (about ±180–240 returns across runs). On a second simulator seed (11, the test database) its DR estimate came in low (122–219
   against a true value of about 370) and missed the interval once in three runs. The single-action policies
@@ -96,7 +96,7 @@ propensities. It runs in a separate database (`var/validation/sim_seed7.duckdb`)
   precise forecast of the gain.
 - **Personal-rhythm gate:** the true uplift of a 15% SMS is 7.8 pp for overdue guests, 5.2 pp for guests
   still on rhythm and 3.6 pp for likely-gone guests, which supports the thresholds. As a hard filter, though,
-  the gate cuts total profit (≈6.8M vs ≈10M) while raising per-send efficiency. Qayt therefore uses it for
+  the gate cuts total profit (≈6.8M vs ≈10M) while raising per-send efficiency. Refill therefore uses it for
   **timing and ordering**, not to exclude guests.
 - **Order log (lapse detection):** days silent predicts "will not return" better than the own-rhythm ratio
   (AUC 0.71 vs 0.60). The rhythm earns its place in who *responds*, not in who is gone. The daily forecast
@@ -139,7 +139,7 @@ once Claude credentials exist.
 
 | Learner | Hillstrom (e-mail) | X5 RetailHero | Lenta | Criteo (ads) | mean rank |
 |---|---|---|---|---|---|
-| S-learner (Qayt) | **0.0574** (0.030..0.083) [0.103] | 0.0141 (0.010..0.018) [0.016] | **0.0125** (0.001..0.025) [0.019] | 0.0739 (0.057..0.092) [0.092] | 2.25 |
+| S-learner (Refill) | **0.0574** (0.030..0.083) [0.103] | 0.0141 (0.010..0.018) [0.016] | **0.0125** (0.001..0.025) [0.019] | 0.0739 (0.057..0.092) [0.092] | 2.25 |
 | T-learner | 0.0455 (0.020..0.069) [0.183] | 0.0231 (0.018..0.027) [0.059] | 0.0011 (-0.015..0.015) [0.239] | 0.0704 (0.053..0.083) [0.156] | 4.25 |
 | X-learner | 0.0517 (0.027..0.078) [0.152] | 0.0239 (0.019..0.029) [0.052] | 0.0084 (-0.005..0.027) [0.231] | **0.0774** (0.059..0.093) [0.136] | 2.5 |
 | DR-learner | 0.0522 (0.029..0.079) [0.163] | 0.0244 (0.019..0.028) [0.069] | 0.0040 (-0.007..0.017) [0.256] | 0.0668 (0.049..0.082) [0.146] | 3.25 |
@@ -169,9 +169,9 @@ Cost curve AUCC (0.5 = random targeting; above 1 = the curve peaks before 100%, 
 
 | Learner | held-out Qini | Spearman vs true uplift | true uplift, top 30% (pp) | all (pp) |
 |---|---|---|---|---|
-| Qayt production S-learner (discount x channel) | +0.0607 | +0.629 | 6.23 | 4.05 |
-| Qayt production T-learner (discount x channel) | +0.0199 | +0.334 | 5.43 | 4.05 |
-| S-learner (Qayt) (offer vs control) | +0.0252 | +0.582 | 6.04 | 4.05 |
+| Refill production S-learner (discount x channel) | +0.0607 | +0.629 | 6.23 | 4.05 |
+| Refill production T-learner (discount x channel) | +0.0199 | +0.334 | 5.43 | 4.05 |
+| S-learner (Refill) (offer vs control) | +0.0252 | +0.582 | 6.04 | 4.05 |
 | T-learner (offer vs control) | +0.0103 | +0.287 | 5.17 | 4.05 |
 | X-learner (offer vs control) | +0.0211 | +0.361 | 5.71 | 4.05 |
 | DR-learner (offer vs control) | +0.0187 | +0.291 | 5.44 | 4.05 |
@@ -179,10 +179,10 @@ Cost curve AUCC (0.5 = random targeting; above 1 = the curve peaks before 100%, 
 
 | Policy | sends | extra returns: truth | DR estimate (90% CI) | truth in CI | per 1,000 sends (truth) | profit, truth (so'm) |
 |---|---|---|---|---|---|---|
-| Qayt (S-learner, planner rule) | 8,528 | 372 | 384 (192..552) | yes | 43.6 | 9,864,611 |
-| Qayt rule with T-learner | 6,933 | 304 | 263 (90..432) | yes | 43.8 | 8,577,865 |
-| Qayt targeting, SMS only | 4,427 | 206 | 220 (81..346) | yes | 46.5 | 5,467,452 |
-| Qayt + rhythm gate | 4,172 | 238 | 188 (50..302) | yes | 57.1 | 6,831,193 |
+| Refill (S-learner, planner rule) | 8,528 | 372 | 384 (192..552) | yes | 43.6 | 9,864,611 |
+| Refill rule with T-learner | 6,933 | 304 | 263 (90..432) | yes | 43.8 | 8,577,865 |
+| Refill targeting, SMS only | 4,427 | 206 | 220 (81..346) | yes | 46.5 | 5,467,452 |
+| Refill + rhythm gate | 4,172 | 238 | 188 (50..302) | yes | 57.1 | 6,831,193 |
 | Trigger: silent >= 30 d -> 15% SMS (assumed) | 3,206 | 221 | 224 (125..322) | yes | 68.9 | 5,013,486 |
 | Everyone: 15% SMS | 4,745 | 285 | 368 (232..529) | yes | 60.0 | 1,844,001 |
 | Random 30%: 15% SMS | 1,418 | 84 | 114 (30..194) | yes | 59.4 | 457,937 |

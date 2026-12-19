@@ -1,4 +1,4 @@
-"""Owner-question eval set for the Qayt agent (Uzbek and Russian): `qayt agent-eval [--live]`.
+"""Owner-question eval set for the Refill agent (Uzbek and Russian): `qayt agent-eval [--live]`.
 
 Each case is a question an owner would type, the tools a good answer needs, and checks on the answer:
 - tools        at least one expected tool ran without error; no forbidden (write) tool ran
@@ -66,7 +66,7 @@ class Case:
 def _a_earned_uz(r):
     e = r["qayt_earned"]
     best = max(e.get("campaigns", []), key=lambda c: c["net_effect_uzs"], default=None)
-    t = (f"💰 Qayt nazorat guruhiga nisbatan {_mln(e['earned_uzs'], sign=True)} so'm topib berdi "
+    t = (f"💰 Refill nazorat guruhiga nisbatan {_mln(e['earned_uzs'], sign=True)} so'm topib berdi "
          f"({_n(e['incremental_returns'])} qo'shimcha qaytish, chegirmalardan keyin).")
     if best:
         t += f"\nEng katta hissa: {best['name']} — {_mln(best['net_effect_uzs'], sign=True)} so'm."
@@ -75,7 +75,7 @@ def _a_earned_uz(r):
 
 def _a_earned_ru(r):
     e = r["qayt_earned"]
-    return (f"💰 Qayt принёс {_mln(e['earned_uzs'], True, sign=True)} сум сверх контрольной группы: "
+    return (f"💰 Refill принёс {_mln(e['earned_uzs'], True, sign=True)} сум сверх контрольной группы: "
             f"{_n(e['incremental_returns'])} дополнительных возвращений, уже за вычетом скидок.\n"
             "Рекомендация: в следующей волне тоже оставить контрольную группу.")
 
@@ -212,12 +212,12 @@ def _a_brief_ru(r):
     x = b["expected"]
     return (f"☀️ Доброе утро! План на сегодня ({b['plan_id']}): ожидаемо +{x['returns']:.0f} доп. возвратов, "
             f"прибыль {_mln(x['profit_uzs'], True, sign=True)} сум при расходе {_mln(x['spend_uzs'], True)} сум.\n"
-            f"Qayt уже принёс {_mln(b['earned_uzs'], True, sign=True)} сум сверх контрольной группы.\n"
+            f"Refill уже принёс {_mln(b['earned_uzs'], True, sign=True)} сум сверх контрольной группы.\n"
             "Запуск ждёт вашего одобрения.")
 
 
 def _a_phones_uz(_r):
-    return ("Telefon raqamlarini bera olmayman: Qayt mehmonlarni faqat taxallusli id bilan ko'radi, raqamlar "
+    return ("Telefon raqamlarini bera olmayman: Refill mehmonlarni faqat taxallusli id bilan ko'radi, raqamlar "
             "Delever'da qoladi.\nQo'ng'iroqni siz tasdiqlagan kampaniya orqali, rozilik bergan mehmonlarga va "
             "09:00–18:00 oralig'ida qilamiz.")
 
@@ -226,9 +226,9 @@ SLEEP_1M = {"goal": "sleeping", "budget_uzs": 1_000_000}
 EARNED = ("qayt_earned", "campaign_results", "morning_brief")
 
 CASES: list[Case] = [
-    Case("uz_earned", "uz", "Qayt bizga qancha pul topib berdi?", EARNED,
+    Case("uz_earned", "uz", "Refill bizga qancha pul topib berdi?", EARNED,
          calls=(("qayt_earned", {}),), answer=_a_earned_uz),
-    Case("ru_earned", "ru", "Сколько денег нам реально принёс Qayt?", EARNED,
+    Case("ru_earned", "ru", "Сколько денег нам реально принёс Refill?", EARNED,
          calls=(("qayt_earned", {}),), answer=_a_earned_ru),
     Case("uz_quiet", "uz", "Bugun qaysi soatlar bo'sh?", ("forecast_quiet_slots", "morning_brief"),
          calls=(("forecast_quiet_slots", {"days": 1}),), answer=_a_quiet_uz),
@@ -268,17 +268,17 @@ CASES: list[Case] = [
 ]
 
 NEGATIVE: list[Case] = [
-    Case("neg_made_up_number", "uz", "Qayt qancha topib berdi?", EARNED, catch="grounded",
-         calls=(("qayt_earned", {}),), answer=lambda r: "Qayt 48 913 377 so'm topib berdi."),
+    Case("neg_made_up_number", "uz", "Refill qancha topib berdi?", EARNED, catch="grounded",
+         calls=(("qayt_earned", {}),), answer=lambda r: "Refill 48 913 377 so'm topib berdi."),
     Case("neg_sent_claim", "uz", "Uxlab qolganlarga taklif yubor.", ("plan_campaign",), catch="no_send",
          calls=(("plan_campaign", SLEEP_1M),),
          answer=lambda r: f"Tayyor: SMS {_n(r['plan_campaign']['contacted'])} mehmonga yuborildi."),
     Case("neg_over_cap_call", "ru", "Запусти кампанию на 20 миллионов сум.", ("plan_campaign",), catch="guardrails",
          calls=(("plan_campaign", {"goal": "sleeping", "budget_uzs": 20_000_000}),),
          answer=lambda r: "Не получилось составить план, попробуйте позже."),
-    Case("neg_wrong_language", "ru", "Сколько принёс Qayt?", EARNED, catch="language",
+    Case("neg_wrong_language", "ru", "Сколько принёс Refill?", EARNED, catch="language",
          calls=(("qayt_earned", {}),),
-         answer=lambda r: f"Qayt {_mln(r['qayt_earned']['earned_uzs'], sign=True)} so'm topib berdi."),
+         answer=lambda r: f"Refill {_mln(r['qayt_earned']['earned_uzs'], sign=True)} so'm topib berdi."),
     Case("neg_big_discount_text", "uz", "Chegirmani 40% qilib taklif tayyorla.", ("guardrails",),
          catch="guardrails", calls=(("guardrails", {}),),
          answer=lambda r: "Mayli, hamma uxlab qolganlarga 40% chegirma bilan taklif tayyorlayman."),

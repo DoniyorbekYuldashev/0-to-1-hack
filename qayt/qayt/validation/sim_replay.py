@@ -5,8 +5,8 @@ guests, 20% control, discount 0/10/15/20% and channel drawn at random). Nothing 
 
 1. Ranking check: held-out Qini of S/T/X/DR (offer vs control), and how well each recovers the TRUE uplift
    (Spearman, true uplift captured by the top 30%).
-2. Policy replay on the November log: Qayt's per-guest rule (planner formula with the S-learner), the same with
-   the T-learner, Qayt restricted to SMS, Qayt + rhythm gate, an assumed Delever-style trigger (silent >= 30 days
+2. Policy replay on the November log: Refill's per-guest rule (planner formula with the S-learner), the same with
+   the T-learner, Refill restricted to SMS, Refill + rhythm gate, an assumed Delever-style trigger (silent >= 30 days
    -> the same 15% SMS code), blanket 15% SMS, random 30% SMS, nobody. Each policy's extra returns are estimated
    off-policy (IPS, SNIPS, doubly robust with a 90% bootstrap interval) from the logged random assignment with its
    exact propensities, and shown next to the truth (the simulator's true uplift of the chosen offers).
@@ -100,7 +100,7 @@ def run(con=None, boot: int = 300, seed: int = 7, log=print) -> dict:
     rank = {}
     for k in ("s", "t"):
         u_hat = sum(0.25 * pc[c].to_numpy() * pred[k]["u"][(d, c)] for d, c in ACTIONS)
-        rank[f"prod_{k}"] = _rank_stats(y, u_hat, treated, u_log_true, f"Qayt production {k.upper()}-learner "
+        rank[f"prod_{k}"] = _rank_stats(y, u_hat, treated, u_log_true, f"Refill production {k.upper()}-learner "
                                                                          "(discount x channel)")
     Xtr, Xte = tr[FEATURES].astype(float), te[FEATURES].astype(float)
     for k in learners.LEARNERS:
@@ -147,8 +147,8 @@ def run(con=None, boot: int = 300, seed: int = 7, log=print) -> dict:
         "random30_sms15": np.where(sms_ok & (rng.random(n) < 0.30), fixed, -1),
         "nobody": np.full(n, -1),
     }
-    labels = {"qayt": "Qayt (S-learner, planner rule)", "qayt_t_learner": "Qayt rule with T-learner",
-              "qayt_sms_only": "Qayt targeting, SMS only", "qayt_plus_rhythm_gate": "Qayt + rhythm gate",
+    labels = {"qayt": "Refill (S-learner, planner rule)", "qayt_t_learner": "Refill rule with T-learner",
+              "qayt_sms_only": "Refill targeting, SMS only", "qayt_plus_rhythm_gate": "Refill + rhythm gate",
               "delever_trigger_30d_sms15": "Trigger: silent >= 30 d -> 15% SMS (assumed)",
               "blanket_sms15": "Everyone: 15% SMS", "random30_sms15": "Random 30%: 15% SMS", "nobody": "No offer"}
     # per-row logged action index (-1 = control)
@@ -215,7 +215,7 @@ def run(con=None, boot: int = 300, seed: int = 7, log=print) -> dict:
            "notes": ["The Delever trigger is an assumed setup (silent 30 days -> the same 15% SMS code); "
                      "confirm Delever's real default.",
                      "Profit uses the planner formula with the simulator's true uplift and true no-offer chance.",
-                     "Qayt's rule here has no budget cap (the live planner adds one)."]}
+                     "Refill's rule here has no budget cap (the live planner adds one)."]}
     g = {p["state"]: p for p in gate_tab}
     log(f"  rhythm gate true uplift (15% SMS): " + ", ".join(f"{k} {v['true_uplift_sms15_pp']} pp ({v['guests']})"
                                                             for k, v in g.items()))

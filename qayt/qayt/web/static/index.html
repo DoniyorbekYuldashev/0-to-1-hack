@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Qayt — o'sish agenti</title>
+<title>Refill — o'sish agenti</title>
 <style>
 .viz-root {
   color-scheme: light;
@@ -65,13 +65,13 @@ pre.brief { white-space: pre-wrap; font: 13px/1.5 system-ui, sans-serif; backgro
 <body>
 <div class="viz-root">
   <header>
-    <h1>Qayt</h1><span class="sub" id="rest">—</span><span class="badge" id="src">…</span>
+    <h1>Refill</h1><span class="sub" id="rest">—</span><span class="badge" id="src">…</span>
     <span class="sub" id="today"></span>
     <a href="/quiet" class="sub">Bo'sh soatlar</a> <a href="/winback" class="sub">Win-back</a> <a href="/proof" class="sub">Isbot: o'lchay olamizmi?</a> <a href="/delever" class="sub">Delever: real data</a>
   </header>
 
   <section class="tiles" id="tiles">
-    <div class="tile"><div class="label">Qayt sizga topib berdi</div><div class="value" id="t-earned">…</div><div class="note" id="t-earned-n">nazorat guruhiga nisbatan, chegirmalardan keyin</div></div>
+    <div class="tile"><div class="label">Refill sizga topib berdi</div><div class="value" id="t-earned">…</div><div class="note" id="t-earned-n">nazorat guruhiga nisbatan, chegirmalardan keyin</div></div>
     <div class="tile"><div class="label">Bugungi prognoz</div><div class="value" id="t-fc">…</div><div class="note" id="t-fc-n"></div></div>
     <div class="tile"><div class="label">Uxlab qolgan mehmonlar</div><div class="value" id="t-sleep">…</div><div class="note">21–120 kun buyurtma bermagan</div></div>
     <div class="tile"><div class="label">Behuda ketgan chegirma</div><div class="value" id="t-waste">…</div><div class="note" id="t-waste-n">nazorat guruhisiz kampaniya</div></div>
@@ -118,7 +118,7 @@ pre.brief { white-space: pre-wrap; font: 13px/1.5 system-ui, sans-serif; backgro
       <p class="desc" id="ps-desc">Tig'iz soatlardagi ortiqcha buyurtmalarni oldindan buyurtma taklifi bilan oldingi soatlarga suramiz.</p>
       <div class="filters" id="ps-branches"></div>
       <div class="legend"><span><i class="line" style="background:var(--series-2)"></i>Hozir</span>
-        <span><i class="line" style="background:var(--series-1)"></i>Qayt bilan</span><span><i class="dash"></i>Sig'im</span></div>
+        <span><i class="line" style="background:var(--series-1)"></i>Refill bilan</span><span><i class="dash"></i>Sig'im</span></div>
       <div class="chart" id="ps-chart"></div>
       <div class="kv" id="ps-kv" style="margin-top:8px"></div>
     </section>
@@ -351,10 +351,10 @@ function drawPeak() {
   lineChart($("#ps-chart"), {
     xs: h.map(r => r.hour), aria: "peak shaving", height: 220, rightPad: 64,
     series: [{ name: "Hozir", color: css("--series-2"), values: h.map(r => r.before) },
-             { name: "Qayt bilan", color: css("--series-1"), values: h.map(r => r.after) }],
+             { name: "Refill bilan", color: css("--series-1"), values: h.map(r => r.after) }],
     ref: { value: h[0].capacity, label: `Sig'im ${h[0].capacity}` },
     xTicks: h.filter(r => r.hour % 2 === 0).map(r => [h.indexOf(r), `${r.hour}:00`]),
-    tooltip: (i) => `<b>${h[i].hour}:00</b><br>Hozir: ${h[i].before}<br>Qayt bilan: <b>${h[i].after}</b><br>Sig'im: ${h[i].capacity}`,
+    tooltip: (i) => `<b>${h[i].hour}:00</b><br>Hozir: ${h[i].before}<br>Refill bilan: <b>${h[i].after}</b><br>Sig'im: ${h[i].capacity}`,
   });
   $("#ps-desc").textContent = `${PS.day}: ${NAMES[b.branch_id] || b.branch_id} tig'izi ${b.peak}, oldingi soatlar ${b.shoulder || "—"}.`;
   $("#ps-kv").innerHTML = [["Taklif", `${fmt(b.guests_to_offer)} mehmon, −${PS.discount_pct}% oldindan buyurtma`],
@@ -371,7 +371,7 @@ async function loadCampaigns() {
     const r = x.results; if (r.error) return;
     if (r.has_control) {
       const mon = (x.name.match(/\(([^)]+)\)/) || [, ""])[1];
-      rows.push({ label: (x.name.startsWith("Qayt test") ? "Tasodifiy test" : "Maqsadli kampaniya") + (mon ? " · " + mon : ""), value: r.net_effect_uzs, ci: r.net_effect_ci_uzs, color: css("--series-1"),
+      rows.push({ label: (x.name.startsWith("Refill test") ? "Tasodifiy test" : "Maqsadli kampaniya") + (mon ? " · " + mon : ""), value: r.net_effect_uzs, ci: r.net_effect_ci_uzs, color: css("--series-1"),
         tip: `<b>${x.name}</b><br>Kontakt: ${fmt(r.contacted)} · nazorat: ${fmt(r.control)}<br>Qaytish: ${(r.return_rate_contacted * 100).toFixed(1)}% vs ${(r.return_rate_control * 100).toFixed(1)}% (+${r.uplift_pp} pp)<br>Qo'shimcha: +${fmt(r.incremental_returns)} mehmon<br>Chegirma: ${fmt(r.discount_given_uzs)} so'm` });
       trs.push([x.name, fmt(r.contacted), fmt(r.control), `+${r.uplift_pp} pp`, `+${fmt(r.incremental_returns)}`, fmt(r.would_have_returned_anyway), `<b>${mln(r.net_effect_uzs)}</b>`]);
     } else {

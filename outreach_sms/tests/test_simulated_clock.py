@@ -1,4 +1,4 @@
-"""Contract v1.2: simulate.now is the clock of one dry-run request (lets Qayt run a simulated campaign at night)."""
+"""Contract v1.2: simulate.now is the clock of one dry-run request (lets Refill run a simulated campaign at night)."""
 
 from conftest import at
 

@@ -1,6 +1,6 @@
-# Qayt site: public walkthrough and gateway
+# Refill site: public walkthrough and gateway
 
-The public face of the Qayt demo. One page walks a judge or a restaurant owner through quiet-hours offers in about
+The public face of the Refill demo. One page walks a judge or a restaurant owner through quiet-hours offers in about
 three minutes, in Uzbek, Russian or English:
 
 | Step | What the visitor sees |
@@ -13,7 +13,7 @@ three minutes, in Uzbek, Russian or English:
 
 Plus a "Request a pilot" form, a private `/admin` page with counts and self-hosted page-view analytics.
 
-The site process is also the **only public entry**: a read-only gateway in front of the Qayt dashboard (`/dashboard`,
+The site process is also the **only public entry**: a read-only gateway in front of the Refill dashboard (`/dashboard`,
 `/quiet`, `/winback`, `/proof`, `/api/*` GETs). The SMS service is never reachable from the web. The voice demo and
 the call service were removed from the site in the Mindbox pivot (`outreach_call/` stays in the repo, unused).
 
@@ -26,7 +26,7 @@ cd site; uv run qayt-site stack
 Open http://localhost:8703/. The command starts its own isolated copy of everything (data in `site/var/stack/`,
 ports 8710-8711, all dry-run), generates simulator data and runs the quiet-hours and win-back campaigns once on
 first start, then serves the
-gateway. `Ctrl+C` stops everything. `--fresh` starts over with new data. It does not touch `qayt/var` or a Qayt you
+gateway. `Ctrl+C` stops everything. `--fresh` starts over with new data. It does not touch `qayt/var` or a Refill you
 already run on 8700.
 
 Only the gateway, against services you already run on 8700/8701:
@@ -39,7 +39,7 @@ Settings: copy `.env.example` to `.env` (git-ignored). Set `SITE_ADMIN_TOKEN` to
 
 ## Public mode (default)
 
-- Qayt and SMS run with dry-run forced; offers are shown on the page, never sent from it.
+- Refill and SMS run with dry-run forced; offers are shown on the page, never sent from it.
 - The gateway forwards only GET pages and read-only APIs. Approvals, quiet-hours and win-back runs, tool calls,
   `/internal/*` and `/mcp` return 404 or 405.
 - Per-IP limits: API requests per minute (including `/p/offers`), pilot sign-ups per hour, events per minute.

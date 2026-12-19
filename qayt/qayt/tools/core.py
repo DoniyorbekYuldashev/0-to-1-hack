@@ -1,4 +1,4 @@
-"""Qayt tools: pure functions with JSON schemas. Shared by the agent, the MCP server and REST."""
+"""Refill tools: pure functions with JSON schemas. Shared by the agent, the MCP server and REST."""
 from __future__ import annotations
 
 import threading
@@ -131,7 +131,7 @@ def plan_campaign(goal: str = "sleeping", budget_uzs: int | None = None, bring_b
     return planner.public(p) if "error" not in p else p
 
 
-@tool("explain_guest", "Why Qayt would (or would not) contact one guest: history, return chance, uplift per offer.",
+@tool("explain_guest", "Why Refill would (or would not) contact one guest: history, return chance, uplift per offer.",
       {"guest_ref": {"type": "string"}}, ["guest_ref"])
 def explain_guest(guest_ref: str) -> dict:
     as_of = models.today()
@@ -170,7 +170,7 @@ def campaign_results(campaign_id: str) -> dict:
     return experiments.measure(campaign_id)
 
 
-@tool("qayt_earned", "The 'Qayt earned you' counter: real net effect of Qayt campaigns after discounts, vs control.")
+@tool("qayt_earned", "The 'Refill earned you' counter: real net effect of Refill campaigns after discounts, vs control.")
 def qayt_earned() -> dict:
     """Earlier campaigns measured against their own control (DuckDB) plus every quiet-hours / win-back run measured
     against the 5% global control (campaigns store)."""
@@ -223,7 +223,7 @@ def debate_plan(goal: str = "sleeping", budget_uzs: int = 1_000_000) -> dict:
 
 @tool("morning_brief",
       "Today's morning brief for the owner (Uzbek): forecast, quiet and peak slots, sleeping guests, the proposed"
-      " campaign with expected profit, the CFO check, and the 'Qayt earned you' counter. Creates a pending approval.",
+      " campaign with expected profit, the CFO check, and the 'Refill earned you' counter. Creates a pending approval.",
       {"budget_uzs": {"type": "integer", "minimum": 0, "default": 1000000},
        "goal": {"type": "string", "enum": list(planner.GOALS), "default": "sleeping"}})
 def morning_brief(budget_uzs: int = 1_000_000, goal: str = "sleeping") -> dict:
@@ -374,8 +374,8 @@ def winback_summary() -> dict:
 
 
 @tool("campaign_review",
-      "Review every Qayt campaign run (quiet hours, win-back): local control result with 95% interval, whether the "
-      "local control is still needed or the effect is proven (sample-size rule), guardrail margin, and the 'Qayt "
+      "Review every Refill campaign run (quiet hours, win-back): local control result with 95% interval, whether the "
+      "local control is still needed or the effect is proven (sample-size rule), guardrail margin, and the 'Refill "
       "earned you' total vs the 5% global control.")
 def campaign_review() -> dict:
     from ..campaigns import controls, measure

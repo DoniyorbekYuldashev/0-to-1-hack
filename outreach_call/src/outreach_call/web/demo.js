@@ -1,4 +1,4 @@
-// Browser voice demo of the Qayt AI call: the browser plays the guest's phone.
+// Browser voice demo of the Refill AI call: the browser plays the guest's phone.
 // Half duplex: the mic is ignored while the AI speaks (no barge-in), which keeps the stage demo robust.
 // Latency: the server sends an end-of-speech wait per question (short after yes/no questions, longer after "why?").
 // At the guest's first 250 ms pause the audio so far is sent as a "peek", so STT runs during the rest of the wait;

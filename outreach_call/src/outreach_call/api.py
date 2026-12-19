@@ -101,7 +101,7 @@ def create_app(channel: CallChannel | None = None, *, demo_ignore_hours: bool = 
         if settings.api_key and not _same(request.headers.get("authorization", ""), f"Bearer {settings.api_key}"):
             raise HTTPException(401, "missing or wrong API key")
 
-    app = FastAPI(title="Qayt AI call outreach", version="0.1.0", lifespan=lifespan)
+    app = FastAPI(title="Refill AI call outreach", version="0.1.0", lifespan=lifespan)
     app.state.channel = channel
     protected = [Depends(require_key)]
 

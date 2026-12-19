@@ -1,4 +1,4 @@
-# outreach_sms: the Qayt SMS channel
+# outreach_sms: the Refill SMS channel
 
 Implements [`docs/outreach-contract.md`](../docs/outreach-contract.md) for `channel = "sms"`, port 8701.
 Providers: Eskiz, PlayMobile, your own Android phone (testing), and a fake one for dry runs. **Dry run is the default; nothing has been sent to
@@ -87,7 +87,7 @@ Add `--language ru` or `--language uz_cyrl`, or `--text "..."` for your own text
 | `POST /render` | `{language, restaurant_name, offer?, first_name?}` | same as `/estimate`, message built from a template |
 | `GET /health` | | `dry_run`, `provider` |
 
-`/render` is extra to the contract: Qayt core can use it to fill the request's `message` field.
+`/render` is extra to the contract: Refill core can use it to fill the request's `message` field.
 
 In-process use is the same four methods: `Channel().estimate_cost / check / send / status`. Queued messages go
 out when `run_due()` is called; the service does that every 15 s.
@@ -112,7 +112,7 @@ Other reasons: `invalid_request`, `no_contact`, `contact_error`, `not_configured
 - In a dry run, `cost_uzs` is what the send would cost, and the real resolver and provider are never called.
 - A dry run does not use up a `request_id` or the live frequency cap.
 - Contract v1.2: a dry-run request may carry `"simulate": {"now": "<ISO time>"}`, the clock for that request only
-  (Qayt's win-back funnel runs a simulated campaign at any hour; every rule is still applied on that clock). Ignored
+  (Refill's win-back funnel runs a simulated campaign at any hour; every rule is still applied on that clock). Ignored
   for live sends. `POST /check` also honors `"now"` in the body (v1.1).
 - Phone numbers come from the resolver at send time, are not stored, and are logged as `+998 90 *** ** 67`.
 - State (results, queue, opt-outs) is in `data/sms.sqlite3`. Deleting it resets caps **and forgets opt-outs**.

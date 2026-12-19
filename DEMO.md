@@ -1,11 +1,11 @@
-# Qayt demo: quiet-hours offers, win-back SMS, Mindbox-style measurement
+# Refill demo: quiet-hours offers, win-back SMS, Mindbox-style measurement
 
-Qayt is an AI growth agent on top of Delever, not a competitor. It uses Delever's data and channels. Qayt decides who
+Refill is an AI growth agent on top of Delever, not a competitor. It uses Delever's data and channels. Refill decides who
 gets which offer and when, and proves the result against control groups.
 
 The demo runs on the simulator and is **dry-run by default**: no push, Telegram message or SMS is sent.
 
-- **Quiet-hours offers** (main feature). For each branch, Qayt compares tomorrow's hourly forecast with kitchen
+- **Quiet-hours offers** (main feature). For each branch, Refill compares tomorrow's hourly forecast with kitchen
   capacity and finds the quiet 2–3 h slot.
   - **Who:** guests in the branch area whose habits fit the slot and who respond to a discount (uplift tiers
     high/medium/none). Guests who would order anyway get no discount.
@@ -15,7 +15,7 @@ The demo runs on the simulator and is **dry-run by default**: no push, Telegram 
 - **Win-back.** Finds lapsed guests by their own rhythm and sends each an SMS with a unique promo code, within budget
   and against a control group. Results are reported per segment.
 - **Measurement (Mindbox-style).**
-  - A fixed **5% global control** never gets any campaign. The "Qayt earned you" counter is measured against it.
+  - A fixed **5% global control** never gets any campaign. The "Refill earned you" counter is measured against it.
   - A **local control** per campaign: 50/50 under 2,000 eligible guests, otherwise 90/10. It switches off once the
     effect is proven (95% CI above 0 and n ≥ the guests needed for the effect size).
   - A **margin guardrail** on every report.
@@ -68,7 +68,7 @@ Options:
 - `--json`
 - `--report`: print the latest report only.
 
-**Morning brief.** Quiet-hours plan first, then win-back and "Qayt earned you":
+**Morning brief.** Quiet-hours plan first, then win-back and "Refill earned you":
 
 ```powershell
 cd qayt; uv run qayt brief
@@ -153,12 +153,12 @@ days, so a guest who just got a win-back SMS gets no SMS offer.
    - "765 guests got nothing (local control). Treated ordered 5.2% vs 3.1%: +142 orders, 95% interval +51 to +233."
    - "Cannibalization, orders that only moved from another hour, is about zero."
    - "Margin on campaign orders is 50%, above the 35% floor: the guardrail is green on every report."
-   - "Plus the 5% global control that never gets anything: that's the 'Qayt earned you' counter. Once the local effect
+   - "Plus the 5% global control that never gets anything: that's the 'Refill earned you' counter. Once the local effect
      is proven, the local control switches off by itself."
 5. **Win-back in one breath** (3:00–3:30, `/winback`). "Lapsed by their own rhythm: 655 SMS vs 701 control. 21.8% came
    back vs 7.1%: +96 guests."
 6. **Proof** (3:30–4:00, site step 5 → `/proof`).
-   - "In the simulator every guest's true reaction is hidden from Qayt. True lift is +1.5 points; we measured +2.1, and
+   - "In the simulator every guest's true reaction is hidden from Refill. True lift is +1.5 points; we measured +2.1, and
      the truth is inside our interval. Win-back: true +14.4, measured +14.7."
    - "The forecast and rhythm were also validated on a real public order log, out of sample."
 
@@ -167,7 +167,7 @@ Before the pitch: `uv run qayt simulate` (if the data is older than today's code
 
 ## Real Delever data (read-only)
 
-Qayt connects to `mcp.delever.uz` with the owner's own sign-in and reads the restaurant's real orders. It never
+Refill connects to `mcp.delever.uz` with the owner's own sign-in and reads the restaurant's real orders. It never
 writes: only allowlisted `get_*` / `search_*` tools can be called (`qayt/delever/guard.py`). Names and phones are
 dropped in memory, and guests are salted hashes. Structure and mapping: `docs/delever-schema.md`.
 
@@ -178,15 +178,30 @@ uv run qayt delever-login
 ```
 
 ```powershell
-uv run qayt delever-sync --days 35
+uv run qayt delever-sync --days 60
 ```
 
-Then open `http://127.0.0.1:8700/delever`, which works on the local dashboard only. The page shows:
+60 days give each habit enough visits to have a rhythm (about 110 read calls per day of history). Then open `http://127.0.0.1:8700/delever`, which works on the local dashboard only. The page shows:
 - what was read, and the Delever structure learned;
 - the patterns found: aggregator vs own channel, quiet hours per branch, drifting regulars, who needs a discount and
   who does not, promo-day spikes, dishes sold together, stop-list conflicts;
+- **habits that went quiet**: guests who still order but dropped one habit: weekday lunch, a dish they always
+  added, or the restaurant's own bot (now via aggregators). These are the easiest to win back: they did not leave the
+  restaurant, they lost one habit;
 - personal offers within a budget, with each guest's chance to order anyway, the extra chance from the offer, the
-  plan's payoff range, the chance it pays off, break-even, control groups, and the "15% to everyone" comparison.
+  plan's payoff range, the chance it pays off, break-even, control groups, and the "15% to everyone" comparison;
+- for every offer: a personal promo code, the send time (09:00–18:00 only), the validity, and the message in Uzbek
+  and Russian; "Download send list" exports them (dry-run). The restaurant creates the codes in Delever and sends
+  through its own bot or app;
+- "Check measured result": after the next sync, guests who got the offer vs the control group (who ordered, 95%
+  interval, extra orders, money kept after food cost and discounts).
+
+The habit engine (`qayt/delever/routines.py`) treats every place a guest returns to the same way: a time of day, a
+dish, a channel, and, once Delever gives data from several restaurants, each restaurant ("orders from A every week
+and B every 10 days; C used to be monthly and is now two months late"). Only the place kinds change.
+
+Commands: `uv run qayt delever-offers --goal routine --export send_list.csv`, then after the offers went out and a
+new sync, `uv run qayt delever-measure`.
 
 What is measured and what is assumed:
 - The "orders anyway" model is trained on the restaurant's own earlier weeks and back-tested on the latest week.

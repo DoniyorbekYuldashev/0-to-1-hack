@@ -25,7 +25,7 @@ def delever_status():
 
 
 @tool("delever_schema",
-      "What Qayt learned about the Delever database: tools read, fields and types, which fields hold personal data "
+      "What Refill learned about the Delever database: tools read, fields and types, which fields hold personal data "
       "(dropped at sync), status ids, paging and date conventions.")
 def delever_schema():
     s = json.loads((DATA_DIR / "delever_schema.json").read_text(encoding="utf-8"))
@@ -58,11 +58,11 @@ def delever_quiet_windows(limit: int = 10):
 
 @tool("delever_plan_offers",
       "Personal offers within a budget on real guests: per guest the best offer (reminder or 10/15/20% on their "
-      "usual dish, optionally only in the branch's quiet window or for ordering direct), the chance they order "
+      "usual dish, or aimed at a habit they dropped: weekday lunch, a usual dish, the own channel), the chance they order "
       "anyway, the extra chance the offer adds, expected payback; for the plan: payoff range, chance it pays off, "
       "break-even, control groups, and the 'send 15% to everyone' comparison. Nothing is sent.",
       {"budget": {"type": "integer", "description": "so'm, default 2 000 000"},
-       "goal": {"type": "string", "enum": ["best", "winback", "frequency", "quiet_hours", "direct"]},
+       "goal": {"type": "string", "enum": ["best", "routine", "winback", "frequency", "quiet_hours", "direct"]},
        "commission": {"type": "number", "description": "aggregator commission share, e.g. 0.2 (assumption)"},
        "max_discount": {"type": "number", "description": "highest discount level allowed, e.g. 0.15"}})
 def delever_plan_offers(budget: int = 2_000_000, goal: str = "best", commission: float | None = None,
@@ -75,7 +75,7 @@ def delever_plan_offers(budget: int = 2_000_000, goal: str = "best", commission:
     return p
 
 
-@tool("delever_explain_guest", "Why Qayt would (or would not) give one real guest an offer: rhythm, channel mix, "
+@tool("delever_explain_guest", "Why Refill would (or would not) give one real guest an offer: rhythm, channel mix, "
                                "discount use, chance to order anyway, chosen offer.",
       {"guest_ref": {"type": "string"}}, ["guest_ref"])
 def delever_explain_guest(guest_ref: str):
@@ -83,3 +83,43 @@ def delever_explain_guest(guest_ref: str):
 
     _need_sync()
     return offers.explain_guest(guest_ref)
+
+
+@tool("delever_routines",
+      "Habits of real guests and the ones that went quiet: guests who still order but dropped one habit (weekday lunch, "
+      "a dish they always added, ordering in the own bot/app), how many, usual rhythm vs now, what it is worth per month. "
+      "With several restaurants in the data, each restaurant is a habit too (network mode).")
+def delever_routines():
+    from ..delever import routines as R
+
+    return R.summary(_need_sync().load())
+
+
+@tool("delever_guest_routines", "One real guest's habits with their rhythm and which ones went quiet.",
+      {"guest_ref": {"type": "string"}}, ["guest_ref"])
+def delever_guest_routines(guest_ref: str):
+    from ..delever import routines as R
+
+    return R.guest_routines(_need_sync().load(), guest_ref)
+
+
+@tool("delever_send_list",
+      "The send list of a saved offer plan: per guest the personal promo code, offer, send time (09:00-18:00 only), "
+      "validity and the message in Uzbek and Russian. Dry-run: Refill never sends and never writes to Delever.",
+      {"plan_id": {"type": "string"}, "limit": {"type": "integer"}}, ["plan_id"])
+def delever_send_list(plan_id: str, limit: int = 10):
+    from ..delever import outreach
+
+    rows = outreach.send_list(plan_id)
+    return {"plan_id": plan_id, "guests": len(rows), "rows": rows[:limit], "dry_run": True}
+
+
+@tool("delever_measure",
+      "Measured result of a saved offer plan after a new sync: share of treated vs local-control guests who ordered, "
+      "lift with 95% interval, extra orders, money kept after food cost and discounts.",
+      {"plan_id": {"type": "string"}}, ["plan_id"])
+def delever_measure(plan_id: str):
+    from ..delever import outreach
+
+    _need_sync()
+    return outreach.measure(plan_id)

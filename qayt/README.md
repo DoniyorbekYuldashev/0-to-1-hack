@@ -1,6 +1,6 @@
-# Qayt: AI growth agent for restaurants on Delever
+# Refill: AI growth agent for restaurants on Delever
 
-Qayt ("come back" in Uzbek) helps a restaurant bring guests back and fill quiet kitchen hours without wasting
+Refill ("come back" in Uzbek) helps a restaurant bring guests back and fill quiet kitchen hours without wasting
 discounts. Every morning it sends the owner a brief in Uzbek: today's forecast, quiet and peak hours, which
 sleeping guests to bring back, with what offer and channel, the expected *extra* returns vs a control group,
 the profit after discounts, and one button to launch. Nothing reaches a guest until the owner approves.
@@ -80,7 +80,7 @@ Copy `.env.example` to `.env` and fill in what you need. Never commit `.env`.
 ```
 
 Tools: forecast and quiet slots, guest segments, campaign planner, explain a guest, campaign results vs control,
-"Qayt earned you", Thompson-sampling test split, peak shaving, Growth vs CFO debate, morning brief, skills
+"Refill earned you", Thompson-sampling test split, peak shaving, Growth vs CFO debate, morning brief, skills
 (playbooks), guardrails. Two write tools (`request_campaign_launch`, `request_capacity_override`) only create a
 pending approval.
 
@@ -105,7 +105,7 @@ Delever MCP / CSV / simulator ─► DuckDB ─► analytics ──────�
 - **Quiet hours:** per branch, tomorrow's hourly forecast vs kitchen capacity → the quiet 2–3 h slot → guests whose
   habits fit the slot and who are discount-sensitive (uplift tiers high/medium/none) → a time-limited discount or
   free dish under the margin floor and budget; a branch at capacity and stop-listed dishes are never pushed.
-- **Honest measurement (Mindbox-style):** a fixed 5% global control ("Qayt earned you" counter), a local control
+- **Honest measurement (Mindbox-style):** a fixed 5% global control ("Refill earned you" counter), a local control
   per campaign (50/50 under 2,000 eligible, else 90/10, auto-off once proven), the margin guardrail on every report,
   incremental orders, margin after discounts and cannibalization; older reports: net effect vs control with bootstrap CI; for old campaigns without control,
   the wasted discount on guests who would have come anyway.

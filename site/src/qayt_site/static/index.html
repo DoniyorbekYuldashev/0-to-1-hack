@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Qayt walkthrough</title>
-<meta name="claude:search" content="A guided public walkthrough of Qayt, an AI growth agent for restaurants on Delever. Five numbered steps: the problem of idle kitchen hours and wasted discounts, the analysis (hourly forecast vs kitchen capacity per branch, quiet slots, discount sensitivity from an uplift model), the offers (push, Telegram and SMS texts shown, not sent), results against local and 5% global control groups (incremental orders, margin, cannibalization) and the proof on real data. Swiss-style black, white and signal red layout with a pilot request form, in Uzbek, Russian and English.">
-<meta name="description" content="Qayt: Delever uchun AI o'sish agenti. Bo'sh soatlarni topadi, faqat chegirmaga sezgir mehmonlarga taklif yuboradi va natijani nazorat guruhiga nisbatan o'lchaydi.">
+<title>Refill walkthrough</title>
+<meta name="claude:search" content="A guided public walkthrough of Refill, an AI growth agent for restaurants on Delever. Five numbered steps: the problem of idle kitchen hours and wasted discounts, the analysis (hourly forecast vs kitchen capacity per branch, quiet slots, discount sensitivity from an uplift model), the offers (push, Telegram and SMS texts shown, not sent), results against local and 5% global control groups (incremental orders, margin, cannibalization) and the proof on real data. Swiss-style black, white and signal red layout with a pilot request form, in Uzbek, Russian and English.">
+<meta name="description" content="Refill: Delever uchun AI o'sish agenti. Bo'sh soatlarni topadi, faqat chegirmaga sezgir mehmonlarga taklif yuboradi va natijani nazorat guruhiga nisbatan o'lchaydi.">
 <link rel="stylesheet" href="/assets/site.css">
 </head>
 <body>
 <header class="top">
-  <a class="mark" href="#top" aria-label="Qayt">Qayt</a>
+  <a class="mark" href="#top" aria-label="Refill">Refill</a>
   <span class="tag" data-i18n="tagline">Delever uchun AI o'sish agenti</span>
   <nav class="scroll steps-nav" aria-label="Steps">
     <a href="#step-1"><b>1</b> <span data-i18n="nav_problem">Muammo</span></a>
@@ -29,8 +29,8 @@
 
 <main id="top">
   <section class="band hero">
-    <h1 id="hero-title" data-i18n="hero_title_static">Oshxona tushdan keyin bo'sh turadi. Qayt bo'sh soatlarni faqat chegirma kerak bo'lgan mehmonlar bilan to'ldiradi — va natijani nazorat guruhi bilan isbotlaydi.</h1>
-    <p class="lead" data-i18n="hero_lead">Qayt — Delever ustida ishlaydigan AI o'sish agenti. Har bir filial uchun ertangi soatlik buyurtmalarni oshxona sig'imiga solishtiradi, bo'sh slotni topadi, odati shu soatga mos va chegirmaga sezgir mehmonlarni tanlaydi, marja chegarasi ostida vaqtli taklif tuzadi va egasining tasdig'idan keyin yuboradi. Natija — nazorat guruhlariga nisbatan qo'shimcha buyurtma va marja.</p>
+    <h1 id="hero-title" data-i18n="hero_title_static">Oshxona tushdan keyin bo'sh turadi. Refill bo'sh soatlarni faqat chegirma kerak bo'lgan mehmonlar bilan to'ldiradi — va natijani nazorat guruhi bilan isbotlaydi.</h1>
+    <p class="lead" data-i18n="hero_lead">Refill — Delever ustida ishlaydigan AI o'sish agenti. Har bir filial uchun ertangi soatlik buyurtmalarni oshxona sig'imiga solishtiradi, bo'sh slotni topadi, odati shu soatga mos va chegirmaga sezgir mehmonlarni tanlaydi, marja chegarasi ostida vaqtli taklif tuzadi va egasining tasdig'idan keyin yuboradi. Natija — nazorat guruhlariga nisbatan qo'shimcha buyurtma va marja.</p>
     <figure class="rhythm">
       <svg id="curve" role="img" aria-labelledby="curve-cap"></svg>
       <figcaption id="curve-cap" data-i18n="pic_caption_static">Bitta filialning ertangi soatlik prognozi: oldin (kulrang), takliflardan keyin (qizil), oshxona sig'imi (chiziq).</figcaption>
@@ -64,7 +64,7 @@
     <div class="num">2<small data-i18n="nav_data">Tahlil</small></div>
     <div class="body">
       <h2 data-i18n="s2_title">Prognoz, oshxona sig'imi va chegirmaga sezgirlik</h2>
-      <p class="lead" data-i18n="s2_lead">Qayt har bir filial uchun ertangi soatlik buyurtmalarni prognoz qiladi (LightGBM) va oshxona sig'imiga solishtiradi. Yuklama 50% dan past bo'lgan 2–3 soatlik oyna — bo'sh slot. Taklif sig'imning 85% idan oshirilmaydi, tig'iz filial esa umuman rag'batlantirilmaydi.</p>
+      <p class="lead" data-i18n="s2_lead">Refill har bir filial uchun ertangi soatlik buyurtmalarni prognoz qiladi (LightGBM) va oshxona sig'imiga solishtiradi. Yuklama 50% dan past bo'lgan 2–3 soatlik oyna — bo'sh slot. Taklif sig'imning 85% idan oshirilmaydi, tig'iz filial esa umuman rag'batlantirilmaydi.</p>
       <div class="charts" id="charts"></div>
       <h3 data-i18n="s2_who_h">Kimga taklif: odati slotga mos va chegirmaga sezgir</h3>
       <p data-i18n="s2_who_lead">Uplift modeli har bir mehmon uchun chegirmaning ta'sirini baholaydi: 15% taklifdagi buyurtma ehtimoli minus taklifsiz. Sezgirlar taklif oladi; baribir buyurtma beradiganlar yoki chegirmaga befarqlar olmaydi — bu tejalgan marja.</p>
@@ -96,7 +96,7 @@
       <ul class="rules">
         <li data-i18n="s4_rule_local">Lokal nazorat har kampaniyada: kichik segmentda 50/50, kattasida 90/10.</li>
         <li data-i18n="s4_rule_off">Samara isbotlangach (95% oraliq noldan yuqori va yetarli mehmon) lokal nazorat avtomatik o'chiriladi.</li>
-        <li data-i18n="s4_rule_global">Global nazorat: doimiy 5% mehmon hech qanday kampaniya olmaydi — «Qayt topib berdi» hisoblagichi shunga nisbatan.</li>
+        <li data-i18n="s4_rule_global">Global nazorat: doimiy 5% mehmon hech qanday kampaniya olmaydi — «Refill topib berdi» hisoblagichi shunga nisbatan.</li>
         <li data-i18n="s4_rule_guard">Har hisobotda himoya: kampaniya buyurtmalari marjasi egasining chegarasidan past emas.</li>
         <li data-i18n="s4_rule_cap">Mehmonga haftasiga ≤2 xabar, ≤1 SMS — barcha kampaniyalar birgalikda.</li>
       </ul>
@@ -116,7 +116,7 @@
       <div class="proof">
         <div>
           <h3 data-i18n="s5_truth_h">Simulyatorning yashirin haqiqati</h3>
-          <p data-i18n="s5_truth_lead">Simulyatorda har bir mehmonning haqiqiy reaksiyasi yashirin. Qayt uni ko'rmaydi, faqat nazorat guruhiga nisbatan o'lchaydi. Keyin o'lchovni haqiqat bilan solishtiramiz.</p>
+          <p data-i18n="s5_truth_lead">Simulyatorda har bir mehmonning haqiqiy reaksiyasi yashirin. Refill uni ko'rmaydi, faqat nazorat guruhiga nisbatan o'lchaydi. Keyin o'lchovni haqiqat bilan solishtiramiz.</p>
           <div id="truth"></div>
         </div>
         <div>
@@ -154,7 +154,7 @@
 </main>
 
 <footer class="band foot">
-  <p><b>Qayt</b> · <span data-i18n="foot_delever">Qayt Delever ustida ishlaydi: uning ma'lumotlari va kanallaridan foydalanadi, raqobatchi emas.</span></p>
+  <p><b>Refill</b> · <span data-i18n="foot_delever">Refill Delever ustida ishlaydi: uning ma'lumotlari va kanallaridan foydalanadi, raqobatchi emas.</span></p>
   <p data-i18n="foot_public">Ommaviy demo: takliflar va SMS faqat dry-run rejimida, saytdan hech narsa yuborilmaydi.</p>
   <p data-i18n="foot_privacy">Uchinchi tomon kuzatuvchilari yo'q. Tashriflar shu serverda anonim sanaladi (IP saqlanmaydi).</p>
   <p class="mute" data-i18n="foot_event">Zero to One hakatoni, Toshkent, 2026</p>

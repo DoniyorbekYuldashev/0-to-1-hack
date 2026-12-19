@@ -25,7 +25,7 @@ class FakeResolver:
 
 
 class HttpResolver:
-    """The resolver Qayt core serves (it reads Delever MCP). Same shape as the SMS channel uses."""
+    """The resolver Refill core serves (it reads Delever MCP). Same shape as the SMS channel uses."""
 
     def __init__(self, url: str, client: httpx.Client | None = None) -> None:
         self.url = url

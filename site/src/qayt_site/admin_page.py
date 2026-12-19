@@ -38,7 +38,7 @@ def disabled() -> str:
 
 def login(bad: bool) -> str:
     msg = '<p class="bad">Wrong token.</p>' if bad else ""
-    return _page("Qayt admin", f"""<h1>Qayt admin</h1><p class="sub">Private counts. Token = SITE_ADMIN_TOKEN from
+    return _page("Refill admin", f"""<h1>Refill admin</h1><p class="sub">Private counts. Token = SITE_ADMIN_TOKEN from
 the server's .env.</p>{msg}<form method="post" action="/admin/login" class="bar"><label for="token">Token</label>
 <input id="token" name="token" type="password" autocomplete="current-password" required><button>Open</button></form>""")
 
@@ -79,8 +79,8 @@ def render(stats: dict, pilots: list[dict], health: dict, s) -> str:
     svc = "".join(f"<tr><td>{escape(k)}</td><td>{'up' if v.get('up') else 'down'}</td>"
                   f"<td>{_flag(v.get('dry_run')) if k != 'qayt' else '—'}</td></tr>" for k, v in health.items())
     langs = ", ".join(f"{escape(k)}: {v}" for k, v in stats.get("langs", {}).items()) or "—"
-    return _page("Qayt admin", f"""
-<h1>Qayt admin</h1><p class="sub">Self-hosted counts from this server's database. Visitors are daily salted hashes;
+    return _page("Refill admin", f"""
+<h1>Refill admin</h1><p class="sub">Self-hosted counts from this server's database. Visitors are daily salted hashes;
 raw IPs are not stored. Languages: {langs}.</p>
 <div class="figs">{fig_html}</div>
 <div class="bar"><a href="/admin/pilots.csv">Download pilot requests (CSV)</a> · <a href="/admin/stats.json">JSON</a>

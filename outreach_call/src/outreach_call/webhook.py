@@ -1,4 +1,4 @@
-"""Push finished interview results to Qayt core (CALL_RESULT_WEBHOOK_URL), so the manager report updates live.
+"""Push finished interview results to Refill core (CALL_RESULT_WEBHOOK_URL), so the manager report updates live.
 
 Fire and forget: a background thread, 3 s timeout, never raises; errors are logged without phone numbers.
 The payload is the contract Result (with `insight`) plus guest_ref, restaurant_id and campaign_id, never the
@@ -48,6 +48,6 @@ class ResultWebhook:
             if response.status_code >= 400:
                 log.warning("result webhook got HTTP %s for request_id=%s", response.status_code,
                             payload.get("request_id"))
-        except Exception as error:  # never raise: Qayt being down must not affect calls
+        except Exception as error:  # never raise: Refill being down must not affect calls
             log.warning("result webhook failed for request_id=%s: %s %s", payload.get("request_id"),
                         type(error).__name__, scrub(str(error))[:200])

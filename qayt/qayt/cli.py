@@ -16,7 +16,7 @@ def _utf8() -> None:
 
 def main(argv: list[str] | None = None) -> int:
     _utf8()
-    ap = argparse.ArgumentParser(prog="qayt", description="Qayt: AI growth agent for restaurants")
+    ap = argparse.ArgumentParser(prog="qayt", description="Refill: AI growth agent for restaurants")
     sub = ap.add_subparsers(dest="cmd", required=True)
 
     s = sub.add_parser("simulate", help="generate 12 months of simulator data into var/qayt.duckdb")
@@ -47,8 +47,11 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("delever-patterns", help="print patterns found in the synced Delever data")
     do = sub.add_parser("delever-offers", help="plan personal offers within a budget on the synced Delever data")
     do.add_argument("--budget", type=int, default=2_000_000)
-    do.add_argument("--goal", default="best", choices=["best", "winback", "frequency", "quiet_hours", "direct"])
+    do.add_argument("--goal", default="best", choices=["best", "routine", "winback", "frequency", "quiet_hours", "direct"])
     do.add_argument("--commission", type=float, default=None)
+    do.add_argument("--export", default=None, help="also write the send list (codes, texts, times) to this CSV file")
+    dm = sub.add_parser("delever-measure", help="treated vs control for a saved offer plan (after a new sync)")
+    dm.add_argument("plan_id", nargs="?", default=None, help="default: the latest plan")
 
     a = sub.add_parser("ask", help="ask the agent a question (needs Claude credentials)")
     a.add_argument("question", nargs="+")
@@ -58,7 +61,7 @@ def main(argv: list[str] | None = None) -> int:
     w.add_argument("--port", type=int, default=8700)
     sv = sub.add_parser("serve", help="one process: dashboard + REST + MCP (/mcp) + Telegram bot (if token set)")
     sv.add_argument("--port", type=int, default=8700)
-    m = sub.add_parser("mcp", help="run the Qayt MCP server")
+    m = sub.add_parser("mcp", help="run the Refill MCP server")
     m.add_argument("--transport", choices=["stdio", "http"], default="stdio")
     m.add_argument("--port", type=int, default=8710)
     sub.add_parser("eval", help="model quality report on simulator truth")
@@ -171,9 +174,24 @@ def main(argv: list[str] | None = None) -> int:
             print(f"- {p['title']}: {p['finding']}")
         return 0
     if args.cmd == "delever-offers":
+        from .delever import outreach
         from .delever.offers import plan
 
-        print(json.dumps(plan(args.budget, args.goal, args.commission), ensure_ascii=False, indent=1, default=str))
+        p = plan(args.budget, args.goal, args.commission)
+        print(json.dumps(p, ensure_ascii=False, indent=1, default=str))
+        if args.export and p.get("plan_id"):
+            with open(args.export, "w", encoding="utf-8-sig", newline="") as fh:
+                fh.write(outreach.send_list_csv(p["plan_id"]))
+            print(f"send list ({p['treated']} guests, dry-run, nothing sent) -> {args.export}")
+        return 0
+    if args.cmd == "delever-measure":
+        from .delever import outreach
+
+        pid = args.plan_id or next((x["plan_id"] for x in outreach.plans(1)), None)
+        if not pid:
+            print("no saved plans yet: run `qayt delever-offers` first")
+            return 1
+        print(json.dumps(outreach.measure(pid), ensure_ascii=False, indent=1, default=str))
         return 0
     if args.cmd == "ask":
         from .agent.harness import ask_or_fallback
@@ -235,7 +253,7 @@ def _winback(args) -> int:
         db.connect()
     except duckdb.IOException:
         # `qayt serve` / `qayt up` owns the DuckDB file: run the funnel inside that process instead.
-        print("DuckDB is held by the running Qayt server: running the funnel there (POST /api/winback/run)")
+        print("DuckDB is held by the running Refill server: running the funnel there (POST /api/winback/run)")
         r = httpx.post("http://127.0.0.1:8700/api/winback/run", json=params.__dict__, timeout=600,
                        headers=_owner_header())
         r.raise_for_status()
@@ -289,7 +307,7 @@ def _quiet(args) -> int:
     try:
         db.connect()
     except duckdb.IOException:
-        print("DuckDB is held by the running Qayt server: running quiet hours there (POST /api/quiet/run)")
+        print("DuckDB is held by the running Refill server: running quiet hours there (POST /api/quiet/run)")
         body = {"params": {k: (list(v) if isinstance(v, tuple) else v) for k, v in params.__dict__.items()},
                 "plan_only": args.plan_only}
         r = httpx.post("http://127.0.0.1:8700/api/quiet/run", json=body, timeout=600, headers=_owner_header())
@@ -330,7 +348,7 @@ def _up(args) -> int:
 
     from .winback import services
 
-    print("Starting Qayt (dry-run):")
+    print("Starting Refill (dry-run):")
     procs = services.start(quiet=True)
     if not args.no_bot:
         os.environ["QAYT_WEB_RUN_BOT"] = "1"

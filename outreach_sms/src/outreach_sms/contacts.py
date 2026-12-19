@@ -22,7 +22,7 @@ class FakeResolver:
 
 
 class HttpResolver:
-    """Asks the resolver that Qayt core serves (it reads Delever MCP)."""
+    """Asks the resolver that Refill core serves (it reads Delever MCP)."""
 
     def __init__(self, url: str, client: httpx.Client | None = None) -> None:
         self.url = url

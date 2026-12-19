@@ -20,7 +20,7 @@
     "test_ate_pp": 3.457,
     "learners": {
      "s": {
-      "name": "S-learner (Qayt)",
+      "name": "S-learner (Refill)",
       "qini_test": 0.0574,
       "qini_test_ci90": [
        0.03,
@@ -298,7 +298,7 @@
     "test_ate_pp": 3.822,
     "learners": {
      "s": {
-      "name": "S-learner (Qayt)",
+      "name": "S-learner (Refill)",
       "qini_test": 0.0141,
       "qini_test_ci90": [
        0.0103,
@@ -577,7 +577,7 @@
     "test_ate_pp": 0.734,
     "learners": {
      "s": {
-      "name": "S-learner (Qayt)",
+      "name": "S-learner (Refill)",
       "qini_test": 0.0125,
       "qini_test_ci90": [
        0.001,
@@ -855,7 +855,7 @@
     "test_ate_pp": 0.885,
     "learners": {
      "s": {
-      "name": "S-learner (Qayt)",
+      "name": "S-learner (Refill)",
       "qini_test": 0.0739,
       "qini_test_ci90": [
        0.057,
@@ -1154,21 +1154,21 @@
   "test_guests": 9000,
   "ranking": {
    "prod_s": {
-    "name": "Qayt production S-learner (discount x channel)",
+    "name": "Refill production S-learner (discount x channel)",
     "qini_test": 0.0607,
     "spearman_vs_truth": 0.629,
     "top30_true_pp": 6.232,
     "all_true_pp": 4.051
    },
    "prod_t": {
-    "name": "Qayt production T-learner (discount x channel)",
+    "name": "Refill production T-learner (discount x channel)",
     "qini_test": 0.0199,
     "spearman_vs_truth": 0.334,
     "top30_true_pp": 5.428,
     "all_true_pp": 4.051
    },
    "s": {
-    "name": "S-learner (Qayt) (offer vs control)",
+    "name": "S-learner (Refill) (offer vs control)",
     "qini_test": 0.0252,
     "spearman_vs_truth": 0.582,
     "top30_true_pp": 6.041,
@@ -1205,7 +1205,7 @@
   },
   "policies": {
    "qayt": {
-    "label": "Qayt (S-learner, planner rule)",
+    "label": "Refill (S-learner, planner rule)",
     "sends": 8528,
     "contact_cost_uzs": 1265300,
     "extra_true": 371.8,
@@ -1223,7 +1223,7 @@
     "matched_log_rows": 1181
    },
    "qayt_t_learner": {
-    "label": "Qayt rule with T-learner",
+    "label": "Refill rule with T-learner",
     "sends": 6933,
     "contact_cost_uzs": 1012700,
     "extra_true": 303.8,
@@ -1241,7 +1241,7 @@
     "matched_log_rows": 993
    },
    "qayt_sms_only": {
-    "label": "Qayt targeting, SMS only",
+    "label": "Refill targeting, SMS only",
     "sends": 4427,
     "contact_cost_uzs": 774725,
     "extra_true": 205.7,
@@ -1259,7 +1259,7 @@
     "matched_log_rows": 562
    },
    "qayt_plus_rhythm_gate": {
-    "label": "Qayt + rhythm gate",
+    "label": "Refill + rhythm gate",
     "sends": 4172,
     "contact_cost_uzs": 726975,
     "extra_true": 238.0,
@@ -1373,7 +1373,7 @@
   "notes": [
    "The Delever trigger is an assumed setup (silent 30 days -> the same 15% SMS code); confirm Delever's real default.",
    "Profit uses the planner formula with the simulator's true uplift and true no-offer chance.",
-   "Qayt's rule here has no budget cap (the live planner adds one)."
+   "Refill's rule here has no budget cap (the live planner adds one)."
   ]
  },
  "order_log": {

@@ -10,7 +10,7 @@ What it models
 - Menu with prices and food costs, baskets, a courier cost per order.
 - Channel consents (push / telegram / sms / call), languages, opt-outs.
 - Campaigns: a past "Скучаем −15%" SMS blast with no control group (to show wasted discount) and two
-  randomized Qayt tests with a 20% control group (to train and validate the uplift model).
+  randomized Refill tests with a 20% control group (to train and validate the uplift model).
 - Ground truth: the true uplift of every offer x channel for every guest (``true_uplift``) and the true
   no-contact return probability, saved to ``sim_truth_uplift``. Tests check that the model recovers it.
 
@@ -167,13 +167,13 @@ def promo_code(campaign_id: str, guest_ref: str) -> str:
 
 
 CAMPAIGNS = [
-    dict(campaign_id="c_test_sep", name="Qayt test: uxlab qolgan mehmonlar (sentyabr)", source="qayt",
+    dict(campaign_id="c_test_sep", name="Refill test: uxlab qolgan mehmonlar (sentyabr)", source="qayt",
          day=date(2026, 9, 16), kind="random", control=0.20, max_guests=9000),
     dict(campaign_id="c_skuchaem", name="Скучаем −15%", source="history",
          day=date(2026, 10, 14), kind="blast", discount=15, channel="sms", code="SKUCHAEM15"),
-    dict(campaign_id="c_test_nov", name="Qayt test: uxlab qolgan mehmonlar (noyabr)", source="qayt",
+    dict(campaign_id="c_test_nov", name="Refill test: uxlab qolgan mehmonlar (noyabr)", source="qayt",
          day=date(2026, 11, 18), kind="random", control=0.20, max_guests=9000),
-    dict(campaign_id="c_qayt_dec", name="Qayt: uxlab qolganlarni qaytarish (dekabr)", source="qayt",
+    dict(campaign_id="c_qayt_dec", name="Refill: uxlab qolganlarni qaytarish (dekabr)", source="qayt",
          day=date(2026, 12, 2), kind="targeted", control=0.20),
 ]
 
@@ -255,7 +255,7 @@ def simulate(cfg: SimConfig | None = None) -> dict[str, pd.DataFrame]:
                 chans = np.array([c["channel"]] * len(elig))
                 codes = np.array([c["code"]] * len(elig))
             elif c["kind"] == "targeted":
-                # what Qayt's planner picks: 30-110 days silent, cheapest working channel, 10-15%
+                # what Refill's planner picks: 30-110 days silent, cheapest working channel, 10-15%
                 ok = consent_tg | consent_push | (consent_sms & ~opted_sms)
                 elig = np.where(seen & (rec >= 30) & (rec <= 110) & ok)[0]
                 is_ctrl = rng.random(len(elig)) < c["control"]

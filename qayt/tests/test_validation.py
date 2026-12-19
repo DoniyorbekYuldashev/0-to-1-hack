@@ -106,7 +106,7 @@ def test_sim_replay_estimates_cover_the_truth(sim):
 
     out = sim_replay.run(db.connect(), boot=60, log=lambda *a, **k: None)
     pol = out["policies"]
-    # single-action policies match many log rows: their replay interval must cover the truth. Qayt's own
+    # single-action policies match many log rows: their replay interval must cover the truth. Refill's own
     # policy picks discount x channel per guest, so only ~1/9 of rows match and its interval is wide
     # (VALIDATION.md reports it as is).
     assert pol["blanket_sms15"]["truth_inside_ci90"] and pol["delever_trigger_30d_sms15"]["truth_inside_ci90"]
@@ -153,8 +153,8 @@ def test_byod_hashes_phone_like_ids_and_refuses_unknown_tables(tmp_path):
 
 def test_grounding_checker():
     allowed = evals.allowed_numbers(['{"earned_uzs": 13485289, "rate": 0.1593, "uplift_pp": 3.67}'])
-    assert evals.ungrounded("Qayt +13,5 mln so'm topdi, 15.9% qaytdi, +3,7 p.p.", allowed, set()) == []
-    assert evals.ungrounded("Qayt 14,5 mln so'm topdi", allowed, set()) == ["14,5"]
+    assert evals.ungrounded("Refill +13,5 mln so'm topdi, 15.9% qaytdi, +3,7 p.p.", allowed, set()) == []
+    assert evals.ungrounded("Refill 14,5 mln so'm topdi", allowed, set()) == ["14,5"]
     assert evals.ungrounded("3 ta filial, 2026-yil", allowed, set()) == []          # counts and years ignored
     assert evals.ungrounded("soat 15:00 da", allowed, {"15:00"}) == []
     assert evals.ungrounded("soat 16:00 da", allowed, {"15:00"}) == ["16:00"]

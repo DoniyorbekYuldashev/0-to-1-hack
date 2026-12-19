@@ -1,10 +1,10 @@
 """Four uplift learners for one binary treatment (offer vs no offer), same LightGBM settings for all.
 
-S  one model f(x, t); uplift = f(x, 1) - f(x, 0). Qayt's production learner: same hyper-parameters and the same
+S  one model f(x, t); uplift = f(x, 1) - f(x, 0). Refill's production learner: same hyper-parameters and the same
    monotone constraint (being contacted never lowers the return chance), so the comparison is fair to it.
 T  m0 on control rows, m1 on treated rows; uplift = m1 - m0.
 X  Kuenzel et al. 2019: impute individual effects with the other arm's model, regress them, blend by propensity.
-   Built for unbalanced arms (Qayt runs 80/20 or 90/10).
+   Built for unbalanced arms (Refill runs 80/20 or 90/10).
 DR doubly robust (AIPW) pseudo-outcome with 2-fold cross-fitting, then one regression on x (Kennedy 2020).
    Propensity is the known randomization share, so the pseudo-outcome is unbiased whatever the outcome models do.
 
@@ -19,7 +19,7 @@ import pandas as pd
 from ..analytics.uplift import _clf
 
 LEARNERS = ("s", "t", "x", "dr", "s_dr")
-NAMES = {"s": "S-learner (Qayt)", "t": "T-learner", "x": "X-learner", "dr": "DR-learner",
+NAMES = {"s": "S-learner (Refill)", "t": "T-learner", "x": "X-learner", "dr": "DR-learner",
          "s_dr": "S+DR blend"}
 
 
@@ -48,7 +48,7 @@ class Learner:
 
 
 class SLearner(Learner):
-    """Qayt's learner: `_clf(600, 7, 100)` with a `treated` column, monotone +1 in treated."""
+    """Refill's learner: `_clf(600, 7, 100)` with a `treated` column, monotone +1 in treated."""
 
     kind = "s"
 

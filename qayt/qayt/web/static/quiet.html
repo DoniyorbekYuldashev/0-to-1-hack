@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Qayt — bo‘sh soatlar</title>
+<title>Refill — bo‘sh soatlar</title>
 <style>
 .viz-root {
   color-scheme: light;
@@ -184,7 +184,7 @@ async function load() {
     `${esc(o.channel)} · sezgirlik ${TIER[o.tier]} (${o.sens_pp} pp) · ${esc(o.offer)}</div>${esc(o.message)}</div>`).join("");
   const c = p.control;
   $("#rules").innerHTML = `<p>Lokal nazorat: <b>${esc((r.plan_text || "").split("\n").find(l => l.startsWith("Nazorat:")) || "")}</b></p>` +
-    `<p>Global nazorat: mehmonlarning doimiy 5% i hech qanday Qayt kampaniyasini olmaydi — «Qayt topib berdi» hisoblagichi shunga nisbatan.</p>` +
+    `<p>Global nazorat: mehmonlarning doimiy 5% i hech qanday Refill kampaniyasini olmaydi — «Refill topib berdi» hisoblagichi shunga nisbatan.</p>` +
     `<p>Samara isbotlangach (95% oraliq noldan yuqori va mehmonlar soni quvvat formulasi talab qilganidan ko'p) lokal nazorat o'chiriladi; global nazorat o'lchashda davom etadi.</p>` +
     `<p>Har bir hisobotda himoya: kampaniya buyurtmalari marjasi ≥ ${Math.round(100 * p.margin_floor_pct)}%.</p>`;
   if (!s) { $("#res-desc").textContent = "Hali natija yo'q (reja tasdiqlanmagan)."; return; }

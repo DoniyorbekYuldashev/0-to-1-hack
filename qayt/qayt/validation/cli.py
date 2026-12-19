@@ -79,7 +79,7 @@ def validate(args) -> int:
 
 
 def _decide_default(public: dict) -> dict:
-    """Record which learner Qayt uses by default after this check and why (see analytics/uplift.py)."""
+    """Record which learner Refill uses by default after this check and why (see analytics/uplift.py)."""
     from ..analytics.uplift import DEFAULT_KIND, PUBLIC_TO_PRODUCTION
 
     v = public.get("verdict")

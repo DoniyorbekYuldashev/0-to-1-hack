@@ -82,7 +82,7 @@ class Guardrails:
 
 
 CHANNELS = ("push", "telegram", "sms", "call")  # every channel in the history (uplift model encoding, simulator)
-# channels Qayt uses for new campaigns: no AI calls since the Mindbox pivot (push/Telegram first, SMS last)
+# channels Refill uses for new campaigns: no AI calls since the Mindbox pivot (push/Telegram first, SMS last)
 OUTREACH_CHANNELS = ("push", "telegram", "sms")
 DISCOUNT_LEVELS = (0, 10, 15, 20)
 CAMPAIGN_WINDOW_DAYS = 7

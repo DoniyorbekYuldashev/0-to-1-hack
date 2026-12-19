@@ -5,7 +5,7 @@
    (3 h before the slot, latest 17:30) and are valid only inside the slot, which may be later in the evening.
 2. Guests: home branch = that branch, ordered within 240 days, not in the 5% global control, under the weekly
    frequency cap, reachable by the channel cascade push -> Telegram -> SMS (SMS only if no app/bot reach, with
-   consent, inside 09:00-18:00, and no SMS from Qayt this week).
+   consent, inside 09:00-18:00, and no SMS from Refill this week).
 3. Per guest (uplift model + order history):
    p_day   = 1 - (1 - p0_7d)^(1/7)                   would order that day anyway
    q       = share of their past orders inside the slot hours, shrunk toward the restaurant's share (K = 4)

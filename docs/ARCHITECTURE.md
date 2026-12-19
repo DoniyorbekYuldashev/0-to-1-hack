@@ -1,6 +1,6 @@
-# Qayt: architecture and team rules
+# Refill: architecture and team rules
 
-Qayt is an AI growth agent for restaurants on Delever (hackathon task "Возвращаемость покупателей").
+Refill is an AI growth agent for restaurants on Delever (hackathon task "Возвращаемость покупателей").
 It forecasts quiet hours, scores guests (chance to return with and without an offer), plans a retention
 budget with expected profit, never discounts below the owner's margin, keeps a control group to measure the
 real effect, and sends a morning brief in Telegram with one-tap approval.
@@ -9,7 +9,7 @@ real effect, and sends a morning brief in Telegram with one-tap approval.
 
 | Folder | Owner session | What it is |
 |---|---|---|
-| `qayt/` | Qayt core | Data model, simulator, analytics, agent harness, skills, Qayt MCP server, Delever adapter, Telegram bot, dashboard, push/Telegram outreach channels |
+| `qayt/` | Refill core | Data model, simulator, analytics, agent harness, skills, Refill MCP server, Delever adapter, Telegram bot, dashboard, push/Telegram outreach channels |
 | `outreach_sms/` | SMS outreach | SMS channel (Eskiz / PlayMobile), implements the outreach contract |
 | `outreach_call/` | AI call outreach | Outbound AI call channel (Uzbek/Russian voice), implements the outreach contract |
 | `docs/` | Coordinator session only | This file and `outreach-contract.md`. Others read, never edit; propose changes in your own folder's `NOTES.md` |
@@ -23,9 +23,9 @@ Delever MCP (https://mcp.delever.uz/mcp, Bearer API key) --data--> qayt adapter 
                                                                             |
                                     analytics (forecast, guests, uplift, budget, experiments)
                                                                             |
-                                        Qayt tools --> agent harness (Claude) + skills
+                                        Refill tools --> agent harness (Claude) + skills
                                             |                       |
-                                     Qayt MCP server         Telegram bot + dashboard
+                                     Refill MCP server         Telegram bot + dashboard
                                    (Claude/ChatGPT/Delever        (owner approves)
                                     AI manager call it)                 |
                                                          outreach channels (push, telegram, sms, call)

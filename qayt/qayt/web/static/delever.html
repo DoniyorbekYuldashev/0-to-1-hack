@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Qayt — real Delever data</title>
+<title>Refill — real Delever data</title>
 <style>
 .viz-root {
   color-scheme: light;
@@ -65,7 +65,7 @@ code { font-size: 12px; }
 <body>
 <div class="viz-root">
 <header>
-  <h1>Qayt on Delever</h1>
+  <h1>Refill on Delever</h1>
   <span id="who" class="badge">loading…</span>
   <span class="badge">read-only · no personal data stored</span>
   <a href="/">Dashboard</a> <a href="/quiet">Quiet hours</a> <a href="/proof">Proof</a>
@@ -79,7 +79,7 @@ code { font-size: 12px; }
 
 <div id="main" style="display:none">
 <div class="card">
-  <h2>What Qayt read</h2>
+  <h2>What Refill read</h2>
   <p class="desc" id="period"></p>
   <div class="tiles" id="stat"></div>
   <details><summary class="muted">Delever structure learned (tools, fields, personal data dropped at sync)</summary>
@@ -103,10 +103,10 @@ code { font-size: 12px; }
 
 <div class="card">
   <h2>Personal offers within a budget</h2>
-  <p class="desc">Per guest: reminder or 10/15/20% on their usual dish, only if it pays. Nothing is sent from here.</p>
+  <p class="desc">Per guest: a reminder or 10/15/20% on their usual dish, or aimed at a habit they dropped (weekday lunch, a dish they always added, your own bot), only if it pays. Each offer gets a personal promo code and a message. Nothing is sent from here.</p>
   <div class="controls">
     Budget <input id="budget" type="number" value="2000000" step="100000" style="width:130px"> so'm
-    Goal <select id="goal"><option value="best">best per guest</option><option value="winback">win back drifting</option>
+    Goal <select id="goal"><option value="best">best per guest</option><option value="routine">bring back a dropped habit</option><option value="winback">win back drifting</option>
       <option value="frequency">regulars more often</option><option value="quiet_hours">fill quiet hours</option>
       <option value="direct">move to own channel</option></select>
     Aggregator commission <input id="comm" type="number" value="0.20" step="0.01" min="0" max="0.5" style="width:70px">
@@ -171,15 +171,24 @@ async function plan() {
     tile('Chance it pays off', pct(f.chance_pays_off), esc(f.break_even_text)) +
     tile('Budget used', `${mln(f.spend_expected)}`, `of ${mln(p.budget)}: the rest would lose money`) +
     `</div>${rangeBar(f.net_p10, f.net_expected, f.net_p90)}<div class="muted">net payback range (10th–90th percentile); line = zero</div>` +
+    `<p style="margin:8px 0"><a href="/api/delever/send_list/${encodeURIComponent(p.plan_id)}.csv">Download send list (CSV: code, send time, text; dry-run)</a> · <a href="#" id="measure">Check measured result</a> <span id="mout" class="muted"></span></p>` +
     `<p style="margin:10px 0 4px"><b>Same budget, 15% to everyone reachable:</b> net ${mln(n.net_expected)} so'm (range ${mln(n.net_p10)} … ${mln(n.net_p90)}), chance it pays off ${pct(n.chance_pays_off)}, discounts ${mln(n.spend_expected)}.</p>` +
     `<p class="muted">"Orders anyway" model: trained on this restaurant's earlier weeks, tested on the week of ${bm.test_week_start || '—'} it never saw: AUC ${bm.auc ?? '—'}, predicted ${pct(bm.predicted_rate)} vs actual ${pct(bm.actual_rate)}; top 20% of guests caught ${pct(bm.top20_capture)} of next-week orderers. Offer effect = prior from public randomized tests until the local control group measures it. ${esc(p.measurement)}</p>` +
     `<h2 style="margin-top:10px">By offer</h2><table><tr><th>goal</th><th>offer</th><th class="num">guests</th><th class="num">chance anyway</th><th class="num">+chance from offer</th><th class="num">exp. discount</th><th class="num">exp. net</th></tr>` +
-    p.by_offer.map(x => `<tr><td>${x.goal}</td><td>${x.level ? Math.round(x.level * 100) + '% on usual dish' : 'reminder'}</td><td class="num">${fmt(x.guests)}</td><td class="num">${pct(x.avg_p0)}</td><td class="num">+${(x.avg_uplift * 100).toFixed(1)} pp</td><td class="num">${fmt(x.exp_spend)}</td><td class="num">${fmt(x.exp_gain)}</td></tr>`).join('') + '</table>' +
-    `<h2 style="margin-top:10px">Top offers (guests are hashes)</h2><table><tr><th>guest</th><th>segment</th><th>offer</th><th>dish</th><th class="num">anyway</th><th class="num">+offer</th><th class="num">exp. net</th><th>why</th></tr>` +
-    p.top_offers.map(x => `<tr><td><code>${x.guest_ref.slice(0, 12)}</code></td><td>${x.segment}</td><td>${x.goal}${x.level ? ' · ' + Math.round(x.level * 100) + '%' : ' · reminder'}${x.window ? ' · ' + x.window + 'h' : ''}</td><td>${esc(x.product || '—')}</td><td class="num">${pct(x.p0)}</td><td class="num">+${(x.uplift * 100).toFixed(1)} pp</td><td class="num">${fmt(x.exp_gain)}</td><td class="muted">${esc(x.why)}</td></tr>`).join('') + '</table>' +
+    p.by_offer.map(x => `<tr><td>${x.goal}${x.routine_kind ? ': ' + x.routine_kind : ''}</td><td>${x.level ? Math.round(x.level * 100) + (x.routine_kind === 'dish' ? '% on the dropped dish' : x.routine_kind === 'occasion' ? '% at that time only' : '% on usual dish') : 'reminder'}</td><td class="num">${fmt(x.guests)}</td><td class="num">${pct(x.avg_p0)}</td><td class="num">+${(x.avg_uplift * 100).toFixed(1)} pp</td><td class="num">${fmt(x.exp_spend)}</td><td class="num">${fmt(x.exp_gain)}</td></tr>`).join('') + '</table>' +
+    `<h2 style="margin-top:10px">Top offers (guests are hashes)</h2><table><tr><th>guest</th><th>offer</th><th>code</th><th>send</th><th class="num">anyway</th><th class="num">+offer</th><th class="num">exp. net</th><th>why</th><th>message (hover: Russian)</th></tr>` +
+    p.top_offers.map(x => `<tr><td><code>${x.guest_ref.slice(0, 12)}</code></td><td>${x.goal}${x.routine_kind ? ': ' + x.routine_kind : ''}<br><span class="muted">${esc(x.offer)}</span></td><td><code>${x.code || '—'}</code></td><td class="muted">${esc(x.send_at)}<br>${esc(x.reach || '')}</td><td class="num">${pct(x.p0)}</td><td class="num">+${(x.uplift * 100).toFixed(1)} pp</td><td class="num">${fmt(x.exp_gain)}</td><td class="muted">${esc(x.why)}</td><td title="${esc(x.text_ru)}">${esc(x.text_uz)}</td></tr>`).join('') + '</table>' +
     `<details style="margin-top:8px"><summary class="muted">Assumptions</summary><pre class="muted" style="white-space:pre-wrap">${esc(JSON.stringify(p.assumptions, null, 1))}</pre></details>`;
 }
 $('#go').onclick = plan;
+document.addEventListener('click', async e => {
+  if (e.target.id !== 'measure') return;
+  e.preventDefault();
+  const id = (e.target.previousElementSibling.getAttribute('href').match(/send_list\/(.+)\.csv/) || [])[1];
+  const m = await fetch('/api/delever/measure/' + id).then(r => r.json());
+  $('#mout').textContent = m.error ? m.error : m.status === 'waiting' ? `waiting: ${m.note}` :
+    `${m.status}: ordered ${pct(m.ordered_treated)} with the offer vs ${pct(m.ordered_control)} without (${m.lift_pp} pp, 95% ${m.lift_ci95_pp[0]} … ${m.lift_ci95_pp[1]}), extra orders ${m.extra_orders}, money kept ${mln(m.net_kept_uzs)} so'm`;
+});
 overview().then(() => { if ($('#main').style.display === '') plan(); });
 </script>
 </body>

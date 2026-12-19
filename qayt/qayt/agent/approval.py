@@ -82,6 +82,6 @@ def _execute(kind: str, payload: dict, by: str) -> dict:
         set_capacity_override(payload["branch_id"], payload.get("capacity"))
         return {"branch_id": payload["branch_id"], "capacity": payload.get("capacity")}
     if kind == "delever_write":
-        # owner's rule: Qayt never writes to or deletes from Delever, not even after approval
-        raise PermissionError("Delever is read-only for Qayt: write and delete tools are never called")
+        # owner's rule: Refill never writes to or deletes from Delever, not even after approval
+        raise PermissionError("Delever is read-only for Refill: write and delete tools are never called")
     raise ValueError(kind)

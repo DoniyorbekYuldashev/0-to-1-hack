@@ -1,4 +1,4 @@
-# Qayt public demo: Caddy (HTTPS) -> site gateway -> Qayt dashboard + SMS service (dry-run).
+# Refill public demo: Caddy (HTTPS) -> site gateway -> Refill dashboard + SMS service (dry-run).
 # (The call service / voice demo was removed in the Mindbox pivot; outreach_call stays in the repo, unused.)
 #
 #   cd deploy && cp .env.example .env    (fill it in)

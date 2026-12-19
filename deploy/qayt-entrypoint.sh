@@ -1,5 +1,5 @@
 #!/bin/sh
-# Qayt container: the only process that opens DuckDB (single writer). First start on an empty volume generates
+# Refill container: the only process that opens DuckDB (single writer). First start on an empty volume generates
 # the simulator data; once the SMS service answers, it runs one quiet-hours campaign and the win-back campaign
 # (both dry-run) so the walkthrough has offers and results to show.
 #   qayt-entrypoint.sh             start (default)

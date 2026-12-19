@@ -235,6 +235,31 @@ def patterns(d: dict | None = None) -> dict:
                             "avg_check": round(float(drift["avg_check"].mean() or 0), -2)},
                 "action": "Remind them at their usual hour with their usual dish; discount only if they need one."})
 
+    from . import routines as R  # noqa: PLC0415 (routines builds on this module)
+
+    rs = R.summary(d)
+    texts = {
+        "occasion": ("Guests who dropped one habit but still order",
+                     "stopped their {top} (usually every {every:.0f} days, now {now:.0f}) but still order at other times",
+                     "Bring back that habit: an offer valid only at that time, on what they used to order then."),
+        "dish": ("Regulars who stopped adding a dish they always ordered",
+                 "still order but stopped adding a dish that was in most of their orders (top: {top})",
+                 "Offer that dish on their next order instead of a discount on everything."),
+        "channel": ("Regulars who moved from your own bot or app to aggregators",
+                    "ordered in your own channels every {every:.0f} days and now order only via aggregators",
+                    "Give them a reason to come back to your own channel: you keep the commission."),
+    }
+    for k, (title, line, action) in texts.items():
+        x = rs["kinds"].get(k)
+        if not x or x["guests"] < 3:
+            continue
+        top = ", ".join(t["label"] for t in x["top"][:2])
+        out.append({"id": f"routine_{k}", "title": title,
+                    "finding": f"{x['guests']} guests " + line.format(top=top, every=x["usual_every_d"], now=x["now_d"])
+                               + f"; {x['reachable']} reachable in your own channels. At their old rhythm that is "
+                               f"{x['lost_30d'] / 1e6:.1f} mln so'm a month" + (" in commission." if k == "channel" else "."),
+                    "numbers": x, "action": action})
+
     hunters, full = int(g["discount_hunter"].sum()), int(g["full_price"].sum())
     out.append({"id": "discounts", "title": "Who needs a discount and who does not",
                 "finding": f"{done['has_discount'].mean():.0%} of orders carry a discount. {hunters} guests order mostly with a "

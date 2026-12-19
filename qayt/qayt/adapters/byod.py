@@ -1,4 +1,4 @@
-"""Bring your own data: CSV/Parquet export + a column-mapping file -> Qayt's canonical tables + a validation report.
+"""Bring your own data: CSV/Parquet export + a column-mapping file -> Refill's canonical tables + a validation report.
 
 When Delever's export (or anyone's) arrives, only the mapping JSON changes; the analysis code stays the same. The
 canonical tables are the ones in data/schema.sql, the same ones the Delever MCP adapter writes.
@@ -113,7 +113,7 @@ def apply_table(name: str, spec: dict, base_dir: Path) -> tuple[pd.DataFrame, di
 
 
 def canonical_report(t: dict[str, pd.DataFrame], notes: dict | None = None) -> dict:
-    """What the data contains and which Qayt analyses can run on it. Works on any canonical tables
+    """What the data contains and which Refill analyses can run on it. Works on any canonical tables
     (BYOD import, Delever MCP sync, simulator)."""
     o = t.get("orders", pd.DataFrame())
     g = t.get("guests", pd.DataFrame())
@@ -170,7 +170,7 @@ def canonical_report(t: dict[str, pd.DataFrame], notes: dict | None = None) -> d
     ctrl = has(ca, "variant") and (ca["variant"].astype(str) == "control").any()
     add("own uplift model (randomized campaigns)", ctrl and len(ca) >= 300,
         f"{len(ca)} campaign assignments with a control group" if ctrl else
-        "no campaign log with a control group: the simulator-trained model is used as a prior until Qayt's first "
+        "no campaign log with a control group: the simulator-trained model is used as a prior until Refill's first "
         "test with a control group")
     add("policy replay on real data", ctrl and has(ca, "channel") and has(ca, "discount_pct"),
         "needs a send log with control, channel, discount (and the assignment probability)")

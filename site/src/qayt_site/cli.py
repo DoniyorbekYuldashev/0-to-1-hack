@@ -1,6 +1,6 @@
 """qayt-site serve  -> the gateway alone (upstreams from SITE_*_URL; in Docker: 8700/8701)
 qayt-site stack  -> the whole public demo on this computer, isolated from your normal dev run:
-                    own data folder (site/var/stack), own ports (Qayt 8710, SMS 8711), site on 8703.
+                    own data folder (site/var/stack), own ports (Refill 8710, SMS 8711), site on 8703.
                     On first start it runs one quiet-hours campaign and one win-back campaign (dry-run).
 """
 from __future__ import annotations

@@ -1,7 +1,7 @@
 [project]
 name = "outreach-sms"
 version = "0.1.0"
-description = "Qayt SMS outreach channel (Eskiz / PlayMobile)"
+description = "Refill SMS outreach channel (Eskiz / PlayMobile)"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [

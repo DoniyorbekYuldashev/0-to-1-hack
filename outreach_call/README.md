@@ -1,4 +1,4 @@
-# outreach_call: Qayt's AI call channel
+# outreach_call: Refill's AI call channel
 
 Outbound AI phone calls in Uzbek (Latin / Cyrillic) and Russian, for high-value guests at risk who consented to
 calls. It implements `docs/outreach-contract.md` (channel `"call"`): a `Channel` class and a FastAPI service on
@@ -98,13 +98,13 @@ and the actual call time must fit 09:00-18:00 including `CALL_MAX_SECONDS`, so n
 `offer_expired`, `frequency_cap` (1 call per guest per restaurant per 7 days, unanswered calls included).
 Dry-run calls and opt-outs heard in simulated calls never block real calls.
 
-Phone numbers come from `CALL_CONTACT_RESOLVER_URL` (Qayt core; `POST {"restaurant_id", "guest_ref"}` ->
+Phone numbers come from `CALL_CONTACT_RESOLVER_URL` (Refill core; `POST {"restaurant_id", "guest_ref"}` ->
 `{"phone"}`) at dial time and are never stored; logs and events show `+998 90 *** ** 67`. Dry runs use fake
 numbers `+998 00 000 00 01`.
 
 ## Interview calls
 
-A second call purpose: ask a guest who stopped ordering **why**, so the manager can fix the cause. Qayt core sends
+A second call purpose: ask a guest who stopped ordering **why**, so the manager can fix the cause. Refill core sends
 it after an SMS coupon did not bring the guest back (contract v1.2):
 
 ```json
@@ -158,10 +158,10 @@ simulated dry runs; `always` uses Claude for every call; `off` keywords only. Ph
 transcript is sent; any failure (no credentials, timeout, refusal, bad output) falls back to keywords. Server-side
 refusal fallbacks are on (`fallbacks: "default"`). Credentials: `ant auth login`, or `ANTHROPIC_API_KEY` in `.env`.
 
-**Push to Qayt**: with `CALL_RESULT_WEBHOOK_URL` set, every finished voice-demo or live interview is POSTed there
+**Push to Refill**: with `CALL_RESULT_WEBHOOK_URL` set, every finished voice-demo or live interview is POSTed there
 (the Result plus `guest_ref`, `restaurant_id`, `campaign_id`; no transcript), with header `X-Qayt-Token` when
 `CALL_QAYT_TOKEN` is set. It runs in the background with a 3 s timeout and never fails the call. Simulated dry
-runs are not pushed (Qayt reads their Result from `/send`).
+runs are not pushed (Refill reads their Result from `/send`).
 
 **Dry-run extras** (`simulate`, dry runs only):
 
@@ -248,7 +248,7 @@ src/outreach_call/
   simsuite.py       simulated-caller suite and gates (qayt-call simsuite)
   werbench.py       audio-loop STT accuracy bench (qayt-call werbench)
   latency.py        reply-latency log summary and typed-call timing (qayt-call latency)
-  webhook.py        pushes finished interview Results to Qayt core
+  webhook.py        pushes finished interview Results to Refill core
   voice/            STT chain (own Whisper, ElevenLabs, Azure), TTS chain (Azure, ElevenLabs, Edge), browser session
   telephony.py      carrier interface (none wired yet)
   web/              demo page

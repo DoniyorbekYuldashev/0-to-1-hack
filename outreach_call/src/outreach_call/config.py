@@ -46,7 +46,7 @@ class Settings:
     billing_increment_sec: int = 60  # telephony rounds up to this
     expected_call_seconds: int = 70  # used by estimate_cost
 
-    # ---- restaurant names (restaurant_id -> spoken name), until Qayt core sends one ----
+    # ---- restaurant names (restaurant_id -> spoken name), until Refill core sends one ----
     restaurant_names: dict[str, str] = field(default_factory=lambda: {"demo-restaurant": "Demo Osh"})
     default_restaurant_name: str = "restoran"
 
@@ -72,7 +72,7 @@ class Settings:
     insight_llm: str = "hybrid"
     insight_timeout_sec: float = 20.0
 
-    # ---- push finished interview results to Qayt core ----
+    # ---- push finished interview results to Refill core ----
     result_webhook_url: str = ""  # e.g. http://127.0.0.1:8700/internal/outreach_result
     qayt_token: str = field(default="", repr=False)  # sent as X-Qayt-Token
 

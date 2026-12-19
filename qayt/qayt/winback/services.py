@@ -1,7 +1,7 @@
-"""Start the sibling SMS service (8701) as a child process, with the env that wires it to Qayt (contact resolver,
+"""Start the sibling SMS service (8701) as a child process, with the env that wires it to Refill (contact resolver,
 contract v1.1).
 
-The call service (8702) spec stays for reference only: no Qayt command starts it since the Mindbox pivot removed the
+The call service (8702) spec stays for reference only: no Refill command starts it since the Mindbox pivot removed the
 interview calls (../outreach_call is in the repo, unused).
 """
 from __future__ import annotations

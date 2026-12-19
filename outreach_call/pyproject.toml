@@ -1,7 +1,7 @@
 [project]
 name = "outreach-call"
 version = "0.1.0"
-description = "Qayt AI call outreach channel (Uzbek / Russian voice)"
+description = "Refill AI call outreach channel (Uzbek / Russian voice)"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [

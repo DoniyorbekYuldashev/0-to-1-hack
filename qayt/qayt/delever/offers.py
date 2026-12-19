@@ -24,9 +24,11 @@ import pandas as pd
 
 from ..config import VAR_DIR, env
 from . import patterns as P
+from . import outreach as O
+from . import routines as R
 
 LEVELS = (0.0, 0.10, 0.15, 0.20)
-GOALS = ("best", "winback", "frequency", "quiet_hours", "direct")
+GOALS = ("best", "routine", "winback", "frequency", "quiet_hours", "direct")
 
 
 def assumptions(d: dict | None = None, **over) -> dict:
@@ -39,6 +41,9 @@ def assumptions(d: dict | None = None, **over) -> dict:
         "lift": {0.0: 0.010, 0.10: 0.025, 0.15: 0.035, 0.20: 0.045},  # +pp in 7-day order chance (public tests)
         "lift_sigma": 0.6,           # uncertainty of the prior (lognormal): wide on purpose
         "quiet_window_factor": 0.7,  # an offer valid only 15-18h converts less
+        "routine_factor": 1.2,       # a guest who still orders and lost one habit responds more than a lapsed one
+        "occasion_window_factor": 0.85,  # an offer valid only at that occasion (e.g. weekday lunch) converts less
+        "habit_return_base": 0.15,   # chance a guest goes back to a dropped habit in 7 days unprompted (prior)
         "global_holdout": 0.05,      # Mindbox-style: 5% never get anything, the long-run yardstick
         "send_cost": {"telegram": 0, "app": 0},
         "fatigue_cost": 300,         # so'm per message: unsubscribes and attention are not free (frequency cap)
@@ -143,6 +148,7 @@ def _candidates(d: dict, a: dict, goal: str) -> pd.DataFrame:
     quiet = {w["branch_id"]: w for w in P.quiet_windows(d)}
     stop = d["stoplist"]
     stopped = set(zip(stop.get("branch_id", []), stop.get("product_id", []))) if len(stop) else set()
+    qr = R.quiet_routines(d).set_index("guest_ref") if goal in ("best", "routine") else pd.DataFrame()
     rows = []
     fc, com = a["food_cost_ratio"], a["aggregator_commission"]
     for r in g[reach].itertuples(index=False):
@@ -160,6 +166,11 @@ def _candidates(d: dict, a: dict, goal: str) -> pd.DataFrame:
             goals.append("quiet_hours")
         if r.mixed_channel:
             goals.append("direct")
+        rt = qr.loc[r.guest_ref] if r.guest_ref in qr.index else None
+        if rt is not None and rt["kind"] == "dish" and (r.home_branch, rt["place"]) in stopped:
+            rt = None  # never advertise a dish that cannot be cooked at their branch today
+        if rt is not None:
+            goals.append("routine")
         if goal != "best":
             goals = [x for x in goals if x == goal]
         seg_m = {"drifting": 1.3, "lapsed": 0.7, "regular": 1.0, "new": 0.9, "one_time": 0.6}.get(r.segment, 1.0)
@@ -167,24 +178,45 @@ def _candidates(d: dict, a: dict, goal: str) -> pd.DataFrame:
         p0_own, p0_agg = r.p0 * r.own_share, r.p0 * r.agg_share
         best = None
         for gl in goals:
+            g_prod, g_price, g_margin, g_p0own, g_p0agg, g_seg = prod, price, margin, p0_own, p0_agg, seg_m
+            factor = a["quiet_window_factor"] if gl == "quiet_hours" else 1.0
+            shift = a["shift_rate"] if gl == "direct" else 0.0
+            if gl == "routine":
+                # the offer only works inside the dropped habit (lunch-only code, that dish, own channel), so the
+                # orders that would happen anyway are the habit coming back by itself, not the guest's other orders
+                g_seg, hb = a["routine_factor"], a["habit_return_base"]
+                g_p0own = r.p0 * hb
+                if rt["kind"] == "dish":
+                    g_prod, g_price = rt["label"], rt["value_per_visit"]
+                    g_margin = rt["value_per_visit"] * (1 - fc)
+                elif rt["kind"] == "occasion":
+                    g_margin = rt["value_per_visit"] * (1 - fc)
+                    factor = a["occasion_window_factor"]
+                elif rt["kind"] == "channel":
+                    shift, g_p0agg = a["shift_rate"], r.p0 * (1 - hb)
             for lv in LEVELS:
-                sens = seg_m * ((1.6 if r.discount_hunter else 0.4 if r.full_price else 1.0) if lv > 0 else 1.0)
-                lift = a["lift"][lv] * sens * (a["quiet_window_factor"] if gl == "quiet_hours" else 1.0)
+                sens = g_seg * ((1.6 if r.discount_hunter else 0.4 if r.full_price else 1.0) if lv > 0 else 1.0)
+                lift = a["lift"][lv] * sens * factor
                 u = min(lift, 0.5 * (1 - r.p0))
-                shift = a["shift_rate"] if gl == "direct" else 0.0
-                disc = lv * price
-                redeem = a["redeem_rate"] * (p0_own + u + p0_agg * shift)
+                disc = lv * g_price
+                redeem = a["redeem_rate"] * (g_p0own + u + g_p0agg * shift)
                 spend = redeem * disc + a["send_cost"].get(r.reach, 0)
-                gain = u * margin + p0_agg * shift * com * r.avg_check - spend - a["fatigue_cost"]
+                gain = u * g_margin + g_p0agg * shift * com * r.avg_check - spend - a["fatigue_cost"]
                 if best is None or gain > best["exp_gain"]:
                     best = {"goal": gl, "level": lv, "uplift": u, "exp_spend": spend, "exp_gain": gain, "shift": shift,
-                            "disc_value": disc}
+                            "disc_value": disc, "product": g_prod, "product_price": g_price, "margin": g_margin,
+                            "p0_own": g_p0own, "p0_agg": g_p0agg,
+                            "p0_target": g_p0own if gl == "routine" else r.p0}
         if best is None:
             continue
         win = quiet.get(r.home_branch) if best["goal"] == "quiet_hours" else None
+        is_rt = best["goal"] == "routine"
         rows.append({"guest_ref": r.guest_ref, "segment": r.segment, "reach": r.reach, "home_branch": r.home_branch,
-                     "product": prod, "product_price": price, "avg_check": r.avg_check, "margin": margin,
-                     "p0": r.p0, "p0_own": p0_own, "p0_agg": p0_agg, "n_orders": r.n, "gap_d": r.gap_d,
+                     "avg_check": r.avg_check, "p0": r.p0, "n_orders": r.n, "gap_d": r.gap_d,
+                     "routine_kind": rt["kind"] if is_rt else None, "routine_place": rt["place"] if is_rt else None,
+                     "routine_label": rt["label"] if is_rt else None,
+                     "routine_every_d": float(rt["gap_d"]) if is_rt else None,
+                     "routine_last_d": float(rt["recency_d"]) if is_rt else None,
                      "recency_d": r.recency_d, "fav_hour": r.fav_hour, "discount_hunter": r.discount_hunter,
                      "full_price": r.full_price, "window": f"{win['start']:02d}-{win['end']:02d}" if win else None,
                      **best})
@@ -193,7 +225,18 @@ def _candidates(d: dict, a: dict, goal: str) -> pd.DataFrame:
 
 def _why(r) -> str:
     bits = []
-    if r["segment"] == "drifting":
+    k = r.get("routine_kind") if r["goal"] == "routine" else None
+    if k == "occasion":
+        bits.append(f"ordered at {r['routine_label']} every {r['routine_every_d']:.0f}d, none for "
+                    f"{r['routine_last_d']:.0f}d, still orders at other times")
+    elif k == "dish":
+        bits.append(f"put {r['routine_label']} in most orders, stopped {r['routine_last_d']:.0f}d ago, still orders")
+    elif k == "channel":
+        bits.append(f"ordered in your own bot/app every {r['routine_every_d']:.0f}d, last {r['routine_last_d']:.0f}d ago; "
+                    f"now orders via aggregators")
+    elif k == "restaurant":
+        bits.append(f"ordered at {r['routine_label']} every {r['routine_every_d']:.0f}d, now {r['routine_last_d']:.0f}d")
+    elif r["segment"] == "drifting":
         bits.append(f"usually orders every {r['gap_d']:.0f}d, now {r['recency_d']:.0f}d since last")
     elif r["segment"] == "lapsed":
         bits.append(f"silent {r['recency_d']:.0f}d")
@@ -203,7 +246,7 @@ def _why(r) -> str:
         bits.append("never uses discounts: reminder only")
     if r["discount_hunter"]:
         bits.append("responds to discounts")
-    if r["goal"] == "direct":
+    if r["goal"] == "direct" and not k:
         bits.append(f"{r['p0_agg'] / max(r['p0'], 1e-9):.0%} of orders via aggregators")
     if r["goal"] == "quiet_hours" and r["window"]:
         bits.append(f"valid {r['window']}h at home branch")
@@ -262,7 +305,8 @@ def plan(budget: int = 2_000_000, goal: str = "best", commission: float | None =
     pos["ratio"] = pos["exp_gain"] / pos["exp_spend"].clip(lower=1.0)
     pos = pos.sort_values(["ratio", "exp_gain"], ascending=False)
     pos = pos[pos["exp_spend"].cumsum() <= budget]
-    plan_id = "dlv_" + datetime.now().strftime("%Y%m%d_%H%M%S")
+    now = datetime.now()
+    plan_id = "dlv_" + now.strftime("%Y%m%d_%H%M%S")
     n = len(pos)
     ctrl_share = 0.5 if n < 400 else 0.10
     pos["control"] = pos["guest_ref"].map(lambda r: _hash01(r + ":" + plan_id) < ctrl_share)
@@ -277,21 +321,26 @@ def plan(budget: int = 2_000_000, goal: str = "best", commission: float | None =
     naive["disc_value"] = 0.15 * naive["product_price"]
     naive_sim = _simulate(naive, a, sims=2000)
     bm = {k: v for k, v in base_model(d).items() if not k.startswith("_")}
-    by_goal = (treat.groupby(["goal", "level"]).agg(guests=("guest_ref", "size"), exp_gain=("exp_gain", "sum"),
-                                                    exp_spend=("exp_spend", "sum"), avg_p0=("p0", "mean"),
+    treat = treat.assign(routine_kind=treat["routine_kind"].fillna(""))
+    by_goal = (treat.groupby(["goal", "routine_kind", "level"]).agg(guests=("guest_ref", "size"), exp_gain=("exp_gain", "sum"),
+                                                    exp_spend=("exp_spend", "sum"), avg_p0=("p0_target", "mean"),
                                                     avg_uplift=("uplift", "mean")).reset_index())
     top = treat.sort_values("exp_gain", ascending=False).head(25).copy()
     top["why"] = top.apply(_why, axis=1)
+    cols = ["guest_ref", "segment", "goal", "routine_kind", "routine_place", "routine_label", "level", "product",
+            "window", "reach", "fav_hour", "p0", "uplift", "exp_gain", "exp_spend", "why"]
+    top = top.assign(p0=top["p0_target"])  # shown as "chance anyway": for a habit offer, the habit coming back alone
+    top_rows = O.decorate(_round_records(top[cols]), plan_id, d["meta"].get("restaurant") or "", now)
     out = {
-        "plan_id": plan_id, "restaurant": d["meta"].get("restaurant"), "fixture": bool(d["meta"].get("fixture")),
+        "plan_id": plan_id, "created_at": now.isoformat(timespec="seconds"), "as_of": str(d["asof"]),
+        "restaurant": d["meta"].get("restaurant"), "fixture": bool(d["meta"].get("fixture")),
         "budget": int(budget), "goal": goal, "guests_considered": int(len(c)),
         "selected": int(n), "treated": int(len(treat)), "local_control": int(pos["control"].sum()),
         "local_control_share": ctrl_share,
         "global_holdout_excluded": int(P.guest_profiles(d)["guest_ref"].map(lambda r: _hash01(r + ":global") < a["global_holdout"]).sum()),
         "forecast": sim, "vs_send_everyone_15pct": {"guests": int(len(naive)), **naive_sim},
-        "by_offer": _round_records(by_goal), "top_offers": _round_records(top[[
-            "guest_ref", "segment", "goal", "level", "product", "window", "reach", "p0", "uplift", "exp_gain",
-            "exp_spend", "why"]]),
+        "by_offer": _round_records(by_goal), "top_offers": top_rows,
+        "routines": R.summary(d),
         "base_model": bm, "assumptions": _public_a(a),
         "measurement": f"{int(pos['control'].sum())} selected guests get nothing (local control) and "
                        f"{a['global_holdout']:.0%} of all guests are held out for good: extra orders = treated minus control.",
@@ -299,7 +348,8 @@ def plan(budget: int = 2_000_000, goal: str = "best", commission: float | None =
     if save:
         pdir = VAR_DIR / "delever_plans"
         pdir.mkdir(parents=True, exist_ok=True)
-        pos_out = pos[["guest_ref", "goal", "level", "product", "window", "reach", "control", "p0", "uplift", "exp_gain"]]
+        pos_out = pos[["guest_ref", "goal", "routine_kind", "routine_place", "routine_label", "level", "product",
+                       "window", "reach", "fav_hour", "control", "p0", "uplift", "exp_gain"]]
         (pdir / f"{plan_id}.json").write_text(json.dumps({**out, "assignments": _round_records(pos_out)},
                                                          ensure_ascii=False, default=str), encoding="utf-8")
     return out
@@ -320,7 +370,7 @@ def explain_guest(guest_ref: str, d: dict | None = None) -> dict:
                                   "fav_product", "fav_hour", "reach", "discount_hunter", "full_price")}
     return {"guest_ref": guest_ref, "profile": prof, "p0_next_7d": round(p0, 3),
             "offer": _round_records(chosen.assign(why=chosen.apply(_why, axis=1)))[0] if len(chosen) else None,
-            "note": "no own-channel contact (aggregator-only or held out): Qayt does not contact this guest"
+            "note": "no own-channel contact (aggregator-only or held out): Refill does not contact this guest"
                     if chosen.empty else None}
 
 

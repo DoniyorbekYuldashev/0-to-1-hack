@@ -23,9 +23,9 @@ def proof_at_your_size(guests: int | None = None, control_share: float | None = 
 
 
 @tool("model_validation",
-      "How well Qayt's uplift model holds up out of sample: held-out Qini of S/T/X/DR learners on real randomized "
+      "How well Refill's uplift model holds up out of sample: held-out Qini of S/T/X/DR learners on real randomized "
       "campaigns (Hillstrom e-mail, X5 and Lenta retail, Criteo ads), extra responses per 1,000 sends of targeted vs "
-      "blanket offers, which learner is the default and why; plus the simulator replay of Qayt vs a 30-day trigger vs "
+      "blanket offers, which learner is the default and why; plus the simulator replay of Refill vs a 30-day trigger vs "
       "blanket 15% next to the simulator's truth.")
 def model_validation() -> dict:
     from . import report

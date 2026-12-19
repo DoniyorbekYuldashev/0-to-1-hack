@@ -1,4 +1,4 @@
-"""Common adapter helpers: write normalized tables into the Qayt data model."""
+"""Common adapter helpers: write normalized tables into the Refill data model."""
 from __future__ import annotations
 
 from pathlib import Path

@@ -63,7 +63,7 @@ def create_app(channel: Channel | None = None) -> FastAPI:
         ):
             raise HTTPException(401, "missing or wrong API key")
 
-    app = FastAPI(title="Qayt SMS outreach", version="0.1.0", lifespan=lifespan)
+    app = FastAPI(title="Refill SMS outreach", version="0.1.0", lifespan=lifespan)
     app.state.channel = channel
     protected = [Depends(require_key)]
 
@@ -77,7 +77,7 @@ def create_app(channel: Channel | None = None) -> FastAPI:
 
     @app.post("/check", dependencies=protected)
     def check(req: dict) -> dict:
-        # Contract v1.1: Qayt may send "now" in the body so every service judges quiet hours on one clock.
+        # Contract v1.1: Refill may send "now" in the body so every service judges quiet hours on one clock.
         now = req.get("now")
         if now:
             try:

@@ -26,7 +26,7 @@ class Settings:
     # upstreams (inside Docker they share one network namespace, so 127.0.0.1 works there too)
     qayt_url: str = "http://127.0.0.1:8700"
     sms_url: str = "http://127.0.0.1:8701"
-    # storage: our own DB (read-write) + Qayt's campaigns store (read-only: offers, results vs control groups)
+    # storage: our own DB (read-write) + Refill's campaigns store (read-only: offers, results vs control groups)
     db_path: str = str(PROJECT_DIR / "var" / "site.sqlite3")
     campaigns_db: str = str(ROOT / "qayt" / "var" / "campaigns.sqlite3")
     # public mode: read-only gateway, dry-run checked, limits on

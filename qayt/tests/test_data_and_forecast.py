@@ -15,7 +15,7 @@ def test_simulator_shape(sim):
     # money is integer so'm
     t = db.df("SELECT subtotal_uzs, discount_uzs, total_uzs FROM orders LIMIT 1000")
     assert all(str(t[c].dtype).startswith(("int", "Int")) for c in t.columns)
-    # campaigns: two randomized tests, a blast promo without control, and a Qayt campaign with control
+    # campaigns: two randomized tests, a blast promo without control, and a Refill campaign with control
     c = db.df("SELECT campaign_id, has_control FROM campaigns").set_index("campaign_id").has_control.to_dict()
     assert c["c_skuchaem"] is False or c["c_skuchaem"] == 0
     assert sum(bool(v) for v in c.values()) >= 3

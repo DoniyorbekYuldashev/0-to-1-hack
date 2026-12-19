@@ -4,7 +4,7 @@
 <text x="16" y="42" fill="#666666">Left: normalized Qini (0 = random order), dot = estimate, line = 90% bootstrap interval. Right: extra responses per 1,000 sends.</text>
 <text x="196.0" y="78" text-anchor="middle" font-weight="600" fill="#191919">Hillstrom (e-mail)</text>
 <line x1="144.3" x2="144.3" y1="86" y2="254" stroke="#e6e6e6" stroke-width="1"/>
-<g><title>S-learner (Qayt) on hillstrom: Qini 0.0574 (90% 0.0300 to 0.0830); in-sample 0.1034</title><rect x="136" y="90" width="120" height="24" fill="transparent"/><line x1="181.7" x2="247.7" y1="102" y2="102" stroke="#257de0" stroke-width="2" stroke-linecap="round"/><circle cx="215.8" cy="102" r="4.5" fill="#257de0" stroke="#fff" stroke-width="2"/></g>
+<g><title>S-learner (Refill) on hillstrom: Qini 0.0574 (90% 0.0300 to 0.0830); in-sample 0.1034</title><rect x="136" y="90" width="120" height="24" fill="transparent"/><line x1="181.7" x2="247.7" y1="102" y2="102" stroke="#257de0" stroke-width="2" stroke-linecap="round"/><circle cx="215.8" cy="102" r="4.5" fill="#257de0" stroke="#fff" stroke-width="2"/></g>
 <g><title>T-learner on hillstrom: Qini 0.0455 (90% 0.0204 to 0.0689); in-sample 0.1827</title><rect x="136" y="124" width="120" height="24" fill="transparent"/><line x1="169.7" x2="230.2" y1="136" y2="136" stroke="#a3a3a3" stroke-width="2" stroke-linecap="round"/><circle cx="201.0" cy="136" r="4.5" fill="#a3a3a3" stroke="#fff" stroke-width="2"/></g>
 <g><title>X-learner on hillstrom: Qini 0.0517 (90% 0.0273 to 0.0784); in-sample 0.1525</title><rect x="136" y="158" width="120" height="24" fill="transparent"/><line x1="178.3" x2="242.0" y1="170" y2="170" stroke="#a3a3a3" stroke-width="2" stroke-linecap="round"/><circle cx="208.7" cy="170" r="4.5" fill="#a3a3a3" stroke="#fff" stroke-width="2"/></g>
 <g><title>DR-learner on hillstrom: Qini 0.0522 (90% 0.0290 to 0.0788); in-sample 0.1627</title><rect x="136" y="192" width="120" height="24" fill="transparent"/><line x1="180.4" x2="242.5" y1="204" y2="204" stroke="#a3a3a3" stroke-width="2" stroke-linecap="round"/><circle cx="209.3" cy="204" r="4.5" fill="#a3a3a3" stroke="#fff" stroke-width="2"/></g>
@@ -13,7 +13,7 @@
 <text x="256" y="268" fill="#666666" font-size="10" text-anchor="end">0.090</text>
 <text x="330.0" y="78" text-anchor="middle" font-weight="600" fill="#191919">X5 RetailHero</text>
 <line x1="278.3" x2="278.3" y1="86" y2="254" stroke="#e6e6e6" stroke-width="1"/>
-<g><title>S-learner (Qayt) on x5: Qini 0.0141 (90% 0.0103 to 0.0181); in-sample 0.0156</title><rect x="270" y="90" width="120" height="24" fill="transparent"/><line x1="313.9" x2="340.9" y1="102" y2="102" stroke="#257de0" stroke-width="2" stroke-linecap="round"/><circle cx="327.1" cy="102" r="4.5" fill="#257de0" stroke="#fff" stroke-width="2"/></g>
+<g><title>S-learner (Refill) on x5: Qini 0.0141 (90% 0.0103 to 0.0181); in-sample 0.0156</title><rect x="270" y="90" width="120" height="24" fill="transparent"/><line x1="313.9" x2="340.9" y1="102" y2="102" stroke="#257de0" stroke-width="2" stroke-linecap="round"/><circle cx="327.1" cy="102" r="4.5" fill="#257de0" stroke="#fff" stroke-width="2"/></g>
 <g><title>T-learner on x5: Qini 0.0231 (90% 0.0178 to 0.0273); in-sample 0.0586</title><rect x="270" y="124" width="120" height="24" fill="transparent"/><line x1="339.9" x2="372.7" y1="136" y2="136" stroke="#a3a3a3" stroke-width="2" stroke-linecap="round"/><circle cx="358.2" cy="136" r="4.5" fill="#a3a3a3" stroke="#fff" stroke-width="2"/></g>
 <g><title>X-learner on x5: Qini 0.0239 (90% 0.0186 to 0.0288); in-sample 0.0520</title><rect x="270" y="158" width="120" height="24" fill="transparent"/><line x1="342.6" x2="377.9" y1="170" y2="170" stroke="#a3a3a3" stroke-width="2" stroke-linecap="round"/><circle cx="361.0" cy="170" r="4.5" fill="#a3a3a3" stroke="#fff" stroke-width="2"/></g>
 <g><title>DR-learner on x5: Qini 0.0244 (90% 0.0186 to 0.0284); in-sample 0.0693</title><rect x="270" y="192" width="120" height="24" fill="transparent"/><line x1="342.6" x2="376.5" y1="204" y2="204" stroke="#a3a3a3" stroke-width="2" stroke-linecap="round"/><circle cx="362.7" cy="204" r="4.5" fill="#a3a3a3" stroke="#fff" stroke-width="2"/></g>
@@ -22,7 +22,7 @@
 <text x="390" y="268" fill="#666666" font-size="10" text-anchor="end">0.032</text>
 <text x="464.0" y="78" text-anchor="middle" font-weight="600" fill="#191919">Lenta</text>
 <line x1="449.4" x2="449.4" y1="86" y2="254" stroke="#e6e6e6" stroke-width="1"/>
-<g><title>S-learner (Qayt) on lenta: Qini 0.0125 (90% 0.0010 to 0.0247); in-sample 0.0194</title><rect x="404" y="90" width="120" height="24" fill="transparent"/><line x1="451.9" x2="509.9" y1="102" y2="102" stroke="#257de0" stroke-width="2" stroke-linecap="round"/><circle cx="480.0" cy="102" r="4.5" fill="#257de0" stroke="#fff" stroke-width="2"/></g>
+<g><title>S-learner (Refill) on lenta: Qini 0.0125 (90% 0.0010 to 0.0247); in-sample 0.0194</title><rect x="404" y="90" width="120" height="24" fill="transparent"/><line x1="451.9" x2="509.9" y1="102" y2="102" stroke="#257de0" stroke-width="2" stroke-linecap="round"/><circle cx="480.0" cy="102" r="4.5" fill="#257de0" stroke="#fff" stroke-width="2"/></g>
 <g><title>T-learner on lenta: Qini 0.0011 (90% -0.0152 to 0.0146); in-sample 0.2390</title><rect x="404" y="124" width="120" height="24" fill="transparent"/><line x1="412.3" x2="485.2" y1="136" y2="136" stroke="#a3a3a3" stroke-width="2" stroke-linecap="round"/><circle cx="452.1" cy="136" r="4.5" fill="#a3a3a3" stroke="#fff" stroke-width="2"/></g>
 <g><title>X-learner on lenta: Qini 0.0084 (90% -0.0054 to 0.0271); in-sample 0.2309</title><rect x="404" y="158" width="120" height="24" fill="transparent"/><line x1="436.2" x2="515.7" y1="170" y2="170" stroke="#a3a3a3" stroke-width="2" stroke-linecap="round"/><circle cx="470.0" cy="170" r="4.5" fill="#a3a3a3" stroke="#fff" stroke-width="2"/></g>
 <g><title>DR-learner on lenta: Qini 0.0040 (90% -0.0068 to 0.0169); in-sample 0.2558</title><rect x="404" y="192" width="120" height="24" fill="transparent"/><line x1="432.8" x2="490.8" y1="204" y2="204" stroke="#a3a3a3" stroke-width="2" stroke-linecap="round"/><circle cx="459.2" cy="204" r="4.5" fill="#a3a3a3" stroke="#fff" stroke-width="2"/></g>
@@ -31,31 +31,31 @@
 <text x="524" y="268" fill="#666666" font-size="10" text-anchor="end">0.030</text>
 <text x="598.0" y="78" text-anchor="middle" font-weight="600" fill="#191919">Criteo (ads)</text>
 <line x1="546.3" x2="546.3" y1="86" y2="254" stroke="#e6e6e6" stroke-width="1"/>
-<g><title>S-learner (Qayt) on criteo: Qini 0.0739 (90% 0.0570 to 0.0924); in-sample 0.0921</title><rect x="538" y="90" width="120" height="24" fill="transparent"/><line x1="609.7" x2="649.1" y1="102" y2="102" stroke="#257de0" stroke-width="2" stroke-linecap="round"/><circle cx="628.5" cy="102" r="4.5" fill="#257de0" stroke="#fff" stroke-width="2"/></g>
+<g><title>S-learner (Refill) on criteo: Qini 0.0739 (90% 0.0570 to 0.0924); in-sample 0.0921</title><rect x="538" y="90" width="120" height="24" fill="transparent"/><line x1="609.7" x2="649.1" y1="102" y2="102" stroke="#257de0" stroke-width="2" stroke-linecap="round"/><circle cx="628.5" cy="102" r="4.5" fill="#257de0" stroke="#fff" stroke-width="2"/></g>
 <g><title>T-learner on criteo: Qini 0.0704 (90% 0.0533 to 0.0833); in-sample 0.1556</title><rect x="538" y="124" width="120" height="24" fill="transparent"/><line x1="605.6" x2="638.9" y1="136" y2="136" stroke="#a3a3a3" stroke-width="2" stroke-linecap="round"/><circle cx="624.6" cy="136" r="4.5" fill="#a3a3a3" stroke="#fff" stroke-width="2"/></g>
 <g><title>X-learner on criteo: Qini 0.0774 (90% 0.0595 to 0.0930); in-sample 0.1362</title><rect x="538" y="158" width="120" height="24" fill="transparent"/><line x1="612.5" x2="649.7" y1="170" y2="170" stroke="#a3a3a3" stroke-width="2" stroke-linecap="round"/><circle cx="632.4" cy="170" r="4.5" fill="#a3a3a3" stroke="#fff" stroke-width="2"/></g>
 <g><title>DR-learner on criteo: Qini 0.0668 (90% 0.0485 to 0.0820); in-sample 0.1461</title><rect x="538" y="192" width="120" height="24" fill="transparent"/><line x1="600.2" x2="637.5" y1="204" y2="204" stroke="#a3a3a3" stroke-width="2" stroke-linecap="round"/><circle cx="620.6" cy="204" r="4.5" fill="#a3a3a3" stroke="#fff" stroke-width="2"/></g>
 <g><title>S+DR blend on criteo: Qini 0.0706 (90% 0.0523 to 0.0850); in-sample 0.1283</title><rect x="538" y="226" width="120" height="24" fill="transparent"/><line x1="604.5" x2="640.8" y1="238" y2="238" stroke="#a3a3a3" stroke-width="2" stroke-linecap="round"/><circle cx="624.8" cy="238" r="4.5" fill="#a3a3a3" stroke="#fff" stroke-width="2"/></g>
 <text x="538" y="268" fill="#666666" font-size="10">-0.007</text>
 <text x="658" y="268" fill="#666666" font-size="10" text-anchor="end">0.100</text>
-<text x="16" y="106" fill="#191919" font-weight="600">S-learner (Qayt)</text>
+<text x="16" y="106" fill="#191919" font-weight="600">S-learner (Refill)</text>
 <text x="16" y="140" fill="#191919" font-weight="400">T-learner</text>
 <text x="16" y="174" fill="#191919" font-weight="400">X-learner</text>
 <text x="16" y="208" fill="#191919" font-weight="400">DR-learner</text>
 <text x="16" y="242" fill="#191919" font-weight="400">S+DR blend</text>
 <text x="702" y="78" font-weight="600" fill="#191919">Extra responses per 1,000 sends</text>
 <text x="702" y="94" fill="#666666" font-size="11">Hillstrom (e-mail)</text>
-<g><title>hillstrom: Qayt top 30% 57.0 extra per 1,000 sends (90% 39.4 to 74.6)</title><rect x="702" y="100" width="202.4" height="11" rx="4" fill="#257de0"/><text x="909.4" y="109.5" fill="#191919" font-size="11">57</text></g>
+<g><title>hillstrom: Refill top 30% 57.0 extra per 1,000 sends (90% 39.4 to 74.6)</title><rect x="702" y="100" width="202.4" height="11" rx="4" fill="#257de0"/><text x="909.4" y="109.5" fill="#191919" font-size="11">57</text></g>
 <g><title>hillstrom: everyone 35.3 extra per 1,000 sends</title><rect x="702" y="113" width="125.4" height="11" rx="4" fill="#a3a3a3"/><text x="832.4" y="122.5" fill="#191919" font-size="11">35</text></g>
 <text x="702" y="138" fill="#666666" font-size="11">X5 RetailHero</text>
-<g><title>x5: Qayt top 30% 58.5 extra per 1,000 sends (90% 47.1 to 69.4)</title><rect x="702" y="144" width="208.0" height="11" rx="4" fill="#257de0"/><text x="915.0" y="153.5" fill="#191919" font-size="11">59</text></g>
+<g><title>x5: Refill top 30% 58.5 extra per 1,000 sends (90% 47.1 to 69.4)</title><rect x="702" y="144" width="208.0" height="11" rx="4" fill="#257de0"/><text x="915.0" y="153.5" fill="#191919" font-size="11">59</text></g>
 <g><title>x5: everyone 30.0 extra per 1,000 sends</title><rect x="702" y="157" width="106.4" height="11" rx="4" fill="#a3a3a3"/><text x="813.4" y="166.5" fill="#191919" font-size="11">30</text></g>
 <text x="702" y="182" fill="#666666" font-size="11">Lenta</text>
-<g><title>lenta: Qayt top 30% 15.8 extra per 1,000 sends (90% 6.8 to 24.4)</title><rect x="702" y="188" width="56.2" height="11" rx="4" fill="#257de0"/><text x="763.2" y="197.5" fill="#191919" font-size="11">16</text></g>
+<g><title>lenta: Refill top 30% 15.8 extra per 1,000 sends (90% 6.8 to 24.4)</title><rect x="702" y="188" width="56.2" height="11" rx="4" fill="#257de0"/><text x="763.2" y="197.5" fill="#191919" font-size="11">16</text></g>
 <g><title>lenta: everyone 6.6 extra per 1,000 sends</title><rect x="702" y="201" width="23.4" height="11" rx="4" fill="#a3a3a3"/><text x="730.4" y="210.5" fill="#191919" font-size="11">7</text></g>
 <text x="702" y="226" fill="#666666" font-size="11">Criteo (ads)</text>
-<g><title>criteo: Qayt top 30% 21.8 extra per 1,000 sends (90% 17.1 to 26.2)</title><rect x="702" y="232" width="77.4" height="11" rx="4" fill="#257de0"/><text x="784.4" y="241.5" fill="#191919" font-size="11">22</text></g>
+<g><title>criteo: Refill top 30% 21.8 extra per 1,000 sends (90% 17.1 to 26.2)</title><rect x="702" y="232" width="77.4" height="11" rx="4" fill="#257de0"/><text x="784.4" y="241.5" fill="#191919" font-size="11">22</text></g>
 <g><title>criteo: everyone 6.7 extra per 1,000 sends</title><rect x="702" y="245" width="23.7" height="11" rx="4" fill="#a3a3a3"/><text x="730.7" y="254.5" fill="#191919" font-size="11">7</text></g>
-<circle cx="21" cy="308" r="4.5" fill="#257de0"/><text x="30" y="312" fill="#666666">S-learner (Qayt): Qayt default after this check</text>
-<rect x="702" y="302" width="12" height="11" rx="3" fill="#257de0"/><text x="719" y="312" fill="#666666">Qayt top 30%</text><rect x="812" y="302" width="12" height="11" rx="3" fill="#a3a3a3"/><text x="829" y="312" fill="#666666">offer to everyone</text>
+<circle cx="21" cy="308" r="4.5" fill="#257de0"/><text x="30" y="312" fill="#666666">S-learner (Refill): Refill default after this check</text>
+<rect x="702" y="302" width="12" height="11" rx="3" fill="#257de0"/><text x="719" y="312" fill="#666666">Refill top 30%</text><rect x="812" y="302" width="12" height="11" rx="3" fill="#a3a3a3"/><text x="829" y="312" fill="#666666">offer to everyone</text>
 </svg>

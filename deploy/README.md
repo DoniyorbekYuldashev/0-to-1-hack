@@ -1,4 +1,4 @@
-# Deploy the Qayt public demo on your own server
+# Deploy the Refill public demo on your own server
 
 One command on an Ubuntu server gives you `https://<your subdomain>/` with the guided walkthrough, the read-only
 dashboard (quiet hours, win-back, proof), the "Request a pilot" form and a private admin page with counts.
@@ -9,7 +9,7 @@ visitor ──HTTPS──> Caddy :443 (automatic Let's Encrypt certificate)
                      │
                      └──> site gateway :8703 ── walkthrough, pilot form, analytics, /admin
                               │  (read-only allow-list, per-IP limits)
-                              ├──> Qayt dashboard + campaigns :8700   (only process that opens DuckDB)
+                              ├──> Refill dashboard + campaigns :8700   (only process that opens DuckDB)
                               └──  SMS service :8701    (dry-run; not reachable from the web at all)
 ```
 
@@ -24,8 +24,8 @@ Replace `qayt.example.uz` with your subdomain and `203.0.113.10` with your serve
 
 | Rule | How |
 |---|---|
-| SMS and Qayt outreach are dry-run | `QAYT_DRY_RUN=1`, `SMS_DRY_RUN=true` are set in `docker-compose.yml` for every app container and override `.env` |
-| Nothing can be triggered from the web | the site gateway forwards only GET pages and Qayt's read-only `/api/*`; never `POST` (approvals, quiet-hours and win-back runs), `/internal/*`, `/mcp`, or the SMS service |
+| SMS and Refill outreach are dry-run | `QAYT_DRY_RUN=1`, `SMS_DRY_RUN=true` are set in `docker-compose.yml` for every app container and override `.env` |
+| Nothing can be triggered from the web | the site gateway forwards only GET pages and Refill's read-only `/api/*`; never `POST` (approvals, quiet-hours and win-back runs), `/internal/*`, `/mcp`, or the SMS service |
 | Nothing paid is reachable from the web | the walkthrough reads stored campaign runs only; per-IP limits: 120 API requests per minute, pilot sign-ups per hour |
 | No phone numbers | the pilot form takes a Telegram username or email only and rejects phone numbers; offer texts are re-checked |
 | Secrets | only in `deploy/.env` on the server (never in git, never in the image) |
@@ -151,7 +151,7 @@ chmod 600 .env
 docker compose up -d --build
 ```
 
-On the first start the Qayt container generates the simulator data (~30 s), then runs the win-back funnel once
+On the first start the Refill container generates the simulator data (~30 s), then runs the win-back funnel once
 (~20 s, dry-run). Watch it:
 
 **[server SSH]**

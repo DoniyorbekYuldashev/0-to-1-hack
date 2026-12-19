@@ -47,7 +47,7 @@ def result(req: dict, status: str, reason: str | None = None, cost: int = 0, pro
 
 
 class RuleBook:
-    """Contract rules 1-5, with in-memory frequency/opt-out state (Qayt also checks its DB)."""
+    """Contract rules 1-5, with in-memory frequency/opt-out state (Refill also checks its DB)."""
 
     def __init__(self, cap_days: int = 7, cap_count: int = 1, guard: Guardrails | None = None):
         self.cap_days = cap_days

@@ -151,7 +151,7 @@ def test_no_credentials_fallback(sim, monkeypatch):
     monkeypatch.setenv("ANTHROPIC_CONFIG_DIR", str(db.db_path().parent / "no_such_dir"))
     with pytest.raises(harness.AgentUnavailable):
         harness.Agent()
-    out = harness.ask_or_fallback("Qayt qancha topib berdi?")
+    out = harness.ask_or_fallback("Refill qancha topib berdi?")
     assert "mln" in out and "ant auth login" in out
 
 

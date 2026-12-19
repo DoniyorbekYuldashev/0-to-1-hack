@@ -86,7 +86,7 @@ def cmd_dry_run(args: argparse.Namespace) -> int:
             print("\ndialog (simulated guest):")
             _print_transcript(lines)
     if result.get("purpose") == "interview":
-        print("\ninsight (what Qayt's manager report gets):")
+        print("\ninsight (what Refill's manager report gets):")
         print(json.dumps(result.get("insight"), ensure_ascii=False, indent=2))
     print("\nresult:")
     print(json.dumps(result, ensure_ascii=False, indent=2))
@@ -108,7 +108,7 @@ def _serve(args: argparse.Namespace, open_demo: bool) -> int:
 
     app = create_app(demo_ignore_hours=args.ignore_hours)
     url = f"http://{'localhost' if args.host in ('127.0.0.1', '0.0.0.0') else args.host}:{args.port}"
-    print(f"Qayt call channel on {url}  (demo: {url}/demo, API docs: {url}/docs)")
+    print(f"Refill call channel on {url}  (demo: {url}/demo, API docs: {url}/docs)")
     if open_demo:
         threading.Timer(1.5, lambda: webbrowser.open(f"{url}/demo")).start()
     uvicorn.run(app, host=args.host, port=args.port, log_level="info")
@@ -229,7 +229,7 @@ def main(argv: list[str] | None = None) -> int:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
     logging.basicConfig(level=logging.WARNING, format="%(levelname)s %(name)s: %(message)s")
-    parser = argparse.ArgumentParser(prog="qayt-call", description="Qayt AI call outreach channel")
+    parser = argparse.ArgumentParser(prog="qayt-call", description="Refill AI call outreach channel")
     sub = parser.add_subparsers(dest="command", required=True)
 
     p = sub.add_parser("dry-run", help="simulate one call from a request JSON as a text dialog")

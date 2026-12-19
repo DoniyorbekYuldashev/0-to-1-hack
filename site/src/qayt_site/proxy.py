@@ -1,6 +1,6 @@
-"""Read-only public gateway in front of the Qayt dashboard (8700).
+"""Read-only public gateway in front of the Refill dashboard (8700).
 
-Only an allow-list is forwarded, GET/HEAD only: the dashboard pages (/dashboard, /quiet, /winback, /proof) and Qayt's
+Only an allow-list is forwarded, GET/HEAD only: the dashboard pages (/dashboard, /quiet, /winback, /proof) and Refill's
 read-only /api/*. Never forwarded: /internal/*, /mcp, POST /api/* (approvals, quiet-hours and win-back runs) and the
 SMS service at all. The voice demo (interview calls) was removed in the Mindbox pivot.
 """

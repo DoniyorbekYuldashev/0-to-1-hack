@@ -24,8 +24,8 @@ OK_STATUSES = {"sent", "delivered", "queued"}
 
 
 def default_channels(use_services: bool = True) -> dict:
-    """push and Telegram are sent by Qayt itself (dry-run simulated); SMS goes to the SMS service (8701) when it runs,
-    else an in-process dry-run fallback. Qayt's weekly cap was already applied in the plan."""
+    """push and Telegram are sent by Refill itself (dry-run simulated); SMS goes to the SMS service (8701) when it runs,
+    else an in-process dry-run fallback. Refill's weekly cap was already applied in the plan."""
     from ..outreach.base import RuleBook
     from ..outreach.channels import PushChannel, TelegramChannel
     from ..winback.channels import get_channels

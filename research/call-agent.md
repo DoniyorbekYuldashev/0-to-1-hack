@@ -1,4 +1,4 @@
-# Qayt interview call agent: research and build plan
+# Refill interview call agent: research and build plan
 
 19 December 2026, Tashkent · research only, no code changed · "est." = my estimate · [U] = not checked on a primary
 page · full sourced notes: `side-session-notes/.../research_notes/call-agent/` (models.md, harness.md,
@@ -15,7 +15,7 @@ craft-analytics-tests.md)
    Uzbek and can't be kept on script, so we don't use them.
 4. **Also by tomorrow, calls become problems to tackle:** each reason is backed by the guest's exact quote, counted with an
    uncertainty range and ranked by so'm lost, e.g. "late delivery, Chilonzor: N guests, X so'm a month at risk".
-5. **Then the loop closes:** the manager marks a problem fixed → Qayt tells exactly those guests "we fixed it" with
+5. **Then the loop closes:** the manager marks a problem fixed → Refill tells exactly those guests "we fixed it" with
    an offer → measures who returns against a control group.
 
 ## 1. Recommended stack
@@ -29,7 +29,7 @@ craft-analytics-tests.md)
 | Transport | Browser demo now (mic downsampled to 8 kHz µ-law to sound like a phone); Asterisk `chan_websocket` + OnlinePBX later | Twilio Media Streams (~2,443 so'm/min) | local +998 caller ID, ~10x cheaper than Twilio (`outreach_call/NOTES.md`) |
 
 Cost of one answered 75 s call (est.): OnlinePBX ~280-450 so'm [U] (per-minute rounding) + own STT 0 + cached TTS
-~20 + Haiku turns ~10 + Opus extraction ~270 ≈ **600-750 so'm** (with Twilio ≈ 3,000-5,000). Close to Qayt's
+~20 + Haiku turns ~10 + Opus extraction ~270 ≈ **600-750 so'm** (with Twilio ≈ 3,000-5,000). Close to Refill's
 planning price of 600 so'm/min all-in.
 
 ### STT on 8 kHz phone audio (Uzbek + Russian)

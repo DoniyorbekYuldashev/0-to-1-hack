@@ -1,4 +1,4 @@
-"""Qayt agent: Claude + Qayt tools in a manual tool loop.
+"""Refill agent: Claude + Refill tools in a manual tool loop.
 
 - Read tools run freely. Write tools only create approval requests (the owner decides).
 - The harness adds its own guardrails on top of the tools (budget cap, call limits, unknown tools).
@@ -24,7 +24,7 @@ MAX_TOOL_CALLS = 16
 MAX_RESULT_CHARS = 12_000
 BUDGET_ARGS = {"plan_campaign", "debate_plan", "morning_brief", "quiet_hours_plan"}
 
-SYSTEM = """You are Qayt, the growth agent of one restaurant that sells through Delever (Tashkent, Uzbekistan).
+SYSTEM = """You are Refill, the growth agent of one restaurant that sells through Delever (Tashkent, Uzbekistan).
 You help the owner bring guests back and fill quiet hours without wasting discounts.
 
 How you work:
@@ -174,7 +174,7 @@ class Agent:
 
     # ---------------------------------------------------------------- public
     def ask(self, question: str, history: list[dict] | None = None) -> str:
-        """Answer an owner's question using Qayt tools. history: prior {'role','content'} text turns."""
+        """Answer an owner's question using Refill tools. history: prior {'role','content'} text turns."""
         messages: list = list(history or []) + [{"role": "user", "content": question}]
         log_event("agent_question", {"question": question})
         calls = 0
@@ -251,7 +251,7 @@ def fallback_answer(question: str, why: str) -> str:
     try:
         if any(w in q for w in ("topib", "earned", "заработ", "foyda")):
             e = call("qayt_earned")
-            return f"💰 Qayt topib berdi: {mln(e['earned_uzs'])} so'm (nazorat guruhiga nisbatan).\n\n({why})"
+            return f"💰 Refill topib berdi: {mln(e['earned_uzs'])} so'm (nazorat guruhiga nisbatan).\n\n({why})"
         if any(w in q for w in ("bo'sh", "quiet", "тих", "tig'iz", "peak")):
             s = call("forecast_quiet_slots", {"days": 1})
             q_ = "; ".join(f"{x['branch_id']} {x['from']}–{x['to']}" for x in s.get("quiet_slots", [])[:4])
@@ -263,4 +263,4 @@ def fallback_answer(question: str, why: str) -> str:
     except Exception:
         pass
     return ("Savollarga LLM orqali javob beraman, lekin u hozir sozlanmagan. Buyruqlar: /brief — ertalabki brif,"
-            " /earned — Qayt topib bergan pul, /slots — bo'sh va tig'iz soatlar.\n\n(" + why + ")")
+            " /earned — Refill topib bergan pul, /slots — bo'sh va tig'iz soatlar.\n\n(" + why + ")")

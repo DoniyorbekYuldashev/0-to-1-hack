@@ -131,7 +131,7 @@ def plan(req: PlanRequest, con=None, quiet_slots: list[dict] | None = None) -> d
     prices = ChannelPrices()
     um = models.uplift_model()
     if um is None:
-        return {"error": "no uplift model yet: run one randomized test campaign first (Qayt explores with priors)"}
+        return {"error": "no uplift model yet: run one randomized test campaign first (Refill explores with priors)"}
 
     f = score_guests(as_of, con=con)
     excluded: dict[str, int] = {}

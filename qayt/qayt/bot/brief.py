@@ -1,7 +1,7 @@
 """Morning brief (Uzbek, Latin script) built from analytics. The LLM only adds commentary when available.
 
 Main proposal: fill tomorrow's quiet hours per branch (quiet/plan.py), one line per branch and an approval. The
-win-back plan for sleeping guests and the honest "Qayt earned you" counter follow."""
+win-back plan for sleeping guests and the honest "Refill earned you" counter follow."""
 from __future__ import annotations
 
 from datetime import date
@@ -125,7 +125,7 @@ def build_brief(budget_uzs: int = 1_000_000, goal: str = "sleeping", use_llm: bo
         f"🚀 Growth: byudjet {mln(growth['expected']['spend_uzs']).lstrip('+')} so'm bo'lsa, +{n(growth['expected']['returns'])} qaytish."
         f" Eng samarali nuqta: {mln(base['sweet_spot']['spend']).lstrip('+')} so'm.",
         "",
-        f"💰 Qayt sizga topib berdi: {mln(earned['total_uzs'])} so'm (nazorat guruhlariga nisbatan, chegirmalardan keyin)",
+        f"💰 Refill sizga topib berdi: {mln(earned['total_uzs'])} so'm (nazorat guruhlariga nisbatan, chegirmalardan keyin)",
     ]
     g = earned.get("global_control") or {}
     if g.get("runs"):

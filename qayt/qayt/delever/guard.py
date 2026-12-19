@@ -33,9 +33,9 @@ class DeleverWriteRefused(PermissionError):
 
 def check(name: str) -> None:
     if name in NEVER_READ:
-        raise DeleverWriteRefused(f"Delever tool {name} is not used by Qayt (secrets, staff or bulk personal data)")
+        raise DeleverWriteRefused(f"Delever tool {name} is not used by Refill (secrets, staff or bulk personal data)")
     if name not in READ_ALLOW:
-        raise DeleverWriteRefused(f"Delever tool {name} is not on Qayt's read-only allowlist: refused")
+        raise DeleverWriteRefused(f"Delever tool {name} is not on Refill's read-only allowlist: refused")
 
 
 def kind(name: str) -> str:

@@ -1,4 +1,4 @@
-# Qayt core: notes (2026-12-19)
+# Refill core: notes (2026-12-19)
 
 ## Mindbox pivot (2026-12-19, evening)
 
@@ -35,7 +35,7 @@ REST, MCP (stdio + HTTP), Telegram bot (console fallback), agent harness. `uv ru
 | Capacity, quiet slots, peak risk | done; owner override via approval |
 | Guest scoring + uplift (S-learner) | done; recovers simulator truth (tested on seeds 7, 11, 23) |
 | Planner (budget / bring back N / max profit, margin floor, legal windows, 10% control, sweet spot) | done |
-| Experiments (net effect vs control, bootstrap CI, wasted discount, Thompson sampling, "Qayt earned") | done |
+| Experiments (net effect vs control, bootstrap CI, wasted discount, Thompson sampling, "Refill earned") | done |
 | Peak shaving | done |
 | Growth vs CFO debate | rule-based numbers; Claude writes the 2–3 sentence verdict when credentials exist |
 | Service recovery (new) | done: goal `service_recovery`, apology messages |
@@ -115,13 +115,13 @@ Fallback if MCP is slow or incomplete: export CSVs (orders with `customer_id`, `
    `X-Qayt-Token` or `?token=` (the sibling clients send no header, so put it in the URL:
    `SMS_CONTACT_RESOLVER_URL=http://127.0.0.1:8700/internal/resolve_contact?token=...`). Note: uvicorn's access
    log prints the query string; use the header if that matters.
-2. **`/check` body gets a `"now"` field** (ISO time) from Qayt, so channels judge quiet hours on the same clock.
+2. **`/check` body gets a `"now"` field** (ISO time) from Refill, so channels judge quiet hours on the same clock.
 3. **Opt-outs across channels**: today each channel keeps its own opt-out list. Proposal: channels post
-   `{"event": "opt_out", guest_ref, channel}` to Qayt, and Qayt forwards it to the other channels when the guest
+   `{"event": "opt_out", guest_ref, channel}` to Refill, and Refill forwards it to the other channels when the guest
    asked to stop everything. Not built yet.
-4. Prices: Qayt reads `SMS_PRICE_UZS_PER_SEGMENT` (default 150), `CALL_PRICE_UZS_PER_MIN` (1200),
+4. Prices: Refill reads `SMS_PRICE_UZS_PER_SEGMENT` (default 150), `CALL_PRICE_UZS_PER_MIN` (1200),
    `CALL_AVG_MIN` (1.5). Use the sibling sessions' researched prices; Cyrillic SMS are often 2 segments
-   (the SMS service's `/estimate` is the source of truth; Qayt counts 1 segment in planning).
+   (the SMS service's `/estimate` is the source of truth; Refill counts 1 segment in planning).
 
 ## Decisions and assumptions
 
@@ -158,7 +158,7 @@ anyway, a 2026 JTAER paper on "silent attrition" after a bad experience, CloudKi
 Braze/Delivery Hero on message timing.
 
 Built:
-- **Qayt earned you**: net so'm vs control after discounts, with CI.
+- **Refill earned you**: net so'm vs control after discounts, with CI.
 - **Wasted discount detector**: how much an old blast promo gave to guests who would have come anyway.
 - **Growth vs CFO debate** on every plan; **budget curve** with the sweet spot.
 - **Peak shaving**: pre-order invites to habitual peak guests, lost orders avoided, minutes saved.
@@ -175,7 +175,7 @@ Next ideas, with effort:
 | Basket-drop signal | Flag regulars whose basket shrinks or who switch days, before recency says anything | 2 h |
 | Margin- and capacity-aware dish | Offer the high-margin dish that the kitchen has spare capacity for in that slot, not only the favourite | 2 h |
 | What-if slider on the dashboard | Owner drags budget / max discount and sees returns and profit live (planner exists) | 2 h |
-| Weekly autopilot budget | Owner sets a weekly budget; Qayt splits it by day with Thompson sampling and stops losing arms | 3 h |
+| Weekly autopilot budget | Owner sets a weekly budget; Refill splits it by day with Thompson sampling and stops losing arms | 3 h |
 | Second-order ladder | "3rd order: free somsa" for one-order guests via Telegram, measured vs control | 3–4 h |
 | VIP referral codes | Personal codes for top guests; count friends' first orders | 3–4 h |
 | Weather / football triggers | Rain or a big match shifts demand; adjust forecast and offers | 4 h + weather API |

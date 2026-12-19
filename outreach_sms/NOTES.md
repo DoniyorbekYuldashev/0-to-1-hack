@@ -9,7 +9,7 @@ Researched 2026-12-19 from public sources. Nothing was checked against a live Es
 | A new Eskiz sender name takes about a month and 300,000 UZS | Not possible during the hackathon |
 | An Eskiz test account can send only 3 fixed texts | A custom SMS on stage needs an already-approved account (Delever or a pilot restaurant) |
 | Replying "STOP" does not work with a named (one-way) sender | Opt-out needs a link, Telegram bot or phone: set `SMS_OPT_OUT_CONTACT` |
-| Cyrillic costs about twice as much (70 characters per SMS) | Qayt's budget math should use `/estimate` per guest, not one flat price |
+| Cyrillic costs about twice as much (70 characters per SMS) | Refill's budget math should use `/estimate` per guest, not one flat price |
 | SMS ads need written or electronic consent | Delever must have an SMS consent flag per guest |
 
 ## Testing on our own phone (until a Delever or restaurant account exists)
@@ -89,7 +89,7 @@ Neither text read here names "restaurant or Delever". My reading, not legal advi
 - Whoever **runs the mailing** (Delever, or the restaurant itself) carries the time rule and, as a service
   provider, the registry duty.
 - **Not us as individuals**: Eskiz contracts only with legal entities. Use the provider account of Delever or of
-  the restaurant; Qayt only calls it.
+  the restaurant; Refill only calls it.
 
 ## Setup checklist (Doniyor)
 
@@ -103,7 +103,7 @@ For real sends:
 4. Set `SMS_PROVIDER`, `SMS_SENDER`, `SMS_PRICE_UZS_PER_SEGMENT`.
 5. Replace `SMS_OPT_OUT_CONTACT` with something a guest can really use.
 6. Submit templates for moderation: `uv run qayt-sms templates`.
-7. Live contacts: Qayt core serves the resolver, put its address in `SMS_CONTACT_RESOLVER_URL`.
+7. Live contacts: Refill core serves the resolver, put its address in `SMS_CONTACT_RESOLVER_URL`.
 8. Delivery callbacks: a public HTTPS address in `SMS_PUBLIC_BASE_URL` (Eskiz) or give PlayMobile
    `https://…/events/<secret>`; set `SMS_CALLBACK_SECRET` **and** `SMS_API_KEY` before exposing the port.
 9. Check the mailing company is in the personal-data register.
@@ -111,12 +111,12 @@ For real sends:
 
 ## Proposals for `docs/` (coordinator)
 
-1. **Contact resolver across projects**: Qayt core serves `POST {restaurant_id, guest_ref}` → `{"phone": "+998…"}`
+1. **Contact resolver across projects**: Refill core serves `POST {restaurant_id, guest_ref}` → `{"phone": "+998…"}`
    (404 if unknown) on localhost; channels call it (`SMS_CONTACT_RESOLVER_URL`).
 2. **Opt-out**: `POST /events {"event": "opt_out", "guest_ref" | "request_id", "restaurant_id"?}`. Here it is
    permanent and applies across restaurants (the cautious reading).
 3. Add `offer_expired`, `invalid_request`, `no_contact` to the reason list (full list in README).
-4. `message` must arrive as final text. Qayt core can use `POST /render` to get it in the right language.
+4. `message` must arrive as final text. Refill core can use `POST /render` to get it in the right language.
 5. State that 18:00:00 is already quiet, and that `estimate` is 0 for `control`.
 
 ## Open questions

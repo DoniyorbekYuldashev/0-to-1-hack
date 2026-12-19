@@ -104,16 +104,58 @@ class FakeDelever:
                         int(r.integers(0, 4)), promo_day, int(r.choice(24, p=HOURLY / HOURLY.sum())),
                         list(r.choice(len(PRODUCTS), size=2, replace=False)), "Yandex Eats", "aggregator", promo=True,
                         hunter=True)
+        self._routines(n_guests)
 
-    def _order(self, who, b, day, hour, favs, agg, src, promo=False, hunter=False) -> None:
+    def _routines(self, base: int) -> None:
+        """Guests whose one routine went quiet while they keep ordering otherwise (what routines.py finds)."""
+        r = self.rng
+        cut = self.days - 16
+        g = base
+        # 1) weekday-lunch regulars who stopped lunch but still order on weekends
+        for _ in range(60):
+            who = {"client_id": _id("c", g), "client_name": f"Guest {g}", "phone": f"+998 00 777 {g // 100 % 100:02d} {g % 100:02d}"}
+            src, fav, home = str(r.choice(["bot", "app"])), int(r.integers(0, 9)), int(r.integers(0, 4))
+            for t in range(self.days):
+                day = self.start + timedelta(days=t)
+                if day.weekday() < 5 and t < cut and r.random() < .5:
+                    self._order(who, home, day, int(r.choice([12, 13])), [fav, fav], None, src, items=[fav])
+                if day.weekday() >= 5 and r.random() < .6:
+                    self._order(who, home, day, int(r.choice([19, 20])), [fav, fav], None, src, items=[fav, 9])
+            g += 1
+        # 2) own-bot regulars who moved to an aggregator
+        for _ in range(45):
+            who = {"client_id": _id("c", g), "client_name": f"Guest {g}", "phone": f"+998 00 778 {g // 100 % 100:02d} {g % 100:02d}"}
+            fav, home, t = int(r.integers(0, 9)), int(r.integers(0, 4)), float(r.uniform(0, 3))
+            while t < self.days:
+                day = self.start + timedelta(days=int(t))
+                own = t < cut + 1
+                self._order(who, home, day, int(r.choice([13, 19, 20])), [fav, fav], None if own else "Yandex Eats",
+                            "bot" if own else "aggregator", items=[fav])
+                t += float(r.uniform(3, 6))
+            g += 1
+        # 3) regulars who always added a second dish and stopped adding it
+        for _ in range(45):
+            who = {"client_id": _id("c", g), "client_name": f"Guest {g}", "phone": f"+998 00 779 {g // 100 % 100:02d} {g % 100:02d}"}
+            main, extra = (int(x) for x in r.choice(9, size=2, replace=False))
+            home, t, src = int(r.integers(0, 4)), float(r.uniform(0, 3)), str(r.choice(["bot", "app"]))
+            while t < self.days:
+                day = self.start + timedelta(days=int(t))
+                self._order(who, home, day, int(r.choice([13, 20])), [main, extra], None, src,
+                            items=[main, extra] if t < cut + 2 else [main])
+                t += float(r.uniform(2.5, 5))
+            g += 1
+
+    def _order(self, who, b, day, hour, favs, agg, src, promo=False, hunter=False, items=None) -> None:
         r = self.rng
         if HOURLY[hour] == 0:
             hour = 13
         dt = datetime.combine(day, datetime.min.time()) + timedelta(hours=hour if hour >= 5 else hour + 24,
                                                                      minutes=int(r.integers(0, 60)))
         lines = []
-        for k in range(int(r.integers(1, 4))):
-            n, p = PRODUCTS[favs[k % 2]] if r.random() < .75 else PRODUCTS[int(r.integers(0, len(PRODUCTS)))]
+        picks = [PRODUCTS[i] for i in items] if items is not None else [
+            PRODUCTS[favs[k % 2]] if r.random() < .75 else PRODUCTS[int(r.integers(0, len(PRODUCTS)))]
+            for k in range(int(r.integers(1, 4)))]
+        for n, p in picks:
             lines.append({"product_id": _id("p", n), "name": n, "quantity": 1, "price": p, "total_amount": p,
                           "discount_price": 0, "discounts": []})
         if r.random() < .05:  # 2-for-1 line

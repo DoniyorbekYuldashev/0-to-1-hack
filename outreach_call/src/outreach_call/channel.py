@@ -264,7 +264,7 @@ class CallChannel:
 
     def close_call(self, request_id: str, script: CallScript | InterviewScript, talk_seconds: float) -> dict:
         """End a call with a real person on the line (voice demo; a live media stream would call this too).
-        Interview calls get their insight here and are pushed to Qayt (CALL_RESULT_WEBHOOK_URL)."""
+        Interview calls get their insight here and are pushed to Refill (CALL_RESULT_WEBHOOK_URL)."""
         row = self.store.get(request_id)
         if row is None:
             return self.status(request_id)
@@ -285,7 +285,7 @@ class CallChannel:
             self._push_result(row)
         return result
 
-    # ================================================================ interview insight and push to Qayt
+    # ================================================================ interview insight and push to Refill
 
     @property
     def insight(self):
@@ -313,7 +313,7 @@ class CallChannel:
                                             now=self._now())
 
     def _push_result(self, row: Row) -> None:
-        """POST the Result (no transcript) + guest_ref, restaurant_id, campaign_id to Qayt, in the background."""
+        """POST the Result (no transcript) + guest_ref, restaurant_id, campaign_id to Refill, in the background."""
         payload = {**row.result, "guest_ref": row.guest_ref, "restaurant_id": row.restaurant_id,
                    "campaign_id": row.request.get("campaign_id")}
         self.webhook.post(payload)

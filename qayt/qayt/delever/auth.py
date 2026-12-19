@@ -1,4 +1,4 @@
-"""Sign in to Delever MCP with OAuth (browser, PKCE). The owner signs in himself; Qayt never sees a password.
+"""Sign in to Delever MCP with OAuth (browser, PKCE). The owner signs in himself; Refill never sees a password.
 
 `uv run qayt delever-login` opens mcp.delever.uz in the browser, the owner signs in, and the tokens are saved
 to var/delever_oauth.json (git-ignored, never printed). Later runs refresh the token silently. If DELEVER_MCP_KEY
@@ -80,7 +80,7 @@ class _Callback:
                 self.send_response(200)
                 self.send_header("Content-Type", "text/html; charset=utf-8")
                 self.end_headers()
-                self.wfile.write("<h3>Qayt: Delever sign-in done. You can close this tab.</h3>".encode())
+                self.wfile.write("<h3>Refill: Delever sign-in done. You can close this tab.</h3>".encode())
 
             def log_message(self, *a):  # keep codes out of the console
                 pass
@@ -101,7 +101,7 @@ def provider(server_url: str, interactive: bool):
     from mcp.client.auth import OAuthClientProvider
     from mcp.shared.auth import OAuthClientMetadata
 
-    meta = OAuthClientMetadata(client_name="Qayt (read-only analytics)", redirect_uris=[REDIRECT_URI],
+    meta = OAuthClientMetadata(client_name="Refill (read-only analytics)", redirect_uris=[REDIRECT_URI],
                                grant_types=["authorization_code", "refresh_token"], response_types=["code"],
                                scope="mcp offline_access", token_endpoint_auth_method="none")
     cb: dict = {}

@@ -20,7 +20,7 @@ Every morning, or when the owner asks "what's today?", "bugun nima?", "что с
   +2,0 mln so'm marja"; 🔴 peak slots and the peak-shaving line if any.
 - Who gets offers (sensitivity high/medium), margin saved on guests who would order anyway, control groups.
 - Win-back line if any.
-- 💰 "Qayt sizga topib berdi" figure.
+- 💰 "Refill sizga topib berdi" figure.
 - End with: "Ishga tushiraymi?" and the approval id.
 
 ## Never

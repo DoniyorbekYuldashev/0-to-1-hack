@@ -248,7 +248,7 @@ def pseudonymize(customer_id: Any) -> str:
 
 
 class DeleverSource:
-    """Pull Delever data through MCP into the local Qayt data model (var/qayt_delever.duckdb)."""
+    """Pull Delever data through MCP into the local Refill data model (var/qayt_delever.duckdb)."""
 
     def __init__(self, mapping: dict | None = None, days: int = 365):
         self.mapping = mapping or load_mapping()

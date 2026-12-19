@@ -35,6 +35,14 @@ def load(path: Path | None = None) -> dict:
             try:
                 d = {t: cur.execute(f"SELECT * FROM dlv_{t}").df() for t in ("orders", "items", "branches", "stoplist")}
                 d["meta"] = load_meta(cur)
+                d["stoplog"] = _optional(cur, "dlv_stoplist_log")
+                # network mode (simulated network fixture): Delever's cross-restaurant view
+                net = {t: _optional(cur, f"net_{t}") for t in ("orders", "items", "branches", "guests")}
+                d["net"] = net if net["orders"] is not None else None
+                for t in ("orders", "items"):
+                    after = _optional(cur, f"after_{t}")
+                    if after is not None:
+                        d.setdefault("after", {})[t] = after
             finally:
                 cur.close()
     finally:
@@ -43,8 +51,21 @@ def load(path: Path | None = None) -> dict:
     o = d["orders"]
     o["created_at"] = pd.to_datetime(o["created_at"])
     d["asof"] = o["created_at"].max() if len(o) else datetime.now()
+    if d.get("net") is not None:
+        d["net"]["orders"]["created_at"] = pd.to_datetime(d["net"]["orders"]["created_at"])
+    if d.get("after"):
+        d["after"]["orders"]["created_at"] = pd.to_datetime(d["after"]["orders"]["created_at"])
+    if d.get("stoplog") is not None and len(d["stoplog"]):
+        d["stoplog"]["seen_at"] = pd.to_datetime(d["stoplog"]["seen_at"])
     _cache.update(key=key, data=d)
     return d
+
+
+def _optional(cur, table: str):
+    try:
+        return cur.execute(f"SELECT * FROM {table}").df()
+    except duckdb.Error:
+        return None
 
 
 def _done(o: pd.DataFrame) -> pd.DataFrame:

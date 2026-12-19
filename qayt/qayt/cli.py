@@ -43,7 +43,9 @@ def main(argv: list[str] | None = None) -> int:
     ds = sub.add_parser("delever-sync", help="pull real orders from Delever (read-only, no personal data) into var/")
     ds.add_argument("--days", type=int, default=35)
     ds.add_argument("--concurrency", type=int, default=4)
-    ds.add_argument("--fixture", action="store_true", help="use the built-in fake Delever (no sign-in)")
+    ds.add_argument("--fixture", nargs="?", const="default", default=None, choices=["default", "network"],
+                    help="use the built-in fake Delever (no sign-in); `--fixture network` = five simulated "
+                         "restaurants with the seven planted scenarios")
     sub.add_parser("delever-patterns", help="print patterns found in the synced Delever data")
     do = sub.add_parser("delever-offers", help="plan personal offers within a budget on the synced Delever data")
     do.add_argument("--budget", type=int, default=2_000_000)
@@ -162,7 +164,8 @@ def main(argv: list[str] | None = None) -> int:
 
         from .delever.sync import sync
 
-        out = asyncio.run(sync(days=args.days, fixture=args.fixture, concurrency=args.concurrency, progress=print))
+        fx = "network" if args.fixture == "network" else bool(args.fixture)
+        out = asyncio.run(sync(days=args.days, fixture=fx, concurrency=args.concurrency, progress=print))
         print(json.dumps(out, ensure_ascii=False, indent=1, default=str))
         return 0
     if args.cmd == "delever-patterns":

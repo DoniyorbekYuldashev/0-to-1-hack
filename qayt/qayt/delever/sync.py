@@ -52,6 +52,22 @@ def guest_ref(client_id: Any, salt: str) -> str:
     return "dlv_" + hmac.new(salt.encode(), str(client_id).encode(), hashlib.sha256).hexdigest()[:16]
 
 
+def net_salt() -> str:
+    """The network salt. In the story it belongs to Delever, which links one person across its restaurants."""
+    s = env("QAYT_NETWORK_SALT")
+    if s:
+        return s
+    f = VAR_DIR / "network_salt"
+    VAR_DIR.mkdir(parents=True, exist_ok=True)
+    if not f.exists():
+        f.write_text(secrets.token_hex(16), encoding="utf-8")
+    return f.read_text(encoding="utf-8").strip()
+
+
+def net_ref(phone_digits: str, salt: str) -> str:
+    return "net_" + hmac.new(salt.encode(), phone_digits.encode(), hashlib.sha256).hexdigest()[:16]
+
+
 def _is_agg_name(name: Any, agg_names: set[str]) -> bool:
     n = str(name or "").strip().lower()
     return bool(n) and (n in agg_names or any(h in n for h in AGG_HINTS))
@@ -76,8 +92,14 @@ async def _pages(reader, tool: str, args: dict, items_key: str, limit: int, max_
 
 
 async def pull(reader, days: int = 30, today: date | None = None,
-               progress: Callable[[str], None] | None = None) -> dict[str, Any]:
-    """Read everything needed from Delever. Returns raw-but-anonymized frames (no PII) and metadata."""
+               progress: Callable[[str], None] | None = None, net_salt: str | None = None,
+               with_stoplist: bool = True) -> dict[str, Any]:
+    """Read everything needed from Delever. Returns raw-but-anonymized frames (no PII) and metadata.
+
+    net_salt (network mode only): also derive net_ref = HMAC(network salt, phone) per client, from phones seen on
+    the restaurant's own-channel orders (aggregators pass relay numbers), plus the network consent flag. The phone
+    itself never leaves this function.
+    """
     say = progress or (lambda m: None)
     today = today or (datetime.now() - timedelta(hours=5)).date()  # business day starts 05:00
     day_list = [today - timedelta(days=i) for i in range(days - 1, -1, -1)]
@@ -115,10 +137,14 @@ async def pull(reader, days: int = 30, today: date | None = None,
             raw_orders.extend((bid, o) for o in orders)
         say(f"orders: {len(raw_orders)} read ({reader.calls} calls)")
     source_of: dict[str, str] = {}
+    distance_of: dict[str, float] = {}
     for hs in await asyncio.gather(*[day_headers(d) for d in day_list]):
         for h in hs:
-            source_of[str(h.get("order_id") or h.get("id"))] = str(h.get("source") or "")
-    stops = await asyncio.gather(*[stoplist(b) for b in active])
+            hid = str(h.get("order_id") or h.get("id"))
+            source_of[hid] = str(h.get("source") or "")
+            if h.get("delivery_distance_km") is not None:
+                distance_of[hid] = float(h["delivery_distance_km"])
+    stops = await asyncio.gather(*[stoplist(b) for b in active]) if with_stoplist else []
     say(f"read done: {len(raw_orders)} orders, {reader.calls} calls")
 
     # ---- anonymize in memory: names/phones/addresses/comments never leave this function
@@ -126,6 +152,19 @@ async def pull(reader, days: int = 30, today: date | None = None,
     for _, o in raw_orders:
         if _is_agg_name(o.get("client_name"), agg_names):
             pseudo_ids.add(str(o.get("client_id")))
+    net_of: dict[str, str] = {}
+    consent_of: dict[str, bool] = {}
+    if net_salt:
+        phones: dict[str, dict[str, int]] = {}
+        for _, o in raw_orders:
+            cid = str(o.get("client_id") or "")
+            own = str(o.get("delivery_type") or "") != "aggregator" and source_of.get(str(o.get("order_id"))) != "aggregator"
+            if cid and own and cid not in pseudo_ids and o.get("client_phone_number"):
+                ph = "".join(ch for ch in str(o["client_phone_number"]) if ch.isdigit())
+                phones.setdefault(cid, {})[ph] = phones.get(cid, {}).get(ph, 0) + 1
+            if cid and o.get("client_network_opt_in") is not None:
+                consent_of[cid] = consent_of.get(cid, False) or bool(o["client_network_opt_in"])
+        net_of = {cid: net_ref(max(ph, key=ph.get), net_salt) for cid, ph in phones.items()}
     orders_rows, item_rows = [], []
     for bid, o in raw_orders:
         oid = str(o.get("order_id"))
@@ -152,6 +191,11 @@ async def pull(reader, days: int = 30, today: date | None = None,
             "n_lines": len(lines), "guest_ref": guest_ref(cid, salt) if cid else None,
             "guest_pseudo": cid in pseudo_ids or not cid,
         })
+        if distance_of:
+            orders_rows[-1]["distance_km"] = distance_of.get(oid)
+        if net_salt:
+            orders_rows[-1].update(restaurant=rest.get("name"), net_ref=net_of.get(cid),
+                                   net_consent=bool(consent_of.get(cid, False)))
         for p in lines:
             item_rows.append({
                 "order_id": oid, "product_id": str(p.get("product_id")), "name": str(p.get("name") or ""),
@@ -243,6 +287,8 @@ def write(frames: dict, path: Path | None = None, cost_ratio: float | None = Non
             con.execute(f"CREATE OR REPLACE TABLE dlv_{name} AS SELECT * FROM _f")
             con.unregister("_f")
             counts[f"dlv_{name}"] = len(frames[name])
+        _append_stoplog(con, frames.get("stoplog"), frames["stoplist"], frames["meta"].get("synced_at"),
+                        replace=bool(frames.get("stoplog") is not None))
         meta = {**frames["meta"], "food_cost_ratio": cost_ratio,
                 "pseudo_guests": int(frames["orders"].loc[frames["orders"]["guest_pseudo"], "guest_ref"].nunique())
                 if len(frames["orders"]) else 0}
@@ -251,10 +297,123 @@ def write(frames: dict, path: Path | None = None, cost_ratio: float | None = Non
     return {"db": str(path), "written": counts}
 
 
-async def sync(days: int = 30, fixture: bool = False, interactive: bool = False, concurrency: int = 4,
+def _append_stoplog(con, history: pd.DataFrame | None, current: pd.DataFrame, seen_at: str | None,
+                    replace: bool = False) -> None:
+    """dlv_stoplist_log: every stop-list snapshot ever seen (Delever shows only the current list, so Refill keeps
+    a dated copy at each sync). Network fixture: the full simulated history replaces the log."""
+    cols = ["branch_id", "product_id", "name", "seen_at"]
+    if history is not None and len(history):
+        new = history[cols].copy()
+    elif len(current):
+        new = current.assign(seen_at=pd.Timestamp(seen_at or datetime.now()))[cols]
+    else:
+        new = pd.DataFrame({c: pd.Series(dtype=str) for c in cols}).astype({"seen_at": "datetime64[ns]"})
+    new["seen_at"] = pd.to_datetime(new["seen_at"])
+    if not replace:
+        try:
+            old = con.execute("SELECT * FROM dlv_stoplist_log").df()
+            new = pd.concat([old, new], ignore_index=True).drop_duplicates()
+        except Exception:
+            pass
+    con.register("_sl", new)
+    con.execute("CREATE OR REPLACE TABLE dlv_stoplist_log AS SELECT * FROM _sl")
+    con.unregister("_sl")
+
+
+async def stoplist_history(reader, tenant, start: datetime, end: datetime, step_minutes: int = 60) -> pd.DataFrame:
+    """Network fixture only: snapshot every branch's stop list at each step, as hourly syncs would have done."""
+    branches = (await reader.call("get_branches", {"limit": 100}) or {}).get("items", [])
+    rows, t = [], start
+    while t <= end:
+        tenant.clock = t
+        for b in branches:
+            if not b.get("menu_id"):
+                continue
+            items = await _pages(reader, "get_menu_products", {"menu_id": b["menu_id"], "status": False}, "items", 100, 5)
+            rows.extend({"branch_id": b["id"], "product_id": str(p.get("product_id")), "name": p.get("name"),
+                         "seen_at": t} for p in items)
+        t += timedelta(minutes=step_minutes)
+    tenant.clock = end
+    return pd.DataFrame(rows, columns=["branch_id", "product_id", "name", "seen_at"])
+
+
+NET_TABLES = ("orders", "items", "branches", "guests")
+
+
+def write_network(parts: list[dict], path: Path | None = None) -> dict:
+    """net_* tables: Delever's network view (all simulated restaurants, recent 90 days plus a thin year-ago window).
+
+    net_orders/net_items carry the restaurant and the period; net_guests holds one row per network person with the
+    consent flag. A restaurant's own tables (dlv_*) never contain another restaurant's guests.
+    """
+    path = path or db_path()
+    orders = pd.concat([p["orders"].assign(period=p["period"]) for p in parts], ignore_index=True)
+    items = pd.concat([p["items"].merge(p["orders"][["order_id"]], on="order_id").assign(
+        restaurant=p["meta"]["restaurant"]) for p in parts], ignore_index=True)
+    branches = pd.concat([p["branches"].assign(restaurant=p["meta"]["restaurant"]) for p in parts
+                          if p["period"] == "recent"], ignore_index=True)
+    linked = orders[orders["net_ref"].notna()]
+    guests = (linked.groupby("net_ref").agg(consent=("net_consent", "max"), restaurants=("restaurant", "nunique"))
+              .reset_index())
+    frames = {"orders": orders.drop(columns=["discount_names"], errors="ignore"), "items": items,
+              "branches": branches, "guests": guests}
+    con = db.connect(path)
+    counts = {}
+    with db._lock:
+        for name in NET_TABLES:
+            con.register("_n", frames[name])
+            con.execute(f"CREATE OR REPLACE TABLE net_{name} AS SELECT * FROM _n")
+            con.unregister("_n")
+            counts[f"net_{name}"] = len(frames[name])
+    return counts
+
+
+async def sync_network(days: int = 90, progress: Callable[[str], None] | None = None, path: Path | None = None,
+                       now: datetime | None = None, scale: float = 1.0, seed: int | None = None) -> dict:
+    """`qayt delever-sync --fixture network`: five simulated tenants, synced one at a time (8 GB laptop)."""
+    from .client import Reader
+    from .network import HOME, RESTAURANTS, SEED, World
+
+    say = progress or (lambda m: None)
+    world = World(seed=seed or SEED, now=now, scale=scale)
+    nsalt = net_salt()
+    parts, home, calls = [], None, 0
+    for rk in RESTAURANTS:
+        tenant = world.tenant(rk)
+        reader = Reader(tenant, 8)
+        fr = await pull(reader, days=days, today=world.today, progress=say, net_salt=nsalt)
+        parts.append({**fr, "period": "recent"})
+        ya_days = (world.year_ago[1] - world.year_ago[0]).days
+        ya = await pull(reader, days=ya_days, today=world.year_ago[1] - timedelta(days=1), net_salt=nsalt,
+                        with_stoplist=False)
+        if len(ya["orders"]):
+            parts.append({**ya, "period": "year_ago"})
+        if rk == HOME:
+            t1 = datetime.combine(world.today, datetime.min.time()) + timedelta(hours=world.now.hour)
+            t0 = datetime.combine(world.start, datetime.min.time()) + timedelta(hours=5)
+            fr["stoplog"] = await stoplist_history(reader, tenant, t0, t1)
+            home = fr
+        calls += reader.calls
+        say(f"{RESTAURANTS[rk]}: {len(fr['orders'])} orders (+{len(ya['orders'])} a year ago)")
+        del tenant, reader
+    home["meta"].update(fixture=True, simulated=True, network=True, calls=calls, seed=world.seed,
+                        restaurants=list(RESTAURANTS.values()),
+                        year_ago=[world.year_ago[0].isoformat(), world.year_ago[1].isoformat()])
+    out = write(home, path)
+    out["written"].update(write_network(parts, path))
+    out["orders"] = int(len(home["orders"]))
+    out["restaurant"] = home["meta"].get("restaurant")
+    out["calls"] = calls
+    out["network_orders"] = int(sum(len(p["orders"]) for p in parts))
+    return out
+
+
+async def sync(days: int = 30, fixture: bool | str = False, interactive: bool = False, concurrency: int = 4,
                progress: Callable[[str], None] | None = None, path: Path | None = None) -> dict:
     from .client import Reader, open_reader
 
+    if fixture == "network":
+        return await sync_network(days=max(days, 90), progress=progress, path=path)
     if fixture:
         from .fixture import FakeDelever
         frames = await pull(Reader(FakeDelever(days=days), concurrency), days=days, progress=progress)

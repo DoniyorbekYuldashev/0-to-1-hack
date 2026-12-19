@@ -491,167 +491,94 @@ This is background research, not legal advice. The primary texts were read on le
 | 9 | Careful wording | No rival named, no hint of what the network knows, no "cheaper than", Uzbek first, marked as advertising, promo terms stated |
 | 10 | Donors are protected (scenario 2) | Only guests who already split a dish between places are eligible. A restaurant's loyal guests are never offered to others. The donor sees the measured effect on its own orders |
 | 11 | Nothing personal leaves Uzbekistan | No phones or names in prompts to a language model. Hashing happens inside Delever. Refill already stores only hashed ids |
-## E. Synthetic data spec (spec only: nothing is generated yet)
 
-> **On hold (20 December).** This spec covers scenarios 1 to 11 as they stood in the previous version. You asked to read the scenarios first. It will be rewritten for the scenarios you choose, and no data is generated before that.
+## E. Synthetic data (built 20 December for the seven chosen scenarios)
 
-You read this and choose the scenarios. No data and no code exist for it yet. Each scenario's group can be switched on or off; the rest of the world stays the same.
+**Chosen:** 1 Price switch, 2 Taste match, 3 Quiet here, active elsewhere, 12 Moved, not left, 16 The dish that vanished, 14 The big table, 21 Away, not gone.
+
+**Built in** `qayt/qayt/delever/network.py`. To run it, use `uv run qayt delever-sync --fixture network` (about 80 seconds on the laptop). The old `--fixture` is unchanged.
 
 ### E1. Rules
 
-| Rule | Detail |
+| Rule | How it is kept |
 |---|---|
-| Everything is marked simulated | Restaurant names end in "(simulated)". Branch names start with `SIM-`. Guests are "Guest N". Phones use the unassigned `+998 00` prefix, as in `fixture.py`. `dlv_meta` gets `fixture: true` and `simulated: true`. The dashboard shows a banner: "Simulated network: invented restaurants, guests and numbers." |
-| No real company in the data | The home restaurant stays "Demo Burger (simulated)", not MaxWay. Other restaurants are "Chain B" to "Chain E". Dish names are generic ("Lavash classic", "Plov"). Real names appear only in sections B, C and D of this file. |
-| No real MaxWay numbers | Every rate below is a number we set. None is measured from the real tenant. |
-| Exact Delever shapes | Same tools and fields as `fixture.py` and `delever_schema.json`. Money is integer UZS, discounts are negative, a business day runs 05:00 to 05:00, and paging limits match (50 and 100). |
-| One fake Delever per restaurant | A real Delever login sees one restaurant. So the network is a set of separate fake tenants, each answering only for itself. |
-| Runs on the 8 GB laptop | Generate and sync one restaurant at a time. |
+| Everything is marked simulated | Restaurant names end in "(simulated)", branches start with `SIM-`, guests are "Guest N", and phones use the unassigned `+998 00` prefix. `dlv_meta` has `simulated: true`. Every rate is set by us |
+| No real company and no real MaxWay numbers | The home restaurant is "Demo Burger (simulated)", and the rivals are Chains B to E. Dish names are generic |
+| Exact Delever shapes | Same tools and fields as `fixture.py`. Money is integer UZS, discounts are negative, a business day runs 05:00 to 05:00, and pages hold 50 and 100 |
+| One fake tenant per restaurant | Each restaurant answers only for itself. The sync reads them one at a time (8 GB laptop) |
+| The answers are hidden | Planted groups live only in `World.truth`, which is never synced. The detectors must find them in the data |
 
 ### E2. Restaurants
 
-| Key | Name in the data | Role in the story | Branches | Prices against home | Aggregator share of orders (set by us) |
-|---|---|---|---|---|---|
-| home | Demo Burger (simulated) | The restaurant Refill works for. MaxWay-shaped: fast food, many branches, mostly aggregator orders | 6 | base | 70% |
-| B | Chain B (simulated) | Fast-food rival with cheaper lavash and faster delivery in two areas. Scenarios 1 and 7 to 11 | 5 | lavash 8% cheaper, burger 6% cheaper, combos the same at list price, one coupon combo 12% cheaper | 65% |
-| C | Chain C (simulated) | Plov and national food, large. Scenarios 2 and 3 | 4 | different menu | 50% |
-| D | Chain D (simulated) | Plov and national food, mid-size. Scenarios 2 and 3 | 3 | different menu | 50% |
-| E | Chain E (simulated) | Small plov restaurant that wants new guests. Scenario 2 only | 2 | plov priced between C and D | 40% |
-
-The fast-food price gaps follow the real public gaps in section C, rounded, without the real names. If scenario 2 is not chosen, Chain E is dropped.
-
-### E3. Shapes to add to the fixture
-
-The fixture already answers `get_restaurant`, `get_branches`, `get_sources`, `get_payment_types`, `get_branch_orders_with_products`, `search_orders` and `get_menu_products`. The scenarios need five additions. Every field name below is already in `delever_schema.json`.
-
-| Addition | Fields | Needed for |
-|---|---|---|
-| A `restaurant` column on synced orders | Filled once per tenant during sync, from `get_restaurant` | Scenarios 1, 2, 3 and 7 to 11. `routines.py` switches to network mode when this column holds more than one restaurant |
-| A network guest key | `net_ref = "net_" + HMAC(network salt, phone)`, computed in memory before the phone is dropped | Scenarios 1, 2, 3 and 7 to 11. Today `guest_ref` is a hash of `client_id`, and `client_id` differs per restaurant, so it cannot join two restaurants |
-| A network opt-in flag per person | Not a Delever field today. In the fixture: a made-up flag "agreed to offers from partner restaurants" | Scenario 2. Without it a guest gets no message from a restaurant he never ordered from |
-| `get_order_report` | `id`, `delivery_type`, `source`, `payment_type`, `order_amount`, `discounts`, `discount_price`, `created_at` (DD.MM.YYYY HH:MM:SS), `vendor_accepted_time_amount`, `vendor_ready_time_amount`, `courier_delivered_time_amount`, `total_time`, `status` | Scenarios 4 and 8, for every restaurant. `sync.py` does not read this tool today |
-| `get_menu_products` with full price fields | `price`, `hall_price`, `base_price`, `aggregators: {source_id: price}`, `type` | Scenario 5 (own price against aggregator price, where a gap exists) and `delever_price_gap` |
-
-Two honest limits go into the data on purpose:
-
-- **The network key exists only when a phone exists.** An order placed through an aggregator gets no `net_ref` unless the same person also ordered through that restaurant's own channel. The spec assumes aggregators pass no usable phone (section B). If they do, one setting relaxes this.
-- **The network salt belongs to Delever.** In the story, Delever computes `net_ref`. A restaurant's own view never contains another restaurant's guests.
-
-### E4. People and identity
-
-| Item | Value (set by us) |
-|---|---|
-| People | 14,000 (about 6,700 of them in planted groups and decoys, if all eleven scenarios are chosen) |
-| Restaurants a person orders from | one: 45%, two: 35%, three or more: 20% |
-| Client id | A different `client_id` in each restaurant, as in a multi-tenant system (assumption; see the open questions) |
-| Phone | One fake phone per person, the same in every restaurant. This is what makes the hashed key match |
-| Linkable people | People with at least one own-channel order in a restaurant: about 45% at home |
-| Agreed to network offers | 25% of linkable people (invented; the real number today is zero) |
-| Shared aggregator account | 8% of Uzum Tezkor orders sit under one shared client ("UZUM Tezkor"), as in the fixture. They are excluded from guest analysis |
-| Price sensitivity | low 40%, medium 40%, high 20%. Hidden: Refill must infer it from discount use |
-
-### E5. Volume and distributions
-
-| Item | Value (set by us) | Source of the shape |
-|---|---|---|
-| Period | 90 days, ending today | 60 days give a rhythm; 30 more give room for a habit to break |
-| Orders | about 125,000 in total: home 52,000, B 33,000, C 18,000, D 14,000, E 8,000 | Sized for the laptop |
-| Order lines | about 340,000 | 1 to 3 dishes plus packaging |
-| Rhythm | Per person and restaurant, a gap between orders with a median of 9 days (range 3 to 30). 20% of people order once and never return | Fixture: 5 to 18 days, 20% one-time |
-| Check | Average 70,000 to 85,000 UZS. Group orders (4 or more dishes, 150,000 to 300,000 UZS) are 6% of weekend evening orders | Dish prices from section C |
-| Hours | The fixture's hourly curve: peaks at 12-13 and 19-20, a tail to 03:00, closed 04-09. Plov restaurants peak at lunch only | `fixture.py` HOURLY |
-| Channels at home | Aggregator 70% (Yandex Eats 55%, Uzum Tezkor 45% of those). Own 30% (bot 60%, app 30%, website 10%). No Wolt: it left Uzbekistan in March 2026 | Fixture mix, Wolt removed |
-| Blanket promos | A "1+1" line discount on 5% of orders. An aggregator promo of about 20% on 30% of aggregator orders. An abandoned-cart discount on 3% of own-channel orders | Fixture, plus the promos named in the brief |
-| Cancelled orders | 4% | Fixture |
-| Late orders | 8% take over 60 minutes door to door; the usual time is 30 to 45 minutes | Set by us |
-| Aggregator price markup | Home: none. Chain B: 6% dearer on aggregators than in its own bot | Section C: MaxWay's public prices are almost the same on both; Oqtepa Lavash's are 5.6% dearer on Yandex Eats |
-
-Size on the laptop: under 400 MB of memory when one restaurant is generated at a time, a DuckDB file under 60 MB, and under one minute to generate and sync.
-
-### E6. Planted signals per scenario
-
-Each group comes with decoys, so a rule that fires on everyone fails visibly.
-
-| Scenario | Planted group | Timeline | Prices and channels | Decoys |
+| Key | Name | Role | Branches | Orders (90 days) |
 |---|---|---|---|---|
-| **1. Price-gap win-back** | 480 home regulars whose usual dish is Lavash classic (in 60% or more of their orders) | Days 0-55: an order at home every 5 to 9 days. Day 40: home raises the lavash price by 8%. Days 50-60: the last home order. After that: an order at Chain B every 5 to 9 days | Home lavash 39,000, was 36,000. Chain B lavash 36,000 in its own bot and 38,000 on aggregators. Gap 3,000 UZS (8%); the offer brings it to 35,000. 60% of the group are reachable (bot or app); 40% are aggregator-only. 320 of the 480 are linkable to Chain B by phone; for 160, the Chain B orders come through an aggregator and stay invisible | 480 regulars with the same price exposure who keep ordering at home. 300 who stop everywhere (moved away). 150 slow regulars who order every 25 to 30 days and only look quiet |
-| **2. Taste match** | 300 people who order plov at both Chain C and Chain D, at least 3 times each, and never at Chain E. 200 of them agreed to network offers | Steady for 90 days: plov every 6 to 10 days, split about 55/45 between C and D | Plov 38,000 at C, 34,000 at D, 36,000 at E. All 300 live in areas where Chain E has a branch | 250 people loyal to one plov restaurant (10 or more orders at C, none at D): they must get no message. 150 plov buyers outside Chain E's area. 100 who match but did not agree to network offers |
-| **3. Quiet here, active elsewhere** | 180 people who rotate between three restaurants | Home about every 7 days, Chain C every 10, Chain D every 14. On day 60 one of the three habits stops and the other two continue | For 100 people the quiet one is home. For 80 it is Chain D, which shows the network working for every member, not only for home. All 180 are linkable | 150 rotating people with no break. 120 people who stop at all three |
-| **4. Bad order, then silence** | 150 home regulars with a rhythm of 6 to 10 days | Between days 62 and 80, their last order is bad: 100 arrive in 85 to 120 minutes, 50 are cancelled by the restaurant. 70% of them never order again | Usual check 60,000 to 90,000. Half are reachable | 150 regulars with one equally late order who keep ordering. Normal churn without a bad order continues at the base rate |
-| **5. Aggregator to own channel** | 200 aggregator regulars who used the bot or app at least once (reachable), and 300 who never did | Steady orders every 6 to 10 days, all through an aggregator in the last 30 days. Includes the 45 "moved from bot to aggregator" guests the fixture already plants | Usual dish 39,000 on both channels (no markup at home). Gift on the first own-channel order: 6,000 UZS. Commission 20% (the current setting in `offers.py`) | 200 own-channel regulars who never left |
-| **6. Lapsed guests, personal depth** | 300 lapsed guests in three hidden types, 100 each | The last order is 3 to 6 times the guest's own rhythm ago | Type "full-price regular": never used a discount. Type "discount hunter": ordered only on promo days. Type "long gone": 60 or more days silent, one or two orders in total | The 150 slow regulars from scenario 1 serve as the decoy for a fixed "14 days silent" rule |
-| **7. Dish switch** | 300 home regulars who order a burger weekly and add a lavash to 60% or more of those orders | Until day 55 both dishes at home. After that the burger orders continue at home with no lavash, and a lavash order appears at Chain B every 7 to 10 days | Home lavash 39,000, Chain B lavash 36,000. 60% reachable | 200 who dropped the lavash everywhere (no offer: price played no part). 200 who keep both dishes at home |
-| **8. Speed switch** | 200 home regulars in the areas of two home branches | From day 45 those two branches deliver in 60 to 70 minutes, up from 40. By day 60 these guests order from Chain B, which reaches them in 30 to 35 minutes | Their usual dish is a burger at the same price in both restaurants, so price explains nothing | 200 regulars in the same two areas who stay. 150 who moved to Chain B from fast home branches (a price switch, which must get the scenario 1 offer) |
-| **9. Share slip** | 300 people who order about five times a month in the category | Weeks 1-6: four of five orders at home, one at Chain B. Weeks 7-13: two of five at home, three at Chain B. The total stays level and they never go silent at home | Same dishes and checks throughout | 200 whose orders fell everywhere (they eat out less). 200 steady splitters who were always half and half |
-| **10. Promo raid** | 400 home regulars who place one discounted order at Chain B during its "1+1" week (days 70 to 76) | 300 "tourists" return to their home rhythm and never order at Chain B again. 100 "defectors" order at Chain B again at full price within 14 days and stop at home | The promo order carries a line discount named "1+1". The second order carries none | The tourists are the decoys: a rule that messages all 400 wastes three offers in four |
-| **11. Trade-down** | 200 home regulars with combo checks of 55,000 to 65,000 | From day 45 their checks are 30,000 to 38,000 everywhere: 70% of their orders at Chain B on single items, 30% at home on a medium lavash | Home has items in the new range: medium lavash 34,000, mini box 32,000 | 150 with a steady high check who moved to Chain B (a price switch, not a trade-down: a value item is the wrong offer for them) |
+| home | Demo Burger (simulated) | The restaurant Refill works for. Fast food, MaxWay-shaped | 6 in Tashkent | about 80,000, plus 6,600 a year ago |
+| B | Chain B (simulated) | Fast-food rival. Lavash 36,000 against home's 39,000; 6% dearer on aggregators | 5 (one in Samarkand) | about 19,000 |
+| C | Chain C (simulated) | Plov house | 4 | about 21,000 |
+| D | Chain D (simulated) | Plov house | 3 | about 13,500 |
+| E | Chain E (simulated) | Small plov house that wants new guests | 2 | about 4,300 |
 
-### E7. What Refill should report on this data (the test of the spec)
+There are 6,000 background guests. Each orders at one to three restaurants, every 5 to 16 days, and 20% order only once.
 
-| Scenario | Expected finding |
-|---|---|
-| 1 | About 288 reachable price-gap guests (60% of 480), enough for three groups of 96. Of the 480, about 320 show "seen elsewhere" in network mode and 160 show as plain lapsed, which states the coverage limit openly. The 480 loyal price-exposed decoys get no offer. The 300 who moved away rank low |
-| 2 | 200 guests eligible for Chain E's offer. 100 match the taste but are blocked for lack of consent, and the report shows that count. The 250 one-restaurant loyalists are never proposed |
-| 3 | 100 "restaurant" habits in `gap` status for home and 80 for Chain D. The 120 who stopped everywhere are `lapsed`, not `gap` |
-| 4 | 150 guests flagged "bad last order, silent since". The 150 decoys are flagged "late once, still ordering" and get no offer |
-| 5 | 200 reachable guests with the commission lost per month, and 300 marked "not reachable: bag insert only" |
-| 6 | Three different offers: a reminder with no discount, the smallest discount or none, and no contact |
-| 7 | 300 guests with "dish moved" and an add-on offer on the lavash. The 200 who dropped the dish everywhere get none |
-| 8 | 200 guests with the reason "faster elsewhere" and no price offer. Two home branches flagged for slow delivery. The 150 price switchers are routed to scenario 1 |
-| 9 | 300 guests flagged as slipping while still active. The 200 who eat out less and the 200 steady splitters are not flagged |
-| 10 | 400 guests marked "tourist" in the promo week with nothing sent. Two weeks later 100 of them are marked "defecting" and get an offer |
-| 11 | 200 guests offered an item in their new price range with no discount. The 150 high-check switchers get the price offer |
+### E3. What the sync adds (network mode only)
 
-### E8. Optional: a hidden response, to demo "measured against control"
-
-`outreach.py` measures a plan after the next sync. To show that on stage, the fixture needs a second state, "7 days later", in which guests come back at planted rates. All rates are invented and shown as simulated. They are set near the public evidence in section A: lifts of a few points, at most about 2.5 times the control.
-
-| Scenario | No offer (control) | Generic 15% off | The scenario's own offer |
-|---|---|---|---|
-| 1 Price gap | 6% return in 7 days | 11% | 15% (price matched to the public gap) |
-| 2 Taste match | 1% try Chain E in 14 days | not used | 6% try it; a third of those order a second time. Orders at C and D fall slightly, and the report shows by how much |
-| 3 Quiet here, active elsewhere | 8% | 12% | 15% (their usual dish, sent an hour before their usual time) |
-| 4 Bad order | 5% | 8% | 12% (apology and free delivery, sent the next morning) |
-| 5 Own channel | 3% move by themselves | 9% move | 12% move (a 6,000 UZS gift on the first own-channel order) |
-| 6 Lapsed | full-price regular 9%, hunter 14%, long gone 1% | 12%, 22%, 2% | reminder 11%; hunter held to 10% off 17%; long gone not contacted |
-| 7 Dish switch | 7% add the dish again within 30 days | 12% | 18% (the dish as an add-on at the matched price) |
-| 8 Speed switch | 5% return in 14 days | 7% (a discount does little here) | 13% (free delivery with a timed pre-order) |
-| 9 Share slip | home share stays at 40% | rises to 46% | rises to 52% (reward on the second order in 14 days) |
-| 10 Promo raid | tourists: 85% return by themselves; defectors: 8% | tourists 87%, defectors 14% | defectors only, 16%; the tourists get nothing, which saves 300 offers |
-| 11 Trade-down | 6% order at home in 14 days | 9% | 14% (an item in the new price range, no discount) |
-
-At these rates and group sizes, scenario 1 can show that price-match beats no offer (15% against 6% with 96 guests per group). It cannot show that price-match beats the generic code (15% against 11%): that needs about four times more guests. The demo should say so; it is what a single restaurant would see.
-
-### E9. Agent tools each scenario needs
-
-Existing tools are in `qayt/qayt/tools/delever_tools.py`.
-
-| Scenario | Exists today | New (spec) |
+| Addition | Detail | For |
 |---|---|---|
-| 1 Price gap | `delever_routines`, `delever_guest_routines`, `delever_explain_guest`, `delever_plan_offers`, `delever_send_list`, `delever_measure` | `price_watch`: public menu prices per dish family and chain, with source and date. `delever_price_gap`: home price against the cheapest comparable dish, and own price changes over time. A new goal `price_gap` in `delever_plan_offers`. `network_signal`: per guest "still orders in this category elsewhere: yes, no or unknown", with no restaurant named |
-| 2 Taste match | `delever_patterns` (dish pairs inside one restaurant) | `dish_family`: maps differently named dishes in different menus to one family. `network_taste_match`: eligible guests for one restaurant's dish, counted and filtered by consent, with donors never named. A new goal `new_guest` |
-| 3 Quiet here, active elsewhere | `delever_routines` already has the `restaurant` kind and the `gap` and `lapsed` statuses | `network_signal` (shared with scenario 1). A new goal `network_gap` |
-| 4 Bad order | none | `delever_service_incidents`: late and cancelled orders, and guests whose last order was bad. A new goal `recovery`. Needs `get_order_report` in the sync (already on the read-only allowlist in `guard.py`) |
-| 5 Own channel | `delever_patterns` (aggregator against own), `delever_plan_offers(goal="direct")` | `delever_channel_gap`: own price against aggregator price per dish, from `get_menu_products.aggregators` |
-| 6 Lapsed | `delever_segments`, `delever_plan_offers(goal="winback")`, `delever_measure` | nothing |
-| 7 Dish switch | `delever_routines` (the `dish` habit with status `gap`), the add-on message in `outreach.py` | `switch_card`: for one guest, compares here and elsewhere on price, minutes, discount, check and share, and names the main reason. Shared by scenarios 1, 7, 8, 10 and 11. `dish_family` |
-| 8 Speed switch | none | `switch_card`. `delever_delivery_times`: door-to-door minutes per branch and area. Needs `get_order_report` in the sync |
-| 9 Share slip | none | `network_share`: this restaurant's share of a guest's category orders, now and before. A new goal `share` |
-| 10 Promo raid | `delever_patterns` (promo spikes inside one restaurant) | `switch_card`. `network_promo_watch`: marks first discounted orders elsewhere as "tourist" and second full-price orders as "defecting" |
-| 11 Trade-down | none | `switch_card`. `delever_value_items`: this restaurant's items in a given price range, from `get_menu_products` |
+| `net_ref` | `"net_" + HMAC(network salt, phone)`, computed in memory. It is taken only from phones on own-channel orders: aggregators pass a relay number, so a guest who only uses aggregators stays unlinked | 1, 2, 3, 12, 14 |
+| Network consent | A made-up flag on own-channel orders: "agreed to offers from partner restaurants" | 2 |
+| `delivery_distance_km` | From `search_orders`, as in `delever_schema.json`. Branch locations come from `get_branches` | 12 |
+| Stop-list history | `dlv_stoplist_log`: a dated copy of the stop list at every sync. The fixture replays 90 days of hourly snapshots | 16 |
+| Year-ago window | 24 Nov 2025 to 1 Feb 2026, with orders only for the planted guests and decoys of 14 and 21 | 14, 21 |
+| Network tables | `net_orders`, `net_items`, `net_branches` and `net_guests`. These are Delever's view across restaurants. The restaurant's own `dlv_*` tables hold only its own guests | all |
 
-One place needs a language model: matching dishes across menus ("Лаваш говяжий" and "Mol go'shtli lavash" are the same family) for `price_watch` and `dish_family`. Everything else is counting.
+### E4. Planted groups and decoys
 
+| # | Planted | Decoys (must not be picked) |
+|---|---|---|
+| 1 | 450 lavash regulars. Home raised lavash from 36,000 to 39,000 on day 40, and they left on days 50 to 60 for Chain B at 36,000; a quarter order there only via aggregators, so they are invisible. Another 60 left for Chain B's shaurma at 27,000, but Chain B raised it to 32,000 on day 80, so the rival is now dearer than home | 350 who stay despite the price, 200 who stop everywhere, 120 slow regulars (every 25 to 30 days) |
+| 2 | 200 who order plov at both C and D (3 or more times each), never at E, live near an E branch, and gave consent | 100 who match but gave no consent, 200 loyal to C only, 120 outside E's area |
+| 3 | 220 who rotate home (every 7 days), C (every 10) and D (every 14) and stopped only at home around day 60. Another 100 stopped only at D | 120 who rotate with no break, 100 who stopped at all three |
+| 12 | 250 Chilonzor regulars who moved around day 55. 160 now live near SIM-05 (100 placed one last 13 km order from their old branch), 55 live out of reach, and 35 moved to Samarkand. All now order at Chain B near their new home | 150 who went silent with no change of distance and no orders anywhere |
+| 14 | 130 with two rhythms: a small order every 5 to 8 days and a big weekend order every 28 to 35 days, the last one 24 to 30 days ago. Another 90 do the same but place the big order at Chain B. And 260 placed a big order on New Year's Eve last year | 150 with exactly one big order |
+| 16 | 180 Friday-evening Burger Max regulars at SIM-03. The dish was on the stop list there from 18:00 to 22:00 on 20 Nov, 27 Nov and 4 Dec. Since then 110 order a burger at Chain B and 70 are silent | 150 at other branches, 80 at SIM-03 who order another dish, 60 at SIM-03 who order it at weekday lunch |
+| 21 | 200 students near SIM-04 who were silent last winter from about 20 Dec to 18 Jan. 120 have already left (last order 14 to 17 Dec) and 80 still order | 150 regulars who are quiet now but ordered right through last winter, 100 student-like guests with no history a year ago |
+
+### E5. What Refill should report (the tests check this)
+
+| # | Expected |
+|---|---|
+| 1 | About 3 in 4 of the 510 visible at the rival: a price-gap ladder for the lavash group, and a reminder with no discount for the shaurma group. The coverage limit is stated openly. Decoys get nothing |
+| 2 | About 200 eligible for Chain E's offer, with no donor named. 100 are blocked for lack of consent, and the report gives that count. Loyalists and guests outside the area are never proposed |
+| 3 | About 220 home habits and 100 Chain D habits that went quiet while the other two stay active. Guests who stopped everywhere are not on the list |
+| 12 | 160 told "we deliver to you from SIM-05" (free delivery, no dish discount). 55 marked out of reach and 35 marked other city, with nothing sent to either |
+| 14 | 220 with a big order due this week (90 of them "big orders go elsewhere"), and 260 New Year candidates, with a pre-order offer before 29 Dec |
+| 16 | 180 linked to the three stop-list evenings. One branch and one dish named to the owner, with the money lost |
+| 21 | 200 on a hold list: no spend from 21 Dec, and a welcome back around 18 Jan. The quiet regulars go to ordinary win-back |
+
+### E6. The hidden "7 days later"
+
+After a campaign, `World.respond` writes the week after: who orders, by planted group and by arm. All rates are invented and shown as simulated. A guest nobody planted orders at 22% with or without an offer, so a detector that picks wrong guests shows no lift.
+
+| # | No offer (control) | The scenario's offer |
+|---|---|---|
+| 1 | 6% (shaurma group 8%) | 15% (shaurma group 14%, with no discount) |
+| 2 | 1% try Chain E | 8% |
+| 3 | 7% | 20% at home, 18% at Chain D |
+| 12 | 4% | 20% (out of reach 1% and 2%; other city 0%) |
+| 14 | 7% (New Year group 9%) | 18% (big orders elsewhere 14%, New Year group 22%) |
+| 16 | 6% | 18% for "it's back" |
+| 21 | 2% order while away | held, so nothing is sent |
+
+### E7. Honest limits
+
+- The network key needs a phone. Guests who only use aggregators stay invisible, and the report counts them instead of guessing.
+- Consent to partner offers is not a Delever field today. Here it is invented.
+- The stop-list history exists only because Refill saves a copy at each sync. Delever shows only the current list.
+- Group sizes give lifts with 95% intervals of about ±8 points. A bigger restaurant gets tighter intervals.
 
 ## F. Open questions
 
-**The main one, for you: which scenarios do you choose?** The data spec is rewritten for your choice, and only then is data generated.
-
-| Option | Scenarios | Note |
-|---|---|---|
-| My top five (recommended) | 1, 2, 3, 12, 16 | Your three, plus one where his life changed (he moved) and one where the restaurant changed something (the stop list). Three different offers on stage: a price, an address, a dish that is back |
-| Reserve | 14 and 21 | Both have a date this month: New Year tables, and the winter break from 21 December |
-| The switch family only | 1, 3, 7, 9, 10 | The earlier recommendation: one story, the switch card (see the appendix) |
+**Chosen on 20 December:** 1, 2, 3, 12, 16, 14 and 21. That is the top five plus both reserves, which have a date this month: the winter break from 21 December, and New Year tables ordered by 29 to 30 December. Section E describes the simulated data built for them.
 
 **For Delever (Fakhriddin).**
 

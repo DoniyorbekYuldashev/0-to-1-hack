@@ -1,21 +1,20 @@
-"""The SMS step: the actual per-guest SMS of the latest win-back run, read-only.
+"""Walkthrough data from Qayt's campaigns store (qayt/var/campaigns.sqlite3), read-only.
 
-Source of truth is Qayt's win-back store (qayt/var/winback.sqlite3: guest, segment, language, discount, promo code,
-SMS status and cost as the SMS service returned them). The SMS service does not keep message bodies, so the text is
-rendered again with Qayt's own template module (qayt/outreach/messages.py, stdlib only) from the same inputs the
-funnel used; it is byte-identical to what was handed to the SMS service. No phone numbers are read or returned.
+- Quiet hours: the latest run's plan (per-branch forecast before/after vs kitchen capacity, the quiet slot, discount
+  sensitivity tiers, expected orders and margin) and the offers exactly as they were handed to the channels
+  (push / Telegram / SMS text, dry-run), plus the results vs the local and the 5% global control (incremental orders,
+  margin after discounts, cannibalization, the margin guardrail) and, on the simulator, the hidden truth.
+- Win-back: the latest SMS run with its control groups.
+
+Texts are stored with each run (rendered by Qayt's own template module); phone-like digit runs are masked anyway.
+No phone numbers are read or returned.
 """
 from __future__ import annotations
 
-import importlib.util
 import json
 import re
 import sqlite3
-from datetime import date, timedelta
-from functools import lru_cache
 from pathlib import Path
-
-from .config import ROOT
 
 _PHONE = re.compile(r"\+?\d[\d\s\-().]{7,}\d")
 
@@ -23,6 +22,8 @@ _PHONE = re.compile(r"\+?\d[\d\s\-().]{7,}\d")
 def scrub_phones(text: str) -> str:
     """Mask phone numbers (9+ digits in one run), leave promo codes, dates and prices alone."""
     return _PHONE.sub(lambda m: "***" if sum(c.isdigit() for c in m.group()) >= 9 else m.group(), text)
+
+
 GSM7 = set("@£$¥èéùìòÇ\nØø\rÅåΔ_ΦΓΛΩΠΨΣΘΞÆæßÉ !\"#¤%&'()*+,-./0123456789:;<=>?¡ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÑÜ§"
            "¿abcdefghijklmnopqrstuvwxyzäöñüà^{}\\[~]|€")
 
@@ -36,17 +37,6 @@ def segments(text: str) -> tuple[int, str]:
     return (1 if n <= 70 else -(-n // 67)), "UCS-2"
 
 
-@lru_cache(maxsize=4)
-def _templates(path: str):
-    p = Path(path)
-    if not p.is_file():
-        return None
-    spec = importlib.util.spec_from_file_location("qayt_messages_ro", p)
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)  # type: ignore[union-attr]
-    return mod
-
-
 def _ro(path: str) -> sqlite3.Connection | None:
     if not Path(path).is_file():
         return None
@@ -55,12 +45,12 @@ def _ro(path: str) -> sqlite3.Connection | None:
     return con
 
 
-def _pick(rows: list[dict], n: int) -> list[dict]:
-    """A varied sample: round-robin over (language, segment, discount) so every kind shows up."""
+def _pick(rows: list[dict], n: int, key) -> list[dict]:
+    """A varied sample: round-robin over key(row) so every kind shows up."""
     groups: dict[tuple, list[dict]] = {}
     for r in rows:
-        groups.setdefault((r["language"], r["segment"], r["discount_pct"]), []).append(r)
-    order = sorted(groups, key=lambda k: (-len(groups[k]), k))
+        groups.setdefault(key(r), []).append(r)
+    order = sorted(groups, key=lambda k: (-len(groups[k]), str(k)))
     out: list[dict] = []
     while len(out) < n and any(groups.values()):
         for k in order:
@@ -69,55 +59,85 @@ def _pick(rows: list[dict], n: int) -> list[dict]:
     return out
 
 
-def sms_samples(winback_db: str, messages_py: str | None = None, n: int = 8) -> dict:
-    con = _ro(winback_db)
-    if con is None:
+def _clean(x):
+    """Drop private helper fields (variances) and keep JSON small."""
+    if isinstance(x, dict):
+        return {k: _clean(v) for k, v in x.items() if not str(k).startswith("_")}
+    if isinstance(x, list):
+        return [_clean(v) for v in x]
+    return x
+
+
+def _latest(con: sqlite3.Connection, kind: str) -> tuple[dict | None, list[dict]]:
+    run = con.execute("SELECT run_id, summary FROM runs WHERE kind = ? ORDER BY created_at DESC LIMIT 1",
+                      (kind,)).fetchone()
+    if not run:
+        return None, []
+    rows = [json.loads(r["data"]) for r in
+            con.execute("SELECT data FROM run_guests WHERE run_id = ? AND arm = 'treated'", (run["run_id"],))]
+    return {"run_id": run["run_id"], **json.loads(run["summary"] or "{}")}, rows
+
+
+def _text(t: str | None) -> tuple[str | None, int | None, str | None]:
+    if not t:
+        return None, None, None
+    t = scrub_phones(t)
+    parts, enc = segments(t)
+    return t, parts, enc
+
+
+def quiet(con: sqlite3.Connection, n: int = 8) -> dict:
+    s, rows = _latest(con, "quiet_hours")
+    if not s:
+        return {"available": False, "reason": "no quiet-hours run yet"}
+    p = s.get("plan") or {}
+    keep_plan = ("day", "when", "as_of", "restaurant", "budget_uzs", "margin_floor_pct", "max_discount_pct", "branches",
+                 "blocked_branches", "expected", "candidates", "excluded", "by_tier", "offers_by_tier", "by_channel",
+                 "by_offer", "by_discount", "not_offered", "margin_saved_uzs", "would_order_anyway", "control",
+                 "frequency_cap", "sensitivity_tiers", "assumptions")
+    samples = []
+    for r in _pick(rows, n, lambda r: (r.get("branch"), r.get("channel"), r.get("tier"), r.get("offer_kind"))):
+        text, parts, enc = _text(r.get("message"))
+        samples.append({"guest_ref": r.get("guest_ref"), "branch": r.get("branch"), "channel": r.get("channel"),
+                        "tier": r.get("tier"), "sens_pp": r.get("sens_pp"), "segment": r.get("segment"),
+                        "language": r.get("language"), "offer": r.get("offer"), "offer_kind": r.get("offer_kind"),
+                        "discount_pct": r.get("discount_pct"), "promo_code": r.get("promo_code"), "slot": r.get("slot"),
+                        "send_at": r.get("send_at"), "status": r.get("send_status"), "fit": r.get("fit"),
+                        "text": text, "segments": parts if r.get("channel") == "sms" else None,
+                        "encoding": enc if r.get("channel") == "sms" else None})
+    return _clean({"available": True, "run_id": s["run_id"], "restaurant": s.get("restaurant"),
+                   "simulated": bool(s.get("simulated", True)), "dry_run": bool(s.get("dry_run", True)),
+                   "sent": s.get("sent"), "sends": s.get("sends"), "plan": {k: p.get(k) for k in keep_plan},
+                   "results": s.get("results"), "truth": s.get("truth"), "samples": samples})
+
+
+def winback(con: sqlite3.Connection, n: int = 6) -> dict:
+    s, rows = _latest(con, "winback")
+    if not s:
         return {"available": False, "reason": "no win-back run yet"}
+    samples = []
+    for r in _pick(rows, n, lambda r: (r.get("language"), r.get("segment"), r.get("discount_pct"))):
+        text, parts, enc = _text(r.get("message"))
+        samples.append({"guest_ref": r.get("guest_ref"), "segment": r.get("segment"), "language": r.get("language"),
+                        "discount_pct": r.get("discount_pct"), "promo_code": r.get("promo_code"),
+                        "n_orders": r.get("n_orders"), "median_gap": r.get("median_gap"),
+                        "recency_days": r.get("recency_days"), "overdue": r.get("overdue"), "text": text,
+                        "segments": parts, "encoding": enc, "cost_uzs": r.get("sms_cost"), "status": r.get("sms_status")})
+    return _clean({"available": True, "run_id": s["run_id"], "restaurant": s.get("restaurant"), "as_of": s.get("as_of"),
+                   "simulated": bool(s.get("simulated", True)), "dry_run": bool(s.get("dry_run", True)),
+                   "lapsed": s.get("lapsed"), "control": s.get("control"), "rates": s.get("rates"),
+                   "results": s.get("results"), "truth": s.get("truth"), "discounts": s.get("discounts"),
+                   "budget_uzs": s.get("budget_uzs"), "planned_spend_uzs": s.get("planned_spend_uzs"),
+                   "window_days": s.get("window_days"), "samples": samples})
+
+
+def offers(campaigns_db: str) -> dict:
+    """Everything the walkthrough's analysis / offers / results steps show, in one read-only call."""
+    con = _ro(campaigns_db)
+    if con is None:
+        return {"available": False, "reason": "no campaign run yet"}
     try:
-        run = con.execute("SELECT run_id, summary FROM runs ORDER BY created_at DESC LIMIT 1").fetchone()
-        if not run:
-            return {"available": False, "reason": "no win-back run yet"}
-        summary = json.loads(run["summary"] or "{}")
-        rows = [json.loads(r["data"]) for r in con.execute("SELECT data FROM guests WHERE run_id=?", (run["run_id"],))]
+        q, w = quiet(con), winback(con)
     finally:
         con.close()
-    sms = [r for r in rows if r.get("arm1") == "sms"]
-    control = [r for r in rows if r.get("arm1") == "control"]
-    params = summary.get("params") or {}
-    brand = summary.get("restaurant") or "Restoran"
-    try:
-        until = (date.fromisoformat(summary.get("as_of")) + timedelta(days=int(params.get("window_days", 7)) - 1)
-                 ).strftime("%d.%m")
-    except (TypeError, ValueError):
-        until = ""
-    mod = _templates(messages_py or str(ROOT / "qayt" / "qayt" / "outreach" / "messages.py"))
-    by_lang: dict[str, int] = {}
-    for r in sms:
-        by_lang[r.get("language") or "?"] = by_lang.get(r.get("language") or "?", 0) + 1
-    out = []
-    for r in _pick(sms, n):
-        text = None
-        if mod is not None:
-            try:
-                text = mod.render("winback", r["language"], brand=brand, dish=r.get("fav_dish") or "Osh",
-                                  d=int(r["discount_pct"]), code=r["promo_code"], until=until)
-                text = scrub_phones(text)
-            except Exception:  # noqa: BLE001 - a template change must not break the page
-                text = None
-        parts, enc = segments(text) if text else (None, None)
-        out.append({
-            "guest_ref": r.get("guest_ref"), "segment": r.get("segment"), "language": r.get("language"),
-            "discount_pct": r.get("discount_pct"), "promo_code": r.get("promo_code"), "dish": r.get("fav_dish"),
-            "branch": r.get("home_branch"), "n_orders": r.get("n_orders"), "median_gap": r.get("median_gap"),
-            "recency_days": r.get("recency_days"), "overdue": r.get("overdue"), "text": text, "segments": parts,
-            "encoding": enc, "cost_uzs": r.get("sms_cost"), "status": r.get("sms_status"),
-            "dry_run": bool(r.get("sms_dry_run", True)),
-        })
-    w1 = summary.get("wave1") or {}
-    return {
-        "available": True, "run_id": run["run_id"], "restaurant": brand, "as_of": summary.get("as_of"),
-        "simulated": bool(summary.get("simulated", True)), "dry_run": bool(summary.get("dry_run", True)),
-        "sms_count": len(sms), "control_count": len(control), "by_language": by_lang,
-        "discounts": w1.get("discounts") or {}, "sms_cost_uzs": sum(int(r.get("sms_cost") or 0) for r in sms),
-        "planned_spend_uzs": w1.get("planned_spend_uzs"), "budget_uzs": w1.get("budget_uzs"), "samples": out,
-    }
+    return {"available": bool(q.get("available") or w.get("available")), "quiet": q, "winback": w}

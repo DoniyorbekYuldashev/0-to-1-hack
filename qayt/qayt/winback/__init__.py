@@ -1,5 +1,5 @@
-"""Win-back funnel: find lapsed guests by their own rhythm, SMS coupon wave with a control group, AI interview
-calls to non-responders, structured "why did you leave" insights, and a manager report.
+"""Win-back: find lapsed guests by their own rhythm, send an SMS with a unique promo code within budget, and measure
+it against a local and the 5% global control, per segment. (AI interview calls were removed in the Mindbox pivot.)
 
-Everything runs on simulator data in dry-run by default (see WINBACK.md at the repo root).
+Everything runs on simulator data in dry-run by default (see DEMO.md at the repo root).
 """

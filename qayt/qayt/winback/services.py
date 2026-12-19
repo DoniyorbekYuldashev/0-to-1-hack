@@ -1,5 +1,8 @@
-"""Start the sibling channel services (SMS 8701, call 8702) as child processes, with the env that wires them to
-Qayt: contact resolver (contract v1.1), call-result webhook (v1.2) and the restaurant's spoken name.
+"""Start the sibling SMS service (8701) as a child process, with the env that wires it to Qayt (contact resolver,
+contract v1.1).
+
+The call service (8702) spec stays for reference only: no Qayt command starts it since the Mindbox pivot removed the
+interview calls (../outreach_call is in the repo, unused).
 """
 from __future__ import annotations
 
@@ -50,7 +53,7 @@ def healthy(port: int) -> bool:
         return False
 
 
-def start(names=("sms", "call"), *, call_mode: str = "serve", ignore_hours: bool = False, quiet: bool = True,
+def start(names=("sms",), *, call_mode: str = "serve", ignore_hours: bool = False, quiet: bool = True,
           wait_s: float = 120.0, log=print) -> dict[str, subprocess.Popen]:
     """Start the services that are not already up. Returns the processes this call started."""
     started: dict[str, subprocess.Popen] = {}

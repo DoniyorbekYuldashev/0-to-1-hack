@@ -89,6 +89,13 @@ def launch(plan_id: str, approved_by: str = "owner", dry_run: bool | None = None
             cur.register("_ev", ev)
             cur.execute("INSERT INTO outreach_events SELECT * FROM _ev")
             cur.close()
+        # the shared weekly frequency cap counts these messages too (quiet hours / win-back read the same store)
+        from ..campaigns import store as cstore
+
+        sent_at = pd.Timestamp(p["send_at"]).isoformat()
+        cstore.record_contacts(campaign_id, "planner",
+                               [(e["guest_ref"], e["channel"], sent_at) for e in events
+                                if e["status"] in ("sent", "delivered", "queued")])
     return {"campaign_id": campaign_id, "dry_run": dry, "results": counts, "cost_uzs": cost,
             "approved_by": approved_by, "contacted": int((a.variant != "control").sum()),
             "control": int((a.variant == "control").sum())}

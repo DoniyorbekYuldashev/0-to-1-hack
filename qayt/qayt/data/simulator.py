@@ -80,6 +80,11 @@ NYE[9:24] = [0.2, 0.3, 0.6, 1.2, 1.4, 1.2, 1.1, 1.3, 1.9, 2.8, 3.6, 3.8, 3.4, 2.
 BAD_WEATHER_P = {1: 0.16, 2: 0.14, 3: 0.10, 4: 0.08, 5: 0.06, 6: 0.10, 7: 0.14, 8: 0.12,
                  9: 0.06, 10: 0.07, 11: 0.10, 12: 0.15}
 
+# Each guest's usual time of day (truth, saved to sim_truth_guests): a habit share of their orders falls in their own
+# daypart, the rest follows the restaurant's hourly profile. Daypart odds = the weekday profile's mass in each part, so
+# the restaurant's hourly curve is unchanged on average. Quiet-hour offers work best on guests whose habit fits the slot.
+DAYPARTS = {"morning": (9, 11), "lunch": (11, 15), "afternoon": (15, 18), "dinner": (18, 22), "late": (22, 24)}
+
 # Channel effect on uplift: reach (open/answer rate) x persuasion.
 CHANNEL_EFFECT = {"push": 0.55, "telegram": 0.80, "sms": 0.90, "call": 1.60}
 U_MAX = 0.16
@@ -353,6 +358,7 @@ def simulate(cfg: SimConfig | None = None) -> dict[str, pd.DataFrame]:
     for di in np.unique(d_all):
         m = d_all == di
         hours[m] = rng.choice(24, m.sum(), p=hour_profile((cfg.start + timedelta(days=int(di)))))
+    daypart, habit = _hour_habits(cfg, G, g_all, d_all, hours)
     branch = np.where(rng.random(n) < 0.88, home[g_all], rng.integers(0, len(BRANCHES), n))
     minutes = rng.integers(0, 60, n)
     base_ts = np.datetime64(cfg.start) + d_all.astype("timedelta64[D]")
@@ -456,9 +462,14 @@ def simulate(cfg: SimConfig | None = None) -> dict[str, pd.DataFrame]:
     menu_items = menu_df.drop(columns=["pop"]).assign(restaurant_id=RESTAURANT_ID, active=True)[
         ["item_id", "restaurant_id", "name", "category", "price_uzs", "cost_uzs", "active"]]
     today = cfg.end + timedelta(days=1)
-    stop_list = pd.DataFrame([
+    tomorrow = today + timedelta(days=1)
+    stop_list = pd.DataFrame([  # out-of-stock dishes: quiet-hour offers never push them
         {"branch_id": "b_yunusobod", "item_id": "m_norin", "day": today},
         {"branch_id": "b_mirzo", "item_id": "m_napoleon", "day": today},
+        {"branch_id": "b_chilonzor", "item_id": "m_shashlik", "day": today},
+        {"branch_id": "b_chilonzor", "item_id": "m_shashlik", "day": tomorrow},
+        {"branch_id": "b_chilonzor", "item_id": "m_somsa", "day": tomorrow},
+        {"branch_id": "b_yunusobod", "item_id": "m_manti", "day": tomorrow},
     ])
 
     campaigns = []
@@ -500,7 +511,9 @@ def simulate(cfg: SimConfig | None = None) -> dict[str, pd.DataFrame]:
     truth_cap = pd.DataFrame([{"branch_id": b, "true_capacity": caps[b]} for b in branch_ids])
     truth_guests = pd.DataFrame({"guest_ref": refs[seen_idx],
                                  "persona": np.array(pnames)[persona_idx[seen_idx]],
-                                 "price_sensitivity": price_sens[seen_idx], "churned": churned_now})
+                                 "price_sensitivity": price_sens[seen_idx], "churned": churned_now,
+                                 "daypart": np.array(list(DAYPARTS))[daypart[seen_idx]],
+                                 "habit": habit[seen_idx]})
 
     print(f"simulated {len(orders):,} orders, {len(guests):,} guests in {time.time() - t0:.1f}s")
     return {
@@ -510,6 +523,30 @@ def simulate(cfg: SimConfig | None = None) -> dict[str, pd.DataFrame]:
         "sim_truth_uplift": sim_truth, "sim_truth_capacity": truth_cap, "sim_truth_guests": truth_guests,
         "sim_truth_assign": pd.concat(truth_assign, ignore_index=True) if truth_assign else pd.DataFrame(),
     }
+
+
+def daypart_mass(prof: np.ndarray) -> np.ndarray:
+    return np.array([prof[a:b].sum() for a, b in DAYPARTS.values()])
+
+
+def _hour_habits(cfg: SimConfig, G: int, g_all: np.ndarray, d_all: np.ndarray, hours: np.ndarray):
+    """Give each guest a usual daypart and a habit strength, then re-draw a habit share of their order hours inside
+    that daypart. A separate random stream: every other simulated draw stays exactly as before."""
+    hrng = np.random.default_rng(cfg.seed + 7919)
+    mass = daypart_mass(WEEKDAY / WEEKDAY.sum())
+    daypart = hrng.choice(len(DAYPARTS), G, p=mass / mass.sum())
+    habit = hrng.beta(2.0, 2.0, G) * 0.8
+    redraw = hrng.random(len(g_all)) < habit[g_all]
+    parts = list(DAYPARTS.values())
+    for di in np.unique(d_all[redraw]):
+        prof = hour_profile(cfg.start + timedelta(days=int(di)))
+        m_day = redraw & (d_all == di)
+        for k, (a, b) in enumerate(parts):
+            idx = np.where(m_day & (daypart[g_all] == k))[0]
+            p = prof[a:b]
+            if len(idx) and p.sum() > 0:
+                hours[idx] = a + hrng.choice(b - a, len(idx), p=p / p.sum())
+    return daypart, habit
 
 
 def _baskets(rng, n, g_all, fav_main, d_all, start: date):
@@ -541,7 +578,7 @@ def _baskets(rng, n, g_all, fav_main, d_all, start: date):
 def write(tables: dict[str, pd.DataFrame], path=None) -> None:
     con = db.connect(path)
     extra = {"sim_truth_guests": "CREATE TABLE IF NOT EXISTS sim_truth_guests (guest_ref VARCHAR, persona VARCHAR,"
-                                 " price_sensitivity DOUBLE, churned BOOLEAN)",
+                                 " price_sensitivity DOUBLE, churned BOOLEAN, daypart VARCHAR, habit DOUBLE)",
              "sim_truth_assign": "CREATE TABLE IF NOT EXISTS sim_truth_assign (campaign_id VARCHAR, guest_ref VARCHAR,"
                                  " recency_days DOUBLE, price_sensitivity DOUBLE, churned BOOLEAN, p0_true DOUBLE)"}
     with db._lock:

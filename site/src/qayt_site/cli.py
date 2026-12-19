@@ -1,6 +1,7 @@
-"""qayt-site serve  -> the gateway alone (upstreams from SITE_*_URL; in Docker: 8700/8701/8702)
+"""qayt-site serve  -> the gateway alone (upstreams from SITE_*_URL; in Docker: 8700/8701)
 qayt-site stack  -> the whole public demo on this computer, isolated from your normal dev run:
-                    own data folder (site/var/stack), own ports (Qayt 8710, SMS 8711, call 8712), site on 8703.
+                    own data folder (site/var/stack), own ports (Qayt 8710, SMS 8711), site on 8703.
+                    On first start it runs one quiet-hours campaign and one win-back campaign (dry-run).
 """
 from __future__ import annotations
 
@@ -52,9 +53,9 @@ def stack(args) -> int:
     base = PROJECT_DIR / "var" / "stack"
     if args.fresh and base.exists():
         shutil.rmtree(base)
-    for d in ("qayt", "sms", "call", "logs"):
+    for d in ("qayt", "sms", "logs"):
         (base / d).mkdir(parents=True, exist_ok=True)
-    pq, ps, pc = args.port_base, args.port_base + 1, args.port_base + 2
+    pq, ps = args.port_base, args.port_base + 1
     q_url = f"http://127.0.0.1:{pq}"
     tok_file = base / "tokens.json"  # random local tokens, kept so a restarted piece still matches the others
     if not tok_file.exists():
@@ -66,13 +67,10 @@ def stack(args) -> int:
     env.update({
         "PYTHONIOENCODING": "utf-8",
         # forced, whatever the folders' own .env files say
-        "QAYT_DRY_RUN": "1", "SMS_DRY_RUN": "true", "CALL_DRY_RUN": "true", "CALL_TELEPHONY": "none",
+        "QAYT_DRY_RUN": "1", "SMS_DRY_RUN": "true",
         "QAYT_VAR_DIR": str(base / "qayt"), "QAYT_SMS_URL": f"http://127.0.0.1:{ps}",
-        "QAYT_CALL_URL": f"http://127.0.0.1:{pc}", "QAYT_INTERNAL_TOKEN": internal, "QAYT_OWNER_TOKEN": owner,
+        "QAYT_INTERNAL_TOKEN": internal, "QAYT_OWNER_TOKEN": owner,
         "SMS_DB_PATH": str(base / "sms" / "sms.sqlite3"), "SMS_CONTACT_RESOLVER_URL": resolver,
-        "CALL_DB_PATH": str(base / "call" / "call.sqlite3"), "CALL_CONTACT_RESOLVER_URL": resolver,
-        "CALL_RESULT_WEBHOOK_URL": f"{q_url}/internal/outreach_result", "CALL_QAYT_TOKEN": internal,
-        "CALL_RESTAURANT_NAMES": json.dumps({"demo_lazzat": "Lazzat", "demo-restaurant": "Demo Osh"}),
     })
     if not (base / "qayt" / "qayt.duckdb").exists():
         print("Simulator data for the stack (once, ~20 s)...")
@@ -80,8 +78,6 @@ def stack(args) -> int:
                        stdout=subprocess.DEVNULL)
     specs = {
         "sms": (ROOT / "outreach_sms", ["uv", "run", "qayt-sms", "serve", "--port", str(ps)], f"http://127.0.0.1:{ps}/health"),
-        "call": (ROOT / "outreach_call", ["uv", "run", "--extra", "free-tts", "qayt-call", "serve", "--port", str(pc),
-                                          "--ignore-hours"], f"http://127.0.0.1:{pc}/health"),
         "qayt": (ROOT / "qayt", ["uv", "run", "qayt", "web", "--port", str(pq)], f"{q_url}/api/health"),
     }
     procs: dict[str, subprocess.Popen] = {}
@@ -104,14 +100,17 @@ def stack(args) -> int:
                     raise SystemExit(f"{name} did not start within 240 s; see site/var/stack/logs/{name}.log")
                 time.sleep(0.5)
             print(f"  {name}: up")
-        report = httpx.get(f"{q_url}/api/winback/report", timeout=60).json()
-        if not report.get("run_id"):
-            print("Running the win-back funnel once (dry-run, ~15 s)...")
-            r = httpx.post(f"{q_url}/api/winback/run", json={}, headers={"x-owner-token": owner}, timeout=600)
-            r.raise_for_status()
+        hdr = {"x-owner-token": owner}
+        if not httpx.get(f"{q_url}/api/quiet", timeout=60).json().get("results"):
+            print("Running one quiet-hours campaign (tomorrow, dry-run, ~20 s)...")
+            httpx.post(f"{q_url}/api/quiet/run", json={"params": {"day": "tomorrow"}}, headers=hdr,
+                       timeout=600).raise_for_status()
+        if not httpx.get(f"{q_url}/api/winback/report", timeout=60).json().get("run_id"):
+            print("Running the win-back campaign once (dry-run, ~15 s)...")
+            httpx.post(f"{q_url}/api/winback/run", json={}, headers=hdr, timeout=600).raise_for_status()
         s = Settings.from_env()
-        s.qayt_url, s.sms_url, s.call_url = q_url, f"http://127.0.0.1:{ps}", f"http://127.0.0.1:{pc}"
-        s.winback_db = str(base / "qayt" / "winback.sqlite3")
+        s.qayt_url, s.sms_url = q_url, f"http://127.0.0.1:{ps}"
+        s.campaigns_db = str(base / "qayt" / "campaigns.sqlite3")
         s.port = args.port
         print(f"\n  Walkthrough:  http://localhost:{s.port}/\n  Admin:        http://localhost:{s.port}/admin"
               f"{'' if s.admin_token else '  (set SITE_ADMIN_TOKEN in site/.env to enable)'}\n  Ctrl+C stops everything.\n")
@@ -127,7 +126,7 @@ def main(argv: list[str] | None = None) -> int:
     sv = sub.add_parser("serve", help="run the walkthrough + read-only gateway")
     sv.add_argument("--host")
     sv.add_argument("--port", type=int)
-    st = sub.add_parser("stack", help="run the whole public demo locally (own data, ports 8710-8712 + 8703)")
+    st = sub.add_parser("stack", help="run the whole public demo locally (own data, ports 8710-8711 + 8703)")
     st.add_argument("--port", type=int, default=8703)
     st.add_argument("--port-base", type=int, default=8710)
     st.add_argument("--fresh", action="store_true", help="delete site/var/stack first (new simulator data)")

@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Qayt — bo‘sh soatlar</title>
+<style>
+.viz-root {
+  color-scheme: light;
+  --surface-0: #f6f6f4; --surface-1: #ffffff; --surface-2: #efefef;
+  --text-primary: #191919; --text-secondary: #666666; --grid: #e6e6e6;
+  --series-1: #257de0; --series-2: #f47230; --neutral: #a3a3a3;
+  --good: #0a7d24; --bad: #c8312f;
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) .viz-root {
+    color-scheme: dark;
+    --surface-0: #111111; --surface-1: #191919; --surface-2: #262626;
+    --text-primary: #efefef; --text-secondary: #9c9c9c; --grid: #2e2e2e;
+    --series-1: #338ced; --series-2: #e76624; --neutral: #6b6b6b;
+    --good: #3fbf5c; --bad: #eb6263;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+.viz-root { background: var(--surface-0); color: var(--text-primary); min-height: 100vh; padding: 20px 24px 48px; }
+header { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; margin-bottom: 16px; }
+header h1 { font-size: 22px; margin: 0; }
+header a { color: var(--series-1); text-decoration: none; font-size: 13px; }
+.badge { font-size: 12px; padding: 2px 8px; border-radius: 99px; background: var(--surface-2); color: var(--text-secondary); }
+.badge.sim { background: #fff1e8; color: #a0450f; }
+.card { background: var(--surface-1); border-radius: 12px; padding: 14px 16px; margin-bottom: 12px; }
+.card h2 { font-size: 15px; margin: 0 0 2px; }
+.desc { color: var(--text-secondary); font-size: 13px; margin: 0 0 10px; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin: 10px 0; }
+.tile { background: var(--surface-2); border-radius: 10px; padding: 10px 12px; }
+.tile .label { color: var(--text-secondary); font-size: 12.5px; }
+.tile .value { font-size: 24px; font-weight: 600; margin-top: 2px; }
+.tile .note { color: var(--text-secondary); font-size: 12px; }
+.controls { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; font-size: 13px; }
+.controls input, .controls select { font: inherit; padding: 3px 6px; border: 1px solid var(--grid); border-radius: 6px;
+  background: var(--surface-1); color: var(--text-primary); width: 110px; }
+.btn { font: inherit; font-size: 13px; border: 1px solid var(--series-1); background: var(--series-1); color: #fff;
+  padding: 4px 12px; border-radius: 8px; cursor: pointer; }
+table { border-collapse: collapse; width: 100%; font-size: 12.5px; }
+th, td { text-align: right; padding: 4px 6px; border-bottom: 1px solid var(--grid); }
+th:first-child, td:first-child { text-align: left; }
+th { color: var(--text-secondary); font-weight: 500; }
+.muted { color: var(--text-secondary); }
+.chart img { width: 100%; max-width: 980px; display: block; border-radius: 8px; }
+.iv { position: relative; height: 26px; margin: 4px 0; }
+.iv .bar { position: absolute; height: 2px; top: 12px; border-radius: 2px; }
+.iv .dot { position: absolute; width: 9px; height: 9px; border-radius: 50%; top: 8px; margin-left: -4.5px; }
+.iv .zero { position: absolute; top: 2px; bottom: 2px; width: 1px; background: var(--grid); }
+.iv .lab { position: absolute; left: 0; top: 4px; font-size: 12px; color: var(--text-secondary); }
+.pos { color: var(--good); } .neg { color: var(--bad); }
+.sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin: 0 4px 0 10px; vertical-align: -1px; }
+.charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
+.chart-card h3 { font-size: 13.5px; margin: 0 0 4px; }
+.chart-card svg { width: 100%; height: auto; display: block; }
+.msg { background: var(--surface-2); border-radius: 10px; padding: 8px 10px; margin: 6px 0; font-size: 13px; }
+.msg .meta { color: var(--text-secondary); font-size: 12px; margin-bottom: 2px; }
+pre.brief { white-space: pre-wrap; font: 13px/1.5 system-ui, sans-serif; margin: 0; }
+</style>
+</head>
+<body>
+<div class="viz-root">
+  <header>
+    <h1>Bo'sh soatlarni to'ldirish</h1>
+    <span class="muted">prognoz va oshxona sig'imi → chegirmaga sezgir mehmonlar → nazorat guruhiga nisbatan natija</span>
+    <span class="badge" id="mode"></span>
+    <a href="/">← Bosh sahifa</a><a href="/winback">Win-back →</a><a href="/proof">Isbot →</a>
+  </header>
+
+  <section class="card">
+    <h2>Ertalabki brif</h2>
+    <p class="desc" id="when"></p>
+    <pre class="brief" id="brief">yuklanmoqda…</pre>
+    <div class="tiles" id="plan-tiles"></div>
+  </section>
+
+  <section class="card">
+    <h2>Soatlik prognoz: oldin va keyin</h2>
+    <p class="desc">Har bir filial: prognoz qilingan buyurtmalar (kulrang), takliflardan keyin kutilgani (ko'k), oshxona
+      sig'imi (chiziq) va 85% chegarasi (nuqtali). Ajratilgan soatlar — taklif amal qiladigan bo'sh slot.
+      <span class="sw" style="background:var(--neutral)"></span>oldin<span class="sw" style="background:var(--series-1)"></span>keyin</p>
+    <div class="charts" id="charts"></div>
+  </section>
+
+  <section class="card">
+    <h2>Kimga va nima</h2>
+    <p class="desc">Filial hududidagi mehmonlar, odati slotga mos. Chegirmaga sezgirlik — uplift modeli (15% taklifdagi
+      o'sish minus taklifsiz): yuqori ≥4 pp, o'rta ≥2 pp, yo'q. Sezgir bo'lmagan yoki baribir buyurtma beradiganlarga
+      chegirma berilmaydi.</p>
+    <div id="who"></div>
+  </section>
+
+  <section class="card">
+    <h2>Taklif matnlari (ko'rsatiladi, yuborilmaydi)</h2>
+    <p class="desc">Kanal: push → Telegram → SMS (faqat boshqa kanal yo'q bo'lsa, 09:00–18:00). Haftasiga ≤2 xabar,
+      ≤1 SMS. Stop-listdagi taom hech qachon taklif qilinmaydi.</p>
+    <div id="msgs"></div>
+  </section>
+
+  <section class="card">
+    <h2>Natija: nazorat guruhlariga nisbatan</h2>
+    <p class="desc" id="res-desc"></p>
+    <div class="tiles" id="res-tiles"></div>
+    <div id="res-tables"></div>
+  </section>
+
+  <section class="card">
+    <h2>O'lchash qoidalari (Mindbox uslubi)</h2>
+    <div id="rules" class="desc"></div>
+  </section>
+</div>
+<script>
+const $ = s => document.querySelector(s);
+const fmt = n => (n == null ? "—" : Math.round(n).toLocaleString("ru-RU").replace(/,/g, " "));
+const mln = (x, sign = true) => x == null ? "—" : ((sign && x > 0 ? "+" : x < 0 ? "−" : "") +
+  (Math.abs(x) / 1e6).toFixed(1).replace(".", ",") + " mln");
+const pct = x => x == null ? "—" : (100 * x).toFixed(1).replace(".", ",") + "%";
+const pp = x => x == null ? "—" : ((x > 0 ? "+" : "") + x.toFixed(1).replace(".", ",") + " pp");
+const ci = (c, f = v => v.toFixed(1).replace(".", ",")) => c ? ` [95%: ${f(c[0])} … ${f(c[1])}]` : "";
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+const TIER = {high: "yuqori", medium: "o'rta", none: "yo'q"};
+const REASON = {not_discount_sensitive: "chegirmaga sezgir emas", would_order_anyway: "baribir buyurtma beradi",
+  does_not_pay: "foyda keltirmaydi", margin_floor: "marja chegarasi"};
+function tile(label, value, note) {
+  return `<div class="tile"><div class="label">${label}</div><div class="value">${value}</div>` +
+    (note ? `<div class="note">${note}</div>` : "") + "</div>";
+}
+function table(cols, rows) {
+  return "<table><thead><tr>" + cols.map(c => `<th>${c}</th>`).join("") + "</tr></thead><tbody>" +
+    rows.map(r => "<tr>" + r.map(v => `<td>${v}</td>`).join("") + "</tr>").join("") + "</tbody></table>";
+}
+function chart(b) {
+  const W = 360, H = 170, L = 26, R = 6, T = 8, B = 22, cv = b.curve;
+  const ymax = Math.max(...cv.map(c => Math.max(c.capacity, c.after, c.before))) * 1.05;
+  const bw = (W - L - R) / cv.length, y = v => T + (H - T - B) * (1 - v / ymax);
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(b.branch)}: hourly forecast before and after">`;
+  cv.forEach((c, i) => {
+    const x = L + i * bw;
+    if (c.in_slot) s += `<rect x="${x}" y="${T}" width="${bw}" height="${H - T - B}" fill="var(--series-1)" opacity="0.08"/>`;
+    s += `<rect x="${x + 1.5}" y="${y(c.before)}" width="${bw - 3}" height="${y(0) - y(c.before)}" rx="2" fill="var(--neutral)">` +
+         `<title>${c.hour}:00 — oldin ${c.before}, keyin ${c.after}, sig'im ${c.capacity}</title></rect>`;
+    if (c.after > c.before + 0.05)
+      s += `<rect x="${x + 1.5}" y="${y(c.after)}" width="${bw - 3}" height="${y(c.before) - y(c.after)}" rx="2" fill="var(--series-1)"/>`;
+    if (i % 2 === 0) s += `<text x="${x + bw / 2}" y="${H - 7}" font-size="9" text-anchor="middle" fill="var(--text-secondary)">${c.hour}</text>`;
+  });
+  const capPath = cv.map((c, i) => `${i ? "L" : "M"}${L + i * bw},${y(c.capacity)} h${bw}`).join(" ");
+  const tgtPath = cv.map((c, i) => `${i ? "L" : "M"}${L + i * bw},${y(0.85 * c.capacity)} h${bw}`).join(" ");
+  s += `<path d="${capPath}" fill="none" stroke="var(--text-secondary)" stroke-width="1.2"/>`;
+  s += `<path d="${tgtPath}" fill="none" stroke="var(--text-secondary)" stroke-width="1" stroke-dasharray="2 3"/>`;
+  s += `<text x="2" y="${y(ymax / 1.05) + 8}" font-size="9" fill="var(--text-secondary)">${Math.round(ymax / 1.05)}</text>`;
+  s += `<text x="2" y="${y(0)}" font-size="9" fill="var(--text-secondary)">0</text></svg>`;
+  return `<div class="chart-card"><h3>${esc(b.branch)} — ${esc(b.slot)}: ${Math.round(100 * b.util_before)}% → ` +
+    `${Math.round(100 * b.util_after)}% yuklama</h3>${s}<div class="muted" style="font-size:12px">${fmt(b.offers)} taklif · ` +
+    `kutilgan +${b.expected_incremental_orders.toFixed(0)} buyurtma · ${mln(b.expected_margin_uzs)} so'm marja` +
+    (b.stop_list && b.stop_list.length ? ` · stop-list: ${b.stop_list.map(esc).join(", ")}` : "") + "</div></div>";
+}
+async function load() {
+  const r = await fetch("/api/quiet").then(x => x.json());
+  const p = r.plan, s = r.results;
+  if (!p) { $("#brief").textContent = "Hali reja yo'q: `uv run qayt quiet`"; return; }
+  $("#mode").textContent = (s && s.simulated) || !s ? "simulyator · dry-run" : "dry-run";
+  $("#mode").className = "badge sim";
+  $("#when").textContent = `${p.restaurant}: ${p.day} (${p.when === "tomorrow" ? "ertaga" : "bugun"}), byudjet ${fmt(p.budget_uzs)} so'm, marja ≥${Math.round(100 * p.margin_floor_pct)}%`;
+  $("#brief").textContent = (r.plan_text || "").split("\n").slice(0, 1 + p.branches.filter(b => b.offers).length).join("\n");
+  const e = p.expected;
+  $("#plan-tiles").innerHTML = tile("Takliflar", fmt(e.offers), Object.entries(p.by_channel).map(([k, v]) => `${k} ${fmt(v)}`).join(" · ")) +
+    tile("Kutilgan qo'shimcha buyurtma", "+" + e.incremental_orders.toFixed(0), `slotda +${e.slot_orders.toFixed(0)}, ~${e.cannibalized_orders.toFixed(0)} boshqa soatdan`) +
+    tile("Kutilgan marja", mln(e.margin_uzs), `xarajat ${mln(e.spend_uzs, false)} so'm`) +
+    tile("Chegirmasiz qoldi", fmt(p.would_order_anyway), `~${mln(p.margin_saved_uzs, false)} so'm tejaldi`);
+  $("#charts").innerHTML = p.branches.filter(b => b.curve).map(chart).join("") +
+    Object.entries(p.blocked_branches || {}).map(([b, why]) => `<div class="muted">${esc(b)}: ${esc(why)}</div>`).join("");
+  const no = p.not_offered || {};
+  $("#who").innerHTML = table(["Sezgirlik", "Filial hududida", "Taklif oldi"], ["high", "medium", "none"].map(t =>
+      [TIER[t], fmt(p.by_tier[t]), fmt((p.offers_by_tier || {})[t] || 0)])) +
+    `<p class="desc" style="margin-top:8px">Taklif: ` + Object.entries(p.by_discount).map(([d, v]) => `−${d}% ${fmt(v)}`).join(", ") +
+    (p.by_offer.gift ? `, sovg'a taom ${fmt(p.by_offer.gift)}` : "") + `. Taklifsiz: ` +
+    Object.entries(no).map(([k, v]) => `${REASON[k] || k} ${fmt(v)}`).join(", ") + `.</p>`;
+  $("#msgs").innerHTML = (p.sample_offers || []).map(o => `<div class="msg"><div class="meta">${esc(o.guest_ref)} · ${esc(o.branch)} · ` +
+    `${esc(o.channel)} · sezgirlik ${TIER[o.tier]} (${o.sens_pp} pp) · ${esc(o.offer)}</div>${esc(o.message)}</div>`).join("");
+  const c = p.control;
+  $("#rules").innerHTML = `<p>Lokal nazorat: <b>${esc((r.plan_text || "").split("\n").find(l => l.startsWith("Nazorat:")) || "")}</b></p>` +
+    `<p>Global nazorat: mehmonlarning doimiy 5% i hech qanday Qayt kampaniyasini olmaydi — «Qayt topib berdi» hisoblagichi shunga nisbatan.</p>` +
+    `<p>Samara isbotlangach (95% oraliq noldan yuqori va mehmonlar soni quvvat formulasi talab qilganidan ko'p) lokal nazorat o'chiriladi; global nazorat o'lchashda davom etadi.</p>` +
+    `<p>Har bir hisobotda himoya: kampaniya buyurtmalari marjasi ≥ ${Math.round(100 * p.margin_floor_pct)}%.</p>`;
+  if (!s) { $("#res-desc").textContent = "Hali natija yo'q (reja tasdiqlanmagan)."; return; }
+  const loc = (s.results || {}).local || {}, gl = (s.results || {}).global, tr = s.truth;
+  $("#res-desc").textContent = `${s.simulated ? "Simulyator" : "Delever buyurtmalari"}: ${fmt(s.sent)} taklif (dry-run, hech narsa yuborilmadi), ` +
+    `lokal nazorat ${fmt(loc.control)}, global nazorat ${fmt(gl ? gl.global_control : null)}.`;
+  const io = loc.incremental_orders || {}, im = loc.incremental_margin_uzs || {}, gr = loc.guardrail || {};
+  $("#res-tiles").innerHTML = (loc.primary ? tile("Qo'shimcha buyurtma (kun)", (io.value > 0 ? "+" : "") + io.value.toFixed(0), ci(io.ci95, v => v.toFixed(0))) +
+      tile("Slotda qo'shimcha", "+" + loc.slot_orders_extra.value.toFixed(0), `kannibalizatsiya ${loc.cannibalized_orders.value.toFixed(0)} (boshqa soatdan ko'chgan)`) +
+      tile("Qo'shimcha marja", mln(im.value) , "chegirma va kanal xarajatidan keyin" + ci(im.ci95, v => (v / 1e6).toFixed(1))) +
+      tile("O'sish", pp(loc.uplift_pp), `${pct(loc.order_rate_treated)} vs nazorat ${pct(loc.order_rate_control)}`) : "") +
+    tile("Kampaniya buyurtmalari marjasi", pct(gr.margin_pct), `chegara ${Math.round(100 * (gr.floor_pct || 0))}% ${gr.ok ? "✅" : "⚠️"}`) +
+    (gl ? tile("Global 5% nazoratga nisbatan", (gl.incremental_orders.value > 0 ? "+" : "") + gl.incremental_orders.value.toFixed(0) + " buyurtma",
+      `n=${fmt(gl.targeted)} vs ${fmt(gl.global_control)} · keng oraliq` + ci(gl.incremental_orders.ci95, v => v.toFixed(0))) : "") +
+    (tr && tr.true_uplift_pp != null ? tile("Isbot: simulyator haqiqati", pp(tr.true_uplift_pp), `o'lchangan ${pp(tr.measured_uplift_pp)} · oraliq ichida: ${tr.true_inside_ci ? "ha ✅" : "yo'q"}`) : "");
+  const bt = (s.results || {}).by_tier || {}, bb = (s.results || {}).by_branch || {};
+  $("#res-tables").innerHTML = (Object.keys(bt).length ? "<h3 style='font-size:13.5px'>Sezgirlik bo'yicha</h3>" + table(["Sezgirlik", "Taklif", "Nazorat", "O'sish", "95% oraliq"],
+      Object.entries(bt).map(([t, x]) => [TIER[t], fmt(x.treated), fmt(x.control), pp(x.uplift_pp), ci(x.uplift_ci95_pp).replace(" [95%: ", "").replace("]", "")])) : "") +
+    (Object.keys(bb).length ? "<h3 style='font-size:13.5px'>Filiallar bo'yicha</h3>" + table(["Filial", "Taklif", "Nazorat", "O'sish", "Qo'shimcha buyurtma"],
+      Object.entries(bb).map(([b, x]) => [esc(b), fmt(x.treated), fmt(x.control), pp(x.uplift_pp), x.incremental_orders ? fmt(x.incremental_orders.value) : "—"])) : "");
+}
+load();
+</script>
+</body>
+</html>

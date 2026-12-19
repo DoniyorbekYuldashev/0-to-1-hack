@@ -39,8 +39,9 @@ Outreach is **dry-run** by default (`QAYT_DRY_RUN=1`): launches are logged, noth
 | Bring your own data (CSV/Parquet + column mapping) | `uv run qayt import-data --mapping qayt/adapters/byod_mapping.example.json --check` |
 | Agent eval: 15 owner questions (uz/ru) | `uv run qayt agent-eval` (offline), `--live` with Claude credentials |
 | Retrain | `uv run qayt train` |
-| **Win-back funnel** (lapsed → SMS coupon vs control → AI interview → "why guests left") | `uv run qayt winback` (see `../WINBACK.md`) |
-| SMS + call services + dashboard + voice demo | `uv run qayt up --ignore-hours` (report page: `/winback`) |
+| **Quiet-hours offers** (forecast vs capacity → quiet slot → discount-sensitive guests → offers vs local + 5% global control) | `uv run qayt quiet` (`--plan-only`, `--day today`; see `../DEMO.md`) |
+| **Win-back** (lapsed by rhythm → SMS with a unique promo code vs control) | `uv run qayt winback` |
+| SMS service + dashboard (`/quiet`, `/winback`, `/proof`) | `uv run qayt up` |
 | Tests | `uv run pytest` (~1 min, own temp database) |
 | Delever: list tools, propose mapping | `uv run qayt delever-discover` |
 | Delever: pull data | `uv run qayt delever-sync` (then `QAYT_SOURCE=delever`) |
@@ -61,7 +62,8 @@ Copy `.env.example` to `.env` and fill in what you need. Never commit `.env`.
 - **Telegram:** `TELEGRAM_BOT_TOKEN` from @BotFather. Send `/start` to the bot: the first chat becomes the owner
   (or set `TELEGRAM_OWNER_CHAT_ID`). Brief time: `QAYT_BRIEF_TIME=09:00` (Asia/Tashkent).
 - **Delever:** `DELEVER_MCP_KEY` (Bearer), `DELEVER_MCP_URL` (default `https://mcp.delever.uz/mcp`).
-- **Outreach services:** `QAYT_SMS_URL` (8701) and `QAYT_CALL_URL` (8702) from the sibling projects.
+- **Outreach services:** `QAYT_SMS_URL` (8701) from `../outreach_sms`. The call service (`../outreach_call`, 8702)
+  is kept in the repo but **unused** since the Mindbox pivot: no AI calls are made from any flow.
   `QAYT_INTERNAL_TOKEN` protects the contact resolver they call. `QAYT_DRY_RUN=0` turns real sending on.
 
 ## Claude Desktop (MCP)
@@ -90,7 +92,7 @@ Delever MCP / CSV / simulator ─► DuckDB ─► analytics ──────�
                                    │       capacity + quiet slots     │        approval gate        MCP (stdio/HTTP)
                                    │       uplift (S-learner)         │                             REST
                                    │       planner, experiments       │
-                                   └───────── approvals ◄──────────── owner ─► outreach (push, Telegram, SMS 8701, call 8702)
+                                   └───────── approvals ◄──────────── owner ─► outreach (push, Telegram, SMS 8701)
 ```
 
 - **Forecast:** hourly orders per branch, 7 days ahead, Uzbek holidays, Ramadan and iftar hour; ~10% daily WAPE.
@@ -98,9 +100,14 @@ Delever MCP / CSV / simulator ─► DuckDB ─► analytics ──────�
 - **Uplift:** who returns *because* of an offer, per discount and channel, learned from past randomized
   campaigns; recovers the simulator's hidden true uplift (tested).
 - **Planner:** profit = extra returns × margin − discounts given to guests who'd come anyway − channel cost;
-  margin floor, max discount, daily cap, one promo per guest per 7 days, SMS/calls only 09:00–18:00 with
-  consent, 10% control group always.
-- **Honest measurement:** net effect vs control with bootstrap CI; for old campaigns without control,
+  margin floor, max discount, daily cap, at most 2 messages and 1 SMS per guest per 7 days across campaigns,
+  sends only 09:00–18:00 with consent, push → Telegram → SMS cascade.
+- **Quiet hours:** per branch, tomorrow's hourly forecast vs kitchen capacity → the quiet 2–3 h slot → guests whose
+  habits fit the slot and who are discount-sensitive (uplift tiers high/medium/none) → a time-limited discount or
+  free dish under the margin floor and budget; a branch at capacity and stop-listed dishes are never pushed.
+- **Honest measurement (Mindbox-style):** a fixed 5% global control ("Qayt earned you" counter), a local control
+  per campaign (50/50 under 2,000 eligible, else 90/10, auto-off once proven), the margin guardrail on every report,
+  incremental orders, margin after discounts and cannibalization; older reports: net effect vs control with bootstrap CI; for old campaigns without control,
   the wasted discount on guests who would have come anyway.
 
 Personal data: guests are pseudonymous ids; phone numbers are fetched at send time from the resolver and never

@@ -1,4 +1,4 @@
-"""Private admin page (server-rendered, no scripts): visits, demo calls, pilot requests. Behind SITE_ADMIN_TOKEN."""
+"""Private admin page (server-rendered, no scripts): visits, steps viewed, pilot requests. Behind SITE_ADMIN_TOKEN."""
 from __future__ import annotations
 
 from html import escape
@@ -57,15 +57,15 @@ def render(stats: dict, pilots: list[dict], health: dict, s) -> str:
         (stats["pilots"], "pilot requests", True),
         (stats["visitor_days"], "unique visitors (per day, summed)", False),
         (stats["views"], "page views (bots excluded)", False),
-        (ev.get("demo_call_start", 0), "voice demo calls started", False),
-        (ev.get("demo_open", 0), "voice demo opened (full page)", False),
+        (ev.get("offers_more", 0), "offer samples expanded", False),
+        (ev.get("dashboard_open", 0), "dashboard opened", False),
         (stats.get("bot_views", 0), "bot / script views (not counted)", False),
     ]
     fig_html = "".join(f'<div><b class="{"hot" if hot else ""}">{int(n):,}</b><span>{escape(label)}</span></div>'
                        for n, label, hot in figs)
     days = "".join(
         f"<tr><td>{escape(d['day'])}</td><td class=n>{d['visitors']}</td><td class=n>{d['views']}</td>"
-        f"<td class=n>{d['events'].get('demo_call_start', 0)}</td><td class=n>{d['events'].get('step_view', 0)}</td>"
+        f"<td class=n>{d['events'].get('dashboard_open', 0)}</td><td class=n>{d['events'].get('step_view', 0)}</td>"
         f"<td class=n>{d['pilots']}</td></tr>" for d in reversed(stats["per_day"])) or \
         '<tr><td colspan="6">No visits yet.</td></tr>'
     paths = "".join(f"<tr><td>{escape(p['path'])}</td><td class=n>{p['visitors']}</td><td class=n>{p['views']}</td></tr>"
@@ -87,7 +87,7 @@ raw IPs are not stored. Languages: {langs}.</p>
 <form method="post" action="/admin/logout"><button>Log out</button></form></div>
 <h2>Pilot requests</h2><div class="scroll"><table><thead><tr><th>#</th><th>When (Tashkent)</th><th>Restaurant</th>
 <th>City</th><th>Branches</th><th>Contact</th><th>Lang</th></tr></thead><tbody>{pil}</tbody></table></div>
-<h2>Last 14 days</h2><div class="scroll"><table><thead><tr><th>Day</th><th>Visitors</th><th>Views</th><th>Demo calls</th>
+<h2>Last 14 days</h2><div class="scroll"><table><thead><tr><th>Day</th><th>Visitors</th><th>Views</th><th>Dashboard opens</th>
 <th>Step views</th><th>Pilots</th></tr></thead><tbody>{days}</tbody></table></div>
 <h2>Pages</h2><div class="scroll"><table><thead><tr><th>Path</th><th>Visitors</th><th>Views</th></tr></thead>
 <tbody>{paths}</tbody></table></div>
@@ -95,6 +95,6 @@ raw IPs are not stored. Languages: {langs}.</p>
 </table></div>
 <h2>Services</h2><div class="scroll"><table><thead><tr><th>Service</th><th>State</th><th>Mode</th></tr></thead>
 <tbody>{svc}</tbody></table></div>
-<p class="sub">Public mode: {"on" if s.public_mode else "off"} · demo code: {"set" if s.demo_code else "not set"} ·
-limits: {s.calls_per_hour} calls/hour per IP, {s.calls_concurrent_total} at once, {s.call_max_seconds}s per call.</p>
+<p class="sub">Public mode: {"on" if s.public_mode else "off"} · read-only gateway · limits: {s.api_per_min} API
+calls/min per IP, {s.pilot_per_hour} pilot requests/hour per IP.</p>
 """)

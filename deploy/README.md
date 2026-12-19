@@ -1,15 +1,15 @@
 # Deploy the Qayt public demo on your own server
 
 One command on an Ubuntu server gives you `https://<your subdomain>/` with the guided walkthrough, the read-only
-dashboard, the voice demo (Interview mode), the "Request a pilot" form and a private admin page with counts.
+dashboard (quiet hours, win-back, proof), the "Request a pilot" form and a private admin page with counts.
+The call service and the voice demo were removed in the Mindbox pivot (`outreach_call/` stays in the repo, unused).
 
 ```
 visitor ──HTTPS──> Caddy :443 (automatic Let's Encrypt certificate)
                      │
                      └──> site gateway :8703 ── walkthrough, pilot form, analytics, /admin
                               │  (read-only allow-list, per-IP limits)
-                              ├──> Qayt dashboard + funnel :8700   (only process that opens DuckDB)
-                              ├──> call service :8702   (voice demo, dry-run, nothing dialed)
+                              ├──> Qayt dashboard + campaigns :8700   (only process that opens DuckDB)
                               └──  SMS service :8701    (dry-run; not reachable from the web at all)
 ```
 
@@ -24,11 +24,10 @@ Replace `qayt.example.uz` with your subdomain and `203.0.113.10` with your serve
 
 | Rule | How |
 |---|---|
-| SMS, calls and Qayt outreach are dry-run | `QAYT_DRY_RUN=1`, `SMS_DRY_RUN=true`, `CALL_DRY_RUN=true`, `CALL_TELEPHONY=none` are set in `docker-compose.yml` for every app container and override `.env` |
-| Nothing can be triggered from the web | the site gateway forwards only GET pages and Qayt's read-only `/api/*`; never `POST` (approvals, funnel runs, "we fixed it" sends), `/internal/*`, `/mcp`, the call service's `/send` `/events` `/opt_out`, or the SMS service |
-| The voice demo refuses to run if the call service is not in dry-run | checked by the gateway before every call (cached at most 15 s) |
-| Paid APIs (Claude, speech) can't be drained | per-IP limits: 6 demo calls per hour, 1 at a time, 4 at once in total, 240 s per call, 25 MB of audio per call, 120 API requests per minute; optional demo access code (`SITE_DEMO_CODE`) |
-| No phone numbers | the pilot form takes a Telegram username or email only and rejects phone numbers; SMS samples are re-checked |
+| SMS and Qayt outreach are dry-run | `QAYT_DRY_RUN=1`, `SMS_DRY_RUN=true` are set in `docker-compose.yml` for every app container and override `.env` |
+| Nothing can be triggered from the web | the site gateway forwards only GET pages and Qayt's read-only `/api/*`; never `POST` (approvals, quiet-hours and win-back runs), `/internal/*`, `/mcp`, or the SMS service |
+| Nothing paid is reachable from the web | the walkthrough reads stored campaign runs only; per-IP limits: 120 API requests per minute, pilot sign-ups per hour |
+| No phone numbers | the pilot form takes a Telegram username or email only and rejects phone numbers; offer texts are re-checked |
 | Secrets | only in `deploy/.env` on the server (never in git, never in the image) |
 | No third-party trackers | visits are counted by the site itself; raw IPs are not stored (daily salted hash) |
 
@@ -130,12 +129,11 @@ nano .env
 | Name | Value |
 |---|---|
 | `QAYT_DOMAIN` | your subdomain, e.g. `qayt.example.uz` (no `https://`) |
-| `ANTHROPIC_API_KEY` | a Developer API key from the Claude Console (platform.claude.com → API keys). The laptop's `ant auth login` does not carry over to a server. Empty = the offline keyword extractor; the demo still works |
+| `ANTHROPIC_API_KEY` | a Developer API key from the Claude Console (platform.claude.com → API keys). The laptop's `ant auth login` does not carry over to a server. Empty = rule-based agent answers; the demo still works |
 | `SITE_ADMIN_TOKEN` | random string 1 (your password for `/admin`) |
 | `SITE_SECRET` | random string 2 |
 | `QAYT_INTERNAL_TOKEN` | random string 3 |
 | `QAYT_OWNER_TOKEN` | random string 4 |
-| `SITE_DEMO_CODE` | optional; random string 5 or a short word to give out in the pitch. Empty = open demo |
 
 Everything else can stay as it is. Save with `Ctrl+O`, `Enter`, exit with `Ctrl+X`. Check the file is not world-readable:
 
@@ -187,10 +185,10 @@ curl.exe -sI https://qayt.example.uz/
 ```
 
 `HTTP/1.1 200` (or `HTTP/2 200`) means it is live. Open `https://qayt.example.uz/` in the browser and go through
-the six steps; in step 4 press **Call me** (allow the microphone, or pick **Keyboard only**).
+the five steps (problem → analysis → offers → results → proof).
 
 Private counts: `https://qayt.example.uz/admin` → paste `SITE_ADMIN_TOKEN`. It shows pilot requests (with a CSV
-download), visitors per day, page views, demo calls and the services' dry-run state.
+download), visitors per day, page views, dashboard opens and the services' dry-run state.
 
 ## 7. Everyday commands
 
@@ -198,7 +196,7 @@ All **[server SSH]**, from `~/qayt/deploy`:
 
 | What | Command |
 |---|---|
-| Logs of one service | `docker compose logs -f --tail 100 site` (or `qayt`, `call`, `sms`, `caddy`) |
+| Logs of one service | `docker compose logs -f --tail 100 site` (or `qayt`, `sms`, `caddy`) |
 | Restart everything | `docker compose restart` |
 | Stop | `docker compose down` (data stays in the volumes) |
 | Run the funnel again | `docker compose exec qayt /app/deploy/qayt-entrypoint.sh run-funnel` |
@@ -234,36 +232,13 @@ previous commit; to put the code folder there as well: `git checkout <that commi
 Start from scratch (deletes all demo data, pilot requests and analytics; make a backup first):
 `docker compose down -v && docker compose up -d --build`.
 
-## 10. Later: your own Uzbek Whisper STT
-
-The voice demo uses the browser's speech recognition or the keyboard today (the server has no GPU). When your
-Whisper service runs somewhere with a GPU, put its address in `.env` and restart the call service:
-
-```
-UZ_STT_URL=https://stt.your-domain.uz/transcribe
-UZ_STT_TOKEN=<your token>
-```
-
-**[server SSH]**
-
-```bash
-docker compose up -d call
-```
-
-The call service then uses it first (`CALL_STT_PROVIDERS=own,elevenlabs,azure`). The request format is in
-`outreach_call/tools/uz_stt_server.py`. Better voices: `AZURE_SPEECH_KEY` + `AZURE_SPEECH_REGION` or
-`ELEVENLABS_API_KEY` (otherwise the free Edge voices are used).
-
 ## Troubleshooting
 
 | Symptom | Fix |
 |---|---|
 | Browser says the certificate is invalid / Caddy logs `challenge failed` | DNS does not point to the server yet (step 1), Cloudflare proxy is on (use DNS only), or ports 80/443 are closed (step 3) |
-| Microphone does not work in step 4 | the page must be opened over `https://`; allow the microphone in the browser; or pick **Keyboard only** |
-| Step 4 says "voice demo is offline" | `docker compose logs call`; then `docker compose restart call` |
-| Step 4 says "demo limit reached" | a whole room shares one IP: raise `SITE_CALLS_PER_HOUR` in `.env`, then `docker compose up -d site` |
-| Step 3 shows no SMS | the funnel has not run yet: wait for `[qayt] funnel done` or run it (section 7) |
-| Insight card says "keywords (offline)" | `ANTHROPIC_API_KEY` is empty or wrong; set it and run `docker compose up -d call qayt` |
+| Step 3 shows no offers | the campaigns have not run yet: wait for `[qayt] funnel done` or run them (section 7) |
+| Walkthrough shows a whole room as one visitor and returns 429 | a room shares one IP: raise `SITE_API_PER_MIN` in `.env`, then `docker compose up -d site` |
 | `docker compose up` says `set QAYT_DOMAIN` | `.env` is missing or `QAYT_DOMAIN` is empty (step 5) |
 | Telegram bot answers twice or not at all | the same `TELEGRAM_BOT_TOKEN` runs on the laptop too; run it in one place only |
 | Server runs out of memory | the stack needs about 1.5 GB RAM; add swap: `sudo fallocate -l 2G /swapfile && sudo chmod 600 /swapfile && sudo mkswap /swapfile && sudo swapon /swapfile` |
@@ -272,10 +247,10 @@ The call service then uses it first (`CALL_STT_PROVIDERS=own,elevenlabs,azure`).
 
 | File | What |
 |---|---|
-| `docker-compose.yml` | the stack: qayt, sms, call, site (sharing one network namespace) and Caddy |
+| `docker-compose.yml` | the stack: qayt, sms, site (sharing one network namespace) and Caddy |
 | `Caddyfile` | HTTPS for `QAYT_DOMAIN`, security headers, everything to the site gateway |
 | `Dockerfile` | one image with the four Python projects, each with its own locked environment |
 | `Dockerfile.dockerignore` | keeps `.env` files, local data and caches out of the image |
-| `qayt-entrypoint.sh` | first-start data generation and funnel run; the only DuckDB writer |
+| `qayt-entrypoint.sh` | first-start data generation, quiet-hours and win-back runs; the only DuckDB writer |
 | `.env.example` | names of all settings; copy to `.env` on the server |
 | `update.sh`, `rollback.sh`, `backup.sh` | update with one-step rollback, data backup |

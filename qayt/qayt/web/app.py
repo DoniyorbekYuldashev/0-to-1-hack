@@ -175,11 +175,15 @@ async def resolve_contact_api(request: Request, body: dict = Body(...), x_qayt_t
     return {"phone": res["phone"]}
 
 
-# ---------------------------------------------------------------- win-back funnel ("why guests left")
+# ---------------------------------------------------------------- win-back (SMS vs control groups)
 
 @app.get("/winback")
 async def winback_page():
     return FileResponse(STATIC / "winback.html")
+
+
+def _json(x) -> JSONResponse:
+    return JSONResponse(content=json.loads(json.dumps(x, ensure_ascii=False, default=str)))
 
 
 @app.get("/api/winback/report")
@@ -190,7 +194,7 @@ async def winback_report_api():
         rep = report.build()
         return {**rep, "text": report.text(rep)}
 
-    return JSONResponse(content=json.loads(json.dumps(await _run(work), ensure_ascii=False, default=str)))
+    return _json(await _run(work))
 
 
 @app.post("/api/winback/run")
@@ -200,8 +204,7 @@ async def winback_run_api(params: dict = Body(default_factory=dict), x_owner_tok
     from ..winback import report
     from ..winback.funnel import FunnelParams, run
 
-    known = set(FunnelParams.__dataclass_fields__)
-    p = FunnelParams(**{k: v for k, v in params.items() if k in known})
+    p = FunnelParams.from_dict(params)
     p.dry_run = p.dry_run or env("QAYT_DRY_RUN", "1") != "0"
 
     def work():
@@ -209,55 +212,62 @@ async def winback_run_api(params: dict = Body(default_factory=dict), x_owner_tok
         rep = report.build(summary.get("run_id"))
         return {"summary": summary, "text": report.text(rep)}
 
-    return JSONResponse(content=json.loads(json.dumps(await _run(work), ensure_ascii=False, default=str)))
+    return _json(await _run(work))
 
 
-@app.post("/api/winback/fix")
-async def winback_fix_api(body: dict = Body(...), x_owner_token: str | None = Header(default=None)):
-    """Closed loop: the manager marks a problem fixed. send=false previews the arms and SMS texts; send=true sends
-    "we fixed it" + offer (A) / offer only (B) / nothing (C) through the SMS service. Dry-run unless QAYT_DRY_RUN=0
-    and the body says dry_run=false."""
-    _owner(x_owner_token)
-    from ..winback import fixloop
+# ---------------------------------------------------------------- quiet hours ("fill the quiet hours")
 
-    dry = env("QAYT_DRY_RUN", "1") != "0" or body.get("dry_run", True) is not False
+@app.get("/quiet")
+async def quiet_page():
+    return FileResponse(STATIC / "quiet.html")
+
+
+@app.get("/api/quiet")
+async def quiet_api():
+    """The latest quiet-hours plan (public part) and the latest results, for the dashboard."""
+    from ..campaigns import measure
+    from ..campaigns import store as cstore
+    from ..quiet import report as qreport
+    from ..quiet.plan import KIND, latest_public
 
     def work():
-        return fixloop.mark_fixed(str(body.get("reason") or ""), str(body.get("note") or ""),
-                                  discount_pct=int(body.get("discount_pct") or 15), send=bool(body.get("send")),
-                                  dry_run=dry)
+        p = latest_public()
+        run = cstore.latest(KIND)
+        s = (run or {}).get("summary")
+        return {"plan": p, "plan_text": qreport.plan_text(p) if p else None,
+                "results": measure.public(s) if s else None, "results_text": qreport.results_text(s) if s else None}
 
-    try:
-        out = await _run(work)
-    except ValueError as e:
-        raise HTTPException(400, str(e)) from e
-    return JSONResponse(content=json.loads(json.dumps(out, ensure_ascii=False, default=str)))
+    return _json(await _run(work))
 
 
-@app.post("/internal/outreach_result")
-async def outreach_result_api(request: Request, body: dict = Body(...), x_qayt_token: str | None = Header(default=None)):
-    """Contract v1.2: a channel posts a finished Result (e.g. an interview call with its insight). Localhost only.
+@app.post("/api/quiet/run")
+async def quiet_run_api(body: dict = Body(default_factory=dict), x_owner_token: str | None = Header(default=None)):
+    """Plan (and unless plan_only, send in dry-run and measure) quiet-hours offers inside this process."""
+    _owner(x_owner_token)
+    from ..campaigns import measure
+    from ..quiet import report as qreport
+    from ..quiet.plan import QuietParams, plan, public
+    from ..quiet.run import launch
 
-    Stores the insight by guest_ref only (no transcript, no phone). Same token rule as the contact resolver.
-    """
-    if request.client and request.client.host not in ("127.0.0.1", "::1", "localhost"):
-        raise HTTPException(403, "local only")
-    expected = env("QAYT_INTERNAL_TOKEN")
-    given = x_qayt_token or request.query_params.get("token")
-    if expected and not (given and hmac.compare_digest(given, expected)):
-        raise HTTPException(401, "token required")
-    from ..winback import store
+    known = set(QuietParams.__dataclass_fields__)
+    prm = {k: v for k, v in (body.get("params") or {}).items() if k in known}
+    if prm.get("branches"):
+        prm["branches"] = tuple(prm["branches"])
+    qp = QuietParams(**prm)
 
-    guest_ref = str(body.get("guest_ref") or "")
-    insight = body.get("insight")
-    if not guest_ref or not isinstance(insight, dict):
-        return {"ok": True, "stored": False}
-    run = store.latest_run()
-    in_run = bool(run and body.get("campaign_id") and body.get("campaign_id") == run["campaign_id"])
-    iid = await _run(store.add_insight, insight, guest_ref=guest_ref, origin="funnel" if in_run else "live",
-                     run_id=run["run_id"] if in_run else None, request_id=body.get("request_id"),
-                     campaign_id=body.get("campaign_id"))
-    return {"ok": True, "stored": True, "insight_id": iid}
+    def work():
+        p = plan(qp)
+        if "error" in p:
+            return {"error": p["error"], "text": p["error"]}
+        text = qreport.plan_text(p)
+        out = {"plan": public(p)}
+        if not body.get("plan_only"):
+            s = launch(p, dry_run=True if env("QAYT_DRY_RUN", "1") != "0" else None, log=lambda *_: None)
+            out["results"] = measure.public(s)
+            text += "\n\n" + qreport.results_text(s)
+        return out | {"text": text}
+
+    return _json(await _run(work))
 
 
 # proof layer: /proof page ("Can we prove it at your size?" card, out-of-sample validation chart)

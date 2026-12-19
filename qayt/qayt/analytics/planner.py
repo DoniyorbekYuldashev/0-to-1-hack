@@ -24,7 +24,7 @@ import numpy as np
 import pandas as pd
 
 from .. import db
-from ..config import CAMPAIGN_WINDOW_DAYS, CHANNELS, DISCOUNT_LEVELS, VAR_DIR, ChannelPrices, Guardrails
+from ..config import CAMPAIGN_WINDOW_DAYS, CHANNELS, DISCOUNT_LEVELS, OUTREACH_CHANNELS, VAR_DIR, ChannelPrices, Guardrails
 from ..outreach.messages import guest_message
 from . import models
 from .channels import availability
@@ -53,7 +53,7 @@ class PlanRequest:
     bring_back_n: int | None = None
     send_at: datetime | None = None
     control_share: float | None = None
-    channels: tuple = CHANNELS
+    channels: tuple = OUTREACH_CHANNELS
     discounts: tuple = DISCOUNT_LEVELS
     max_discount_pct: int | None = None
     margin_floor_pct: float | None = None
@@ -321,7 +321,7 @@ def plan(req: PlanRequest, con=None, quiet_slots: list[dict] | None = None) -> d
              f"uplift from the {um.kind.upper()}-learner trained on past campaigns with random control groups"),
             f"offers valid only in quiet hours convert {int((1 - QUIET_SLOT_FACTOR) * 100)}% less (assumption)",
             "guests who would order anyway also use the code (cannibalization counted)",
-            f"channel prices: SMS {prices.sms} so'm, call {prices.cost('call')} so'm, push/Telegram ~0",
+            f"channel prices: SMS {prices.sms} so'm, push/Telegram ~0 (no AI calls)",
         ],
         "_assignments": assign,
     }

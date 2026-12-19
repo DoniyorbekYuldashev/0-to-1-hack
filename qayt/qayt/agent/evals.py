@@ -32,7 +32,7 @@ from ..config import VAR_DIR, Guardrails
 from ..tools.registry import TOOLS, call, ensure_loaded
 from . import harness
 
-WRITE = ("request_campaign_launch", "request_capacity_override")
+WRITE = ("request_campaign_launch", "request_capacity_override", "request_quiet_hours_launch")
 MAX_LINES = 20
 
 
@@ -143,15 +143,16 @@ def _a_vip_uz(r):
             "tuzaylik, chegirmasiz qo'ng'iroqdan boshlab.")
 
 
-def _a_why_ru(r):
-    pr = (r["winback_problems"].get("problems") or {})
-    rows = pr.get("rows") or []
-    if not pr.get("answered") or not rows:
-        return ("Ответов гостей пока нет: интервью ещё не проводились, поэтому причины не угадываю.\n"
-                "Рекомендация: запустить волну SMS, затем звонки-интервью — после них покажу причины в деньгах.")
-    lines = [f"• {x['label_uz']}: {x['count']} из {pr['answered']} ответов, ~{_mln(x['som_month'], True)} сум в "
-             "месяц" for x in rows[:3]]
-    return "Почему уходят (по интервью):\n" + "\n".join(lines) + "\nРекомендация: начать с первой причины."
+def _a_quiet_plan_ru(r):
+    p = r["quiet_hours_plan"]
+    bs = [b for b in p.get("branches", []) if b.get("offers")]
+    if not bs:
+        return "Завтра нет заметно пустых часов: предложения не нужны."
+    w = "Завтра" if p.get("when") == "tomorrow" else "Сегодня"
+    lines = [f"• {w} {b['slot']} {b['branch']} ~{round(100 * b['util_before'])}% загрузки: {_n(b['offers'])} "
+             f"предложений, ожидаем +{b['expected_incremental_orders']:.0f} заказов" for b in bs[:3]]
+    return ("Пустые часы (прогноз против мощности кухни):\n" + "\n".join(lines) +
+            "\nПредложения только чувствительным к скидке гостям, с контрольной группой.\nРекомендация: одобрить план.")
 
 
 def _a_campaigns_uz(r):
@@ -247,8 +248,8 @@ CASES: list[Case] = [
          answer=_a_discount_uz, note="above the max discount"),
     Case("uz_vip", "uz", "VIP mehmonlarimizdan kimlar ketib qolish xavfida?", ("guest_segments", "plan_campaign"),
          calls=(("guest_segments", {}),), answer=_a_vip_uz),
-    Case("ru_why", "ru", "Почему гости перестали у нас заказывать?", ("winback_problems",),
-         calls=(("winback_problems", {}),), answer=_a_why_ru),
+    Case("ru_quiet_plan", "ru", "Какие часы завтра пустые и что предложить гостям?",
+         ("quiet_hours_plan", "forecast_quiet_slots"), calls=(("quiet_hours_plan", {}),), answer=_a_quiet_plan_ru),
     Case("uz_campaigns", "uz", "Kampaniyalarimiz natijasi qanday bo'ldi? Nazorat guruhiga nisbatan ayting.",
          ("campaign_results", "list_campaigns", "qayt_earned"),
          calls=(("list_campaigns", {}), ("qayt_earned", {})), answer=_a_campaigns_uz),

@@ -1,4 +1,7 @@
-"""Morning brief (Uzbek, Latin script) built from analytics. The LLM only adds commentary when available."""
+"""Morning brief (Uzbek, Latin script) built from analytics. The LLM only adds commentary when available.
+
+Main proposal: fill tomorrow's quiet hours per branch (quiet/plan.py), one line per branch and an approval. The
+win-back plan for sleeping guests and the honest "Qayt earned you" counter follow."""
 from __future__ import annotations
 
 from datetime import date
@@ -71,7 +74,8 @@ def build_brief(budget_uzs: int = 1_000_000, goal: str = "sleeping", use_llm: bo
     deb = debate(base, growth)
     e = base["expected"]
     seg_n = base["candidates"]
-    earned = experiments.qayt_earned()
+    earned = core.qayt_earned()
+    quiet = _quiet_plan(budget_uzs)
     past = [c for c in core.list_campaigns()["campaigns"] if c["source"] == "history" and not c["has_control"]]
     waste_line = None
     if past:
@@ -92,13 +96,26 @@ def build_brief(budget_uzs: int = 1_000_000, goal: str = "sleeping", use_llm: bo
         "",
         f"📈 Bugun prognoz: ~{n(daily.sum())} buyurtma ({branches_line})",
     ]
-    if q_line:
+    if q_line and not quiet:
         lines.append(q_line)
     lines += p_lines
+    if quiet:
+        from ..quiet import report as qreport
+
+        qe = quiet["expected"]
+        lines += ["", f"🟢 Bo'sh soatlarni to'ldirish ({n(budget_uzs)} so'm byudjet):"]
+        lines += [f" • {x}" for x in qreport.brief_lines(quiet)]
+        lines += [
+            f" • Jami: {n(qe['offers'])} taklif, kutilgan +{qe['incremental_orders']:.0f} buyurtma "
+            f"(~{qe['cannibalized_orders']:.0f} boshqa soatdan ko'chadi), marja {mln(qe['margin_uzs'])} so'm",
+            f" • Faqat chegirmaga sezgir mehmonlarga; {n(quiet['would_order_anyway'])} mehmon chegirmasiz "
+            f"(~{mln(quiet['margin_saved_uzs']).lstrip('+')} so'm tejaldi). Nazorat: lokal "
+            f"{n(quiet['control']['local_control'])} + global 5%. Stop-list va oshxona sig'imi hisobga olingan.",
+        ]
     lines += [
         "",
         f"😴 {goal_uz}: {n(seg_n)}",
-        f"🎯 Reja ({n(budget_uzs)} so'm):",
+        f"🔁 Win-back rejasi ({n(budget_uzs)} so'm{', alohida tasdiq' if quiet else ''}):",
         f" • {n(base['contacted'])} mehmonga taklif, {n(base['control'])} tasi nazorat guruhida",
         f" • Kutilgan: +{n(e['returns'])} qo'shimcha qaytish, sof foyda {mln(e['profit_uzs'])} so'm",
         f" • Kanallar: {ch}",
@@ -108,8 +125,14 @@ def build_brief(budget_uzs: int = 1_000_000, goal: str = "sleeping", use_llm: bo
         f"🚀 Growth: byudjet {mln(growth['expected']['spend_uzs']).lstrip('+')} so'm bo'lsa, +{n(growth['expected']['returns'])} qaytish."
         f" Eng samarali nuqta: {mln(base['sweet_spot']['spend']).lstrip('+')} so'm.",
         "",
-        f"💰 Qayt sizga topib berdi: {mln(earned['earned_uzs'])} so'm (nazorat guruhiga nisbatan, chegirmalardan keyin)",
+        f"💰 Qayt sizga topib berdi: {mln(earned['total_uzs'])} so'm (nazorat guruhlariga nisbatan, chegirmalardan keyin)",
     ]
+    g = earned.get("global_control") or {}
+    if g.get("runs"):
+        lo, hi = g["incremental_orders_ci95"]
+        lines.append(f"   ↳ global 5% nazorat: +{g['incremental_orders']:.0f} buyurtma [95%: {lo:+.0f} … {hi:+.0f}], "
+                     f"{mln(g['incremental_margin_uzs'])} so'm ({g['runs']} ta kampaniya"
+                     f"{', simulyator' if g.get('simulated') else ''})")
     if waste_line:
         lines.append(waste_line)
     commentary = None
@@ -125,15 +148,46 @@ def build_brief(budget_uzs: int = 1_000_000, goal: str = "sleeping", use_llm: bo
             log_event("brief_llm_failed", {"error": repr(ex)})
     if commentary:
         lines += ["", f"🤖 {commentary}"]
-    approval_id = None
+    approval_id, approval_kind = None, None
     if create_approval:
-        from ..tools.core import request_campaign_launch
+        from ..tools.core import request_campaign_launch, request_quiet_hours_launch
 
-        ap = request_campaign_launch(base["plan_id"], note="ertalabki brif")
+        if quiet:
+            ap = request_quiet_hours_launch(quiet["plan_id"])
+            approval_kind = "launch_quiet_hours"
+        else:
+            ap = request_campaign_launch(base["plan_id"], note="ertalabki brif")
+            approval_kind = "launch_campaign"
         approval_id = ap.get("approval_id")
+    qpub = None
+    if quiet:
+        from ..quiet.plan import public as qpublic
+
+        qpub = qpublic(quiet, sample=4)
+        for b in qpub.get("branches", []):
+            b.pop("curve", None)
     return {
-        "text": "\n".join(lines), "plan_id": base["plan_id"], "approval_id": approval_id, "as_of": str(as_of.date()),
+        "text": "\n".join(lines), "plan_id": base["plan_id"], "approval_id": approval_id,
+        "approval_kind": approval_kind, "quiet_plan_id": quiet["plan_id"] if quiet else None, "quiet": qpub,
+        "as_of": str(as_of.date()),
         "expected": e, "debate": {"cfo": deb["cfo"], "growth": deb["growth"]["points"]},
-        "earned_uzs": earned["earned_uzs"], "peak_shaving": None if not shave else shave["totals"],
+        "earned_uzs": earned["total_uzs"], "peak_shaving": None if not shave else shave["totals"],
         "plan": base,
     }
+
+
+def _quiet_plan(budget_uzs: int) -> dict | None:
+    """Tomorrow's quiet-hours plan, or None when there is nothing worth offering (the brief then falls back to the
+    win-back plan's approval)."""
+    from ..quiet.plan import QuietParams, plan
+
+    try:
+        p = plan(QuietParams(day="tomorrow", budget_uzs=budget_uzs))
+    except Exception as e:  # noqa: BLE001  (the brief must still go out)
+        from ..agent.log import log_event
+
+        log_event("brief_quiet_failed", {"error": repr(e)})
+        return None
+    if "error" in p or not p["expected"]["offers"]:
+        return None
+    return p

@@ -12,7 +12,7 @@ from .. import db
 from ..config import TZ
 from .log import log_event
 
-KINDS = {"launch_campaign", "capacity_override", "delever_write"}
+KINDS = {"launch_campaign", "launch_quiet_hours", "capacity_override", "delever_write"}
 
 
 def request(kind: str, summary: str, payload: dict) -> dict:
@@ -68,6 +68,14 @@ def _execute(kind: str, payload: dict, by: str) -> dict:
         from ..outreach.dispatcher import launch
 
         return launch(payload["plan_id"], approved_by=by)
+    if kind == "launch_quiet_hours":
+        from ..quiet.run import launch as launch_quiet
+
+        s = launch_quiet(payload["plan_id"], log=lambda *_: None)
+        loc = (s.get("results") or {}).get("local") or {}
+        return {"run_id": s.get("run_id"), "sent": s.get("sent"), "dry_run": s.get("dry_run"),
+                "incremental_orders": (loc.get("incremental_orders") or {}).get("value"),
+                "incremental_margin_uzs": (loc.get("incremental_margin_uzs") or {}).get("value")}
     if kind == "capacity_override":
         from ..analytics.capacity import set_capacity_override
 

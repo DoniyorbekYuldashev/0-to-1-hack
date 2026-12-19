@@ -7,34 +7,32 @@ from fastapi.testclient import TestClient
 
 from qayt_site import demo_data
 from qayt_site.app import create_app, validate_pilot
-from qayt_site.config import ROOT, Settings
-from qayt_site.proxy import rewrite_demo_config, rewrite_html, route
+from qayt_site.config import Settings
+from qayt_site.proxy import rewrite_html, route
 from qayt_site.ratelimit import Limiter, Slots
 from qayt_site.store import Store
 
 BROWSER = {"user-agent": "Mozilla/5.0 (Windows NT 10.0) Chrome/140 Safari/537.36"}
-DEMO_HTML = '<html><body><a href="/">x</a><a href="http://localhost:8702/demo">d</a></body></html>'
+PAGE_HTML = '<html><body><a href="/">x</a></body></html>'
 
 
-def upstream(call_dry_run=True):
-    """Fake Qayt + call + SMS services behind the gateway."""
+def upstream():
+    """Fake Qayt dashboard + SMS service behind the gateway."""
     seen = []
 
     def handler(req: httpx.Request) -> httpx.Response:
         seen.append((req.method, req.url.host, req.url.port, req.url.path))
         path = req.url.path
         if path == "/health":
-            dry = call_dry_run if req.url.port == 8702 else True
-            return httpx.Response(200, json={"dry_run": dry, "telephony": "none", "stt": [], "tts": ["edge"]})
+            return httpx.Response(200, json={"dry_run": True})
         if path == "/api/health":
             return httpx.Response(200, json={"ok": True})
         if path == "/api/winback/report":
-            return httpx.Response(200, json={"run_id": "wb-1", "funnel": {"lapsed": 10}, "live": []})
-        if path in ("/", "/winback", "/demo"):
-            return httpx.Response(200, text=DEMO_HTML, headers={"content-type": "text/html; charset=utf-8"})
-        if path == "/demo/config":
-            return httpx.Response(200, json={"samples": {"uz": {"x": 1}, "interview": {"purpose": "interview"}},
-                                             "restaurant_names": {"uz": "A", "interview": "Lazzat"}, "stt": []})
+            return httpx.Response(200, json={"run_id": "wb-1", "funnel": {"lapsed": 10}})
+        if path == "/api/quiet":
+            return httpx.Response(200, json={"plan": {"plan_id": "q_1"}, "results": None})
+        if path in ("/", "/winback", "/quiet", "/proof"):
+            return httpx.Response(200, text=PAGE_HTML, headers={"content-type": "text/html; charset=utf-8"})
         return httpx.Response(404, json={"detail": "not found"})
 
     return handler, seen
@@ -42,11 +40,11 @@ def upstream(call_dry_run=True):
 
 @pytest.fixture
 def make(tmp_path):
-    def _make(call_dry_run=True, **kw):
-        s = Settings(db_path=str(tmp_path / "site.sqlite3"), winback_db=str(tmp_path / "none.sqlite3"),
-                     secret="test-secret", **kw)
+    def _make(**kw):
+        kw.setdefault("campaigns_db", str(tmp_path / "none.sqlite3"))
+        s = Settings(db_path=str(tmp_path / "site.sqlite3"), secret="test-secret", **kw)
         app = create_app(s)
-        handler, seen = upstream(call_dry_run)
+        handler, seen = upstream()
         app.state.upstreams.http = httpx.AsyncClient(transport=httpx.MockTransport(handler))
         client = TestClient(app, headers=BROWSER)
         client.seen = seen
@@ -58,7 +56,8 @@ def make(tmp_path):
 
 @pytest.mark.parametrize("path", ["/internal/resolve_contact", "/internal/outreach_result", "/mcp", "/mcp/",
                                   "/docs", "/openapi.json", "/send", "/events", "/opt_out", "/status/x",
-                                  "/calls/x/transcript", "/demo/static/../api.py", "/api/../internal/x"])
+                                  "/calls/x/transcript", "/demo", "/demo/ws", "/demo/static/demo.js",
+                                  "/api/../internal/x"])
 def test_route_blocks_everything_off_the_list(path):
     assert route(path) is None
 
@@ -66,71 +65,52 @@ def test_route_blocks_everything_off_the_list(path):
 def test_route_allows_read_only_pages():
     assert route("/dashboard").path == "/"
     assert route("/winback").upstream == "qayt"
+    assert route("/quiet").path == "/quiet" and route("/quiet").page == "/quiet"
+    assert route("/api/quiet").ttl > 0
     assert route("/api/winback/report").ttl > 0
-    assert route("/demo").upstream == "call"
     assert route("/proof").path == "/proof"
     assert route("/proof/chart.svg").upstream == "qayt"
-    assert route("/demo/static/demo.js").upstream == "call"
 
 
 def test_gateway_is_read_only(make):
     c = make()
-    for path in ("/api/winback/run", "/api/winback/fix", "/api/approvals/a1/approve", "/api/tools/plan_campaign"):
+    for path in ("/api/winback/run", "/api/quiet/run", "/api/approvals/a1/approve", "/api/tools/plan_campaign"):
         r = c.post(path, json={})
         assert r.status_code == 405, path
     assert c.get("/internal/resolve_contact").status_code == 404
     assert c.post("/internal/outreach_result", json={}).status_code in (404, 405)
     assert c.get("/mcp").status_code == 404
+    assert c.get("/demo").status_code == 404
     assert not [s for s in c.seen if s[0] != "GET"]  # nothing but GET ever reached a service
 
 
-def test_gateway_proxies_report_and_rewrites_pages(make):
+def test_gateway_proxies_pages_and_api(make):
     c = make()
     assert c.get("/api/winback/report").json()["run_id"] == "wb-1"
-    html = c.get("/winback").text
-    assert "/assets/embed.js" in html and 'href="/dashboard"' in html and "localhost:8702" not in html
-    cfg = c.get("/demo/config").json()
-    assert list(cfg["samples"]) == ["interview"] and cfg["restaurant_names"] == {"interview": "Lazzat"}
+    assert c.get("/api/quiet").json()["plan"]["plan_id"] == "q_1"
+    for page in ("/winback", "/quiet", "/proof"):
+        html = c.get(page).text
+        assert "/assets/embed.js" in html and 'href="/dashboard"' in html, page
     assert c.get("/").headers["x-frame-options"] == "SAMEORIGIN"
 
 
 def test_rewrite_helpers():
     assert rewrite_html("<p>x</p>", "/").endswith('<script src="/assets/embed.js" defer></script>')
-    body = json.dumps({"samples": {"uz": {}}}).encode()
-    assert json.loads(rewrite_demo_config(body, ["interview"]))["samples"] == {"uz": {}}  # nothing allowed: keep
+    assert 'href="/dashboard"' in rewrite_html('<a href="/">d</a></body>', "/quiet")
 
 
 def test_status_reports_dry_run(make):
     st = make().get("/p/status").json()
-    assert st["services"]["call"]["dry_run"] is True and st["demo_ready"] is True
-    st = make(call_dry_run=False).get("/p/status").json()
-    assert st["demo_ready"] is False
+    assert st["services"]["sms"]["dry_run"] is True and "call" not in st["services"]
+    assert "demo_ready" not in st
 
 
-# ---------------------------------------------------------------- voice demo WebSocket
-
-def test_ws_refuses_without_demo_code(make):
-    c = make(demo_code="pitch2026")
-    with c.websocket_connect("/demo/ws") as ws:
-        msg = json.loads(ws.receive_text())
-    assert msg["type"] == "check" and msg["result"]["status"] == "blocked"
-    assert "code" in msg["result"]["reason"]
-    assert c.get("/demo", follow_redirects=False).status_code == 303
-
-
-def test_ws_refuses_when_call_service_is_live(make):
-    c = make(call_dry_run=False)
-    with c.websocket_connect("/demo/ws") as ws:
-        msg = json.loads(ws.receive_text())
-    assert msg["result"]["status"] == "blocked" and "dry-run" in msg["result"]["reason"]
-
-
-def test_unlock_sets_cookie(make):
-    c = make(demo_code="pitch2026")
-    assert c.post("/p/unlock", json={"code": "wrong"}).status_code == 403
-    r = c.post("/p/unlock", json={"code": "pitch2026"})
-    assert r.status_code == 200 and "qdemo" in r.cookies
-    assert c.get("/p/status").json()["demo_unlocked"] is True
+def test_walkthrough_has_no_call_step(make):
+    html = make().get("/").text
+    assert 'id="step-5"' in html and 'id="step-6"' not in html
+    assert "/demo" not in html and "qo'ng'iroq" not in html
+    js = make().get("/assets/i18n.js").text
+    assert "REASONS" not in js and "AI qo'ng'iroq" not in js
 
 
 # ---------------------------------------------------------------- pilot requests
@@ -225,7 +205,7 @@ def test_public_stats_toggle(make):
     assert make(public_stats=True).get("/stats").json()["pilot_requests"] == 0
 
 
-# ---------------------------------------------------------------- SMS step data
+# ---------------------------------------------------------------- walkthrough data (campaigns store)
 
 def test_segments():
     assert demo_data.segments("Salom! Lazzat sizni sog'indi.") == (1, "GSM-7")
@@ -239,27 +219,54 @@ def test_scrub_phones_keeps_codes_and_dates():
     assert "QYT-4CS635. 25.12" in out and "123 45 67" not in out
 
 
-def test_sms_samples_from_winback_store(tmp_path):
-    db = tmp_path / "winback.sqlite3"
-    con = sqlite3.connect(db)
-    con.executescript("CREATE TABLE runs (run_id TEXT, created_at TEXT, campaign_id TEXT, params TEXT, summary TEXT);"
-                      "CREATE TABLE guests (run_id TEXT, guest_ref TEXT, data TEXT);")
-    summary = {"restaurant": "Lazzat", "as_of": "2026-12-19", "params": {"window_days": 7}, "simulated": True,
-               "dry_run": True, "wave1": {"discounts": {"10": 2}}}
-    con.execute("INSERT INTO runs VALUES ('r1', '2026-12-19T10:00', 'r1', '{}', ?)", (json.dumps(summary),))
-    for i, (lang, arm) in enumerate([("uz_latn", "sms"), ("ru", "sms"), ("uz_cyrl", "control")]):
-        row = {"guest_ref": f"g_{i}", "segment": "fading", "language": lang, "arm1": arm, "discount_pct": 10,
-               "promo_code": f"QYT-AAAA{i}" if arm == "sms" else None, "fav_dish": "Osh", "sms_cost": 175,
-               "sms_status": "sent", "sms_dry_run": True}
-        con.execute("INSERT INTO guests VALUES ('r1', ?, ?)", (row["guest_ref"], json.dumps(row)))
+def _fake_campaigns(path):
+    """A campaigns store with one quiet-hours and one win-back run (fake guests, fake +998 00 number in a text)."""
+    con = sqlite3.connect(path)
+    con.executescript("CREATE TABLE runs (run_id TEXT PRIMARY KEY, kind TEXT, created_at TEXT, params TEXT, summary TEXT);"
+                      "CREATE TABLE run_guests (run_id TEXT, guest_ref TEXT, arm TEXT, data TEXT);")
+    plan = {"day": "2026-12-20", "when": "tomorrow", "branches": [{"branch": "Chilonzor", "slot": "15:00-18:00",
+            "util_before": 0.31, "util_after": 0.5, "curve": [{"hour": 15, "before": 4, "after": 6, "capacity": 13,
+            "in_slot": True}]}], "expected": {"offers": 3}, "by_channel": {"push": 2, "sms": 1},
+            "_assignments": "must not leak"}
+    q = {"restaurant": "Lazzat", "simulated": True, "dry_run": True, "sent": 3, "plan": plan,
+         "results": {"local": {"uplift_pp": 2.0, "uplift_ci95_pp": [0.5, 3.5], "_var": 1}},
+         "truth": {"true_uplift_pp": 1.9, "true_inside_ci": True}}
+    w = {"restaurant": "Lazzat", "simulated": True, "dry_run": True, "rates": {"all": {"treated": 2, "control": 1}}}
+    con.execute("INSERT INTO runs VALUES ('q1', 'quiet_hours', '2026-12-19T10:00', '{}', ?)", (json.dumps(q),))
+    con.execute("INSERT INTO runs VALUES ('w1', 'winback', '2026-12-19T10:01', '{}', ?)", (json.dumps(w),))
+    for i, (ch, arm) in enumerate([("push", "treated"), ("sms", "treated"), ("telegram", "treated"), (None, "control")]):
+        row = {"guest_ref": f"g_{i}", "branch": "Chilonzor", "channel": ch, "tier": "high", "sens_pp": 4.2,
+               "offer": "-15% Osh", "offer_kind": "discount", "promo_code": f"QYT-AAAA{i}", "slot": "15-18",
+               "message": None if arm == "control" else f"Lazzat: bugun 15-18 -15%, kod QYT-AAAA{i}. +998 00 123 45 67"}
+        con.execute("INSERT INTO run_guests VALUES ('q1', ?, ?, ?)", (row["guest_ref"], arm, json.dumps(row)))
+    sms = {"guest_ref": "g_9", "segment": "fading", "language": "ru", "discount_pct": 10, "promo_code": "QYT-BBBB1",
+           "message": "Lazzat: -10%, kod QYT-BBBB1", "sms_cost": 175, "sms_status": "dry_run"}
+    con.execute("INSERT INTO run_guests VALUES ('w1', 'g_9', 'treated', ?)", (json.dumps(sms),))
+    con.execute("INSERT INTO run_guests VALUES ('w1', 'g_8', 'control', ?)", (json.dumps({"guest_ref": "g_8"}),))
     con.commit()
     con.close()
-    out = demo_data.sms_samples(str(db), str(ROOT / "qayt" / "qayt" / "outreach" / "messages.py"))
-    assert out["sms_count"] == 2 and out["control_count"] == 1
-    texts = {s["language"]: s["text"] for s in out["samples"]}
-    assert "QYT-AAAA0" in texts["uz_latn"] and "25.12" in texts["uz_latn"] and "Lazzat" in texts["ru"]
-    assert all(s["dry_run"] for s in out["samples"])
-    assert demo_data.sms_samples(str(tmp_path / "missing.sqlite3"))["available"] is False
+
+
+def test_offers_from_campaigns_store(tmp_path):
+    db = tmp_path / "campaigns.sqlite3"
+    _fake_campaigns(db)
+    out = demo_data.offers(str(db))
+    q, w = out["quiet"], out["winback"]
+    assert out["available"] and q["available"] and w["available"]
+    assert q["plan"]["branches"][0]["curve"][0]["capacity"] == 13 and "_assignments" not in q["plan"]
+    assert len(q["samples"]) == 3 and {s["channel"] for s in q["samples"]} == {"push", "sms", "telegram"}
+    assert all("123 45 67" not in s["text"] and "QYT-AAAA" in s["text"] for s in q["samples"])
+    assert [s["segments"] for s in q["samples"] if s["channel"] == "sms"][0] >= 1
+    assert "_var" not in q["results"]["local"] and q["truth"]["true_inside_ci"] is True
+    assert len(w["samples"]) == 1 and w["samples"][0]["promo_code"] == "QYT-BBBB1"
+    assert demo_data.offers(str(tmp_path / "missing.sqlite3"))["available"] is False
+
+
+def test_offers_endpoint(make, tmp_path):
+    db = tmp_path / "campaigns.sqlite3"
+    _fake_campaigns(db)
+    out = make(campaigns_db=str(db)).get("/p/offers").json()
+    assert out["quiet"]["sent"] == 3 and out["winback"]["rates"]["all"]["treated"] == 2
 
 
 # ---------------------------------------------------------------- limits

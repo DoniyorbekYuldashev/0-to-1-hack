@@ -1,15 +1,25 @@
 # Qayt core: notes (2026-12-19)
 
-## Win-back funnel (2026-12-19, midday)
+## Mindbox pivot (2026-12-19, evening)
 
-`qayt/winback/`: lapse detection by personal rhythm (abrupt / fading), SMS wave with budget, planner-sized discount
-under the margin floor and a 20% control, interview calls (contract v1.2 `purpose: "interview"`) to non-responders
-with a 10% holdout, insights from the call service, report (Telegram `/whyleft`, console, `/winback` page).
-State lives in `var/winback.sqlite3` (SQLite, so the webhook and dashboard work while another process owns DuckDB).
-Simulator truth (`winback/simtruth.py`): hidden reason per lapsed guest; the reason mix is an assumption
-(`--truth neutral` removes the segment link). Commands and demo script: `../WINBACK.md`.
-Planning prices now 175 so'm/SMS and 600 so'm/min all-in call (`QAYT_CALL_PRICE_UZS_PER_MIN`, renamed so it does not
-collide with the call service's telephony-only `CALL_PRICE_UZS_PER_MIN`).
+Mentors asked for a Mindbox-style focus. AI interview calls are gone: wave 2, the "why guests left" report, problem
+ranking, the "we fixed it" loop, `/whyleft`, `/api/winback/fix`, `/internal/outreach_result` and the voice demo were
+removed. `../outreach_call/` is kept (tests pass) but unused. New campaigns use `OUTREACH_CHANNELS` (push, Telegram,
+SMS). `CHANNELS` still lists `call`, because the history and the uplift encoding have it.
+
+- **Quiet hours** (`qayt/quiet/`): `plan.py` (forecast vs capacity → slots, discount-sensitivity tiers from the uplift
+  model, offer depth under the floor/budget, cascade, cap, arms), `run.py` (dry-run send, simulated day, measurement),
+  `simtruth.py` (hidden per-guest slot response), `report.py` (Uzbek brief lines/results).
+  - Planning scale `SLOT_SCALE_PLAN = 0.30`, calibrated so expected ≈ true on the simulator.
+  - **Arm-independent inclusion:** headroom and budget are checked before the arm is drawn, identically for every arm.
+    Without it the local control was biased: measured −0.3 pp vs true +2.0 pp.
+- **Campaigns store** (`qayt/campaigns/`, `var/campaigns.sqlite3`): runs, per-guest rows and contacts for the
+  cross-campaign frequency cap. `controls.py` holds the 5% global control (hash), the local-control rule (50/50 under
+  2,000, else 90/10, off when proven; a rerun excludes its own run) and `FrequencyCap` (≤2 messages and ≤1 SMS per 7
+  days, inclusive). `measure.py` has local and global effects, cannibalization, the margin guardrail and `earned()`.
+- **Win-back** (`qayt/winback/funnel.py`): lapse by rhythm → SMS with a unique code → local and global control → per
+  segment results, saved in the campaigns store. `var/winback.sqlite3` is no longer used.
+- Commands and the demo script: `../DEMO.md`.
 
 ## Status
 

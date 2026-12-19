@@ -1,15 +1,10 @@
-"""Integration: the funnel through the REAL SMS (8701) and call (8702) services (contract v1.2).
+"""Integration: the win-back funnel through the REAL SMS service (8701, contract v1.2).
 
-Skipped unless both services answer. Run them first, e.g. `uv run qayt up` in another terminal (or
-`uv run qayt-sms serve` and `uv run qayt-call serve` in the sibling folders), then `uv run pytest tests/test_winback_services.py`.
+Skipped unless the service answers. Run it first, e.g. `uv run qayt up` in another terminal (or `uv run qayt-sms serve`
+in ../outreach_sms), then `uv run pytest tests/test_winback_services.py`. The call service is no longer used.
 """
-import os
-import tempfile
-
 import httpx
 import pytest
-
-os.environ.setdefault("QAYT_WINBACK_DB", os.path.join(tempfile.mkdtemp(prefix="qayt_wbs_"), "winback.sqlite3"))
 
 
 def _up(port: int) -> bool:
@@ -19,20 +14,17 @@ def _up(port: int) -> bool:
         return False
 
 
-pytestmark = pytest.mark.skipif(not (_up(8701) and _up(8702)), reason="SMS/call services not running")
+pytestmark = pytest.mark.skipif(not _up(8701), reason="SMS service not running")
 
 
-def test_funnel_through_services_recovers_reasons(sim):
+def test_funnel_through_sms_service(sim):
+    from qayt.campaigns import store as cstore
     from qayt.winback.channels import get_channels
     from qayt.winback.funnel import FunnelParams, run
 
     chans = get_channels(use_services=True)
-    assert getattr(chans["sms"], "kind", "") == "service" and getattr(chans["call"], "kind", "") == "service"
+    assert getattr(chans["sms"], "kind", "") == "service" and set(chans) == {"sms"}
     s = run(FunnelParams(budget_uzs=1_000_000, seed=101), channels=chans, log=lambda *_: None)
-    assert s["wave1"]["sms_statuses"].get("sent", 0) > 0
-    assert s["wave2"]["called"] > 0 and s["wave2"]["interviewed"] > 0
-    assert s["proof"]["mix_overlap"] >= 0.7
-    from qayt.winback import store
-
-    sources = {i["source"] for i in store.insights(s["run_id"], include_live=False)}
-    assert sources <= {"keywords", "claude"}
+    assert s["sms_statuses"].get("sent", 0) > 0
+    assert s["results"]["local"]["treated"] > 0
+    cstore.delete_run(s["run_id"])

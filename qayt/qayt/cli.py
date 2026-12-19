@@ -58,31 +58,34 @@ def main(argv: list[str] | None = None) -> int:
     ap_.add_argument("approval_id")
     ap_.add_argument("--reject", action="store_true")
 
-    wb = sub.add_parser("winback", help="run the win-back funnel end to end (dry-run) and print the manager report")
-    wb.add_argument("--budget", type=int, default=1_000_000, help="total budget in so'm (SMS + discounts + calls)")
-    wb.add_argument("--reserve", type=float, default=0.15, help="share of the budget reserved for wave-2 calls")
-    wb.add_argument("--control", type=float, default=0.20, help="control group share in wave 1")
-    wb.add_argument("--holdout", type=float, default=0.10, help="share of call-eligible non-responders not called")
+    wb = sub.add_parser("winback", help="win-back: lapsed guests -> SMS with a promo code vs control groups (dry-run)")
+    wb.add_argument("--budget", type=int, default=1_000_000, help="budget in so'm (SMS + discounts)")
+    wb.add_argument("--control", type=float, default=None,
+                    help="local control share (default: Mindbox rule 50/50 small, 90/10 large, off once proven)")
     wb.add_argument("--window", type=int, default=7, help="return window in days (simulated)")
     wb.add_argument("--seed", type=int, default=7)
     wb.add_argument("--truth", choices=["segment", "neutral"], default="segment",
                     help="simulator's hidden reason mix (assumption): segment-dependent or the same for both")
-    wb.add_argument("--no-services", action="store_true", help="do not start/use the SMS and call services "
-                                                               "(in-process dry-run fallbacks)")
-    wb.add_argument("--keep-services", action="store_true", help="leave services this command started running")
+    wb.add_argument("--no-services", action="store_true", help="do not start/use the SMS service (in-process dry-run "
+                                                               "fallback)")
+    wb.add_argument("--keep-services", action="store_true", help="leave the SMS service running if this command "
+                                                                 "started it")
     wb.add_argument("--json", action="store_true", help="print the run summary as JSON too")
     wb.add_argument("--report", action="store_true", help="only print the report of the latest run (no new run)")
-    wb.add_argument("--fix", metavar="REASON", help="closed loop: mark a problem fixed (preview the A/B/C SMS test)")
-    wb.add_argument("--note", default="", help="with --fix: one line on what was fixed (goes into the SMS)")
-    wb.add_argument("--discount", type=int, default=15, help="with --fix: offer discount, percent")
-    wb.add_argument("--send-fix", action="store_true", help="with --fix: send it (dry-run unless QAYT_DRY_RUN=0)")
-    wb.add_argument("--themes", action="store_true", help="weekly: group 'other' notes into themes with Claude "
-                                                           "(skipped without credentials)")
-    wb.add_argument("--spike", metavar="REASON", help="demo: add 5 simulated recent insights of REASON to the "
-                                                      "latest run, so the emerging-problem alert shows")
-    up = sub.add_parser("up", help="start SMS (8701) + call (8702, voice demo) services and the dashboard (8700)")
+    qh = sub.add_parser("quiet", help="fill the quiet hours: forecast vs capacity per branch, offers to "
+                                      "discount-sensitive guests vs control groups, results (dry-run)")
+    qh.add_argument("--day", default="tomorrow", help="today | tomorrow | YYYY-MM-DD (default tomorrow)")
+    qh.add_argument("--budget", type=int, default=1_000_000, help="budget in so'm (discounts, gifts, SMS)")
+    qh.add_argument("--branch", action="append", help="limit to a branch_id (repeatable)")
+    qh.add_argument("--control", type=float, default=None,
+                    help="local control share (default: Mindbox rule 50/50 small, 90/10 large, off once proven)")
+    qh.add_argument("--max-discount", type=int, default=None, help="cap the discount, percent")
+    qh.add_argument("--seed", type=int, default=7)
+    qh.add_argument("--plan-only", action="store_true", help="print the plan and the brief line; send nothing")
+    qh.add_argument("--no-services", action="store_true", help="SMS through the in-process dry-run fallback")
+    qh.add_argument("--json", action="store_true", help="print the plan and results as JSON too")
+    up = sub.add_parser("up", help="start the SMS service (8701) and the dashboard (8700)")
     up.add_argument("--port", type=int, default=8700)
-    up.add_argument("--ignore-hours", action="store_true", help="voice demo may run outside 09:00-18:00 (rehearsal)")
     up.add_argument("--no-bot", action="store_true", help="do not start the Telegram bot")
 
     from .validation.cli import add_commands  # validate, import-data, agent-eval (proof layer)
@@ -94,6 +97,8 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.cmd == "winback":
         return _winback(args)
+    if args.cmd == "quiet":
+        return _quiet(args)
     if args.cmd == "up":
         return _up(args)
 
@@ -181,48 +186,6 @@ def main(argv: list[str] | None = None) -> int:
     return 1
 
 
-def _winback_extra(args) -> int:
-    """--spike (SQLite only), --fix (needs DuckDB: forwarded to the running server when it holds the file), --report."""
-    import duckdb
-    import httpx
-
-    from . import db
-    from .config import env
-    from .winback import fixloop, problems, report
-
-    if args.spike:
-        ids = problems.seed_spike(args.spike)
-        print(f"added {len(ids)} simulated '{args.spike}' insights (source sim_spike) to the latest run")
-    if args.fix:
-        dry = env("QAYT_DRY_RUN", "1") != "0"
-        try:
-            db.connect()
-            out = fixloop.mark_fixed(args.fix, args.note, discount_pct=args.discount, send=args.send_fix,
-                                     dry_run=dry)
-        except duckdb.IOException:
-            print("DuckDB is held by the running Qayt server: POST /api/winback/fix")
-            r = httpx.post("http://127.0.0.1:8700/api/winback/fix", timeout=300,
-                           json={"reason": args.fix, "note": args.note, "discount_pct": args.discount,
-                                 "send": args.send_fix},
-                           headers={"x-owner-token": env("QAYT_OWNER_TOKEN", "") or ""})
-            r.raise_for_status()
-            out = r.json()
-        print(fixloop.text(out))
-    if args.themes:
-        from .winback import store
-
-        run = store.latest_run()
-        th = problems.themes(store.insights(run["run_id"] if run else None))
-        if th["skipped"]:
-            print(f"themes skipped: {th['note']}")
-        for t in th["themes"]:
-            print(f"  {t['theme_uz']}: {t['count']} ({', '.join(t['refs'][:5])})")
-    if args.report or args.spike:
-        print()
-        print(report.text(report.build()))
-    return 0
-
-
 def _winback(args) -> int:
     import duckdb
     import httpx
@@ -231,28 +194,28 @@ def _winback(args) -> int:
     from .winback import report, services
     from .winback.funnel import FunnelParams, run
 
-    if args.spike or args.fix or args.report or args.themes:
-        return _winback_extra(args)
-    params = FunnelParams(budget_uzs=args.budget, call_reserve_share=args.reserve, control_share=args.control,
-                          holdout_share=args.holdout, window_days=args.window, seed=args.seed, truth_mix=args.truth,
-                          use_services=not args.no_services)
+    if args.report:
+        print(report.text(report.build()))
+        return 0
+    params = FunnelParams(budget_uzs=args.budget, control_share=args.control, window_days=args.window, seed=args.seed,
+                          truth_mix=args.truth, use_services=not args.no_services)
     try:
         db.connect()
     except duckdb.IOException:
         # `qayt serve` / `qayt up` owns the DuckDB file: run the funnel inside that process instead.
         print("DuckDB is held by the running Qayt server: running the funnel there (POST /api/winback/run)")
-        r = httpx.post("http://127.0.0.1:8700/api/winback/run", json=params.__dict__, timeout=600)
+        r = httpx.post("http://127.0.0.1:8700/api/winback/run", json=params.__dict__, timeout=600,
+                       headers=_owner_header())
         r.raise_for_status()
-        out = r.json()
-        print(out["text"])
+        print(r.json()["text"])
         return 0
     procs = {}
     if not args.no_services:
-        print("Services (contract v1.2, dry-run):")
+        print("SMS service (contract v1.2, dry-run):")
         try:
             procs = services.start()
         except Exception as e:  # noqa: BLE001
-            print(f"  could not start services ({e}); using in-process dry-run fallbacks")
+            print(f"  could not start the SMS service ({e}); using the in-process dry-run fallback")
     try:
         summary = run(params)
     finally:
@@ -272,6 +235,62 @@ def _winback(args) -> int:
     return 0
 
 
+def _owner_header() -> dict:
+    from .config import env
+
+    tok = env("QAYT_OWNER_TOKEN", "") or ""
+    return {"x-owner-token": tok} if tok else {}
+
+
+def _quiet(args) -> int:
+    import duckdb
+    import httpx
+
+    from . import db
+    from .quiet import report as qreport
+    from .quiet.plan import QuietParams, plan, public
+    from .quiet.run import launch
+    from .winback import services
+
+    params = QuietParams(day=args.day, budget_uzs=args.budget, branches=tuple(args.branch) if args.branch else None,
+                         control_share=args.control, max_discount_pct=args.max_discount, seed=args.seed)
+    try:
+        db.connect()
+    except duckdb.IOException:
+        print("DuckDB is held by the running Qayt server: running quiet hours there (POST /api/quiet/run)")
+        body = {"params": {k: (list(v) if isinstance(v, tuple) else v) for k, v in params.__dict__.items()},
+                "plan_only": args.plan_only}
+        r = httpx.post("http://127.0.0.1:8700/api/quiet/run", json=body, timeout=600, headers=_owner_header())
+        r.raise_for_status()
+        print(r.json()["text"])
+        return 0
+    p = plan(params)
+    if "error" in p:
+        print(p["error"])
+        return 1
+    if args.plan_only:
+        print(qreport.plan_text(p))
+        if args.json:
+            print(json.dumps(public(p), ensure_ascii=False, indent=1, default=str))
+        return 0
+    print("Reja tayyor, takliflar dry-run'da yuborilmoqda va simulyatsiya qilingan kun o'lchanmoqda...")
+    procs = {}
+    if not args.no_services:
+        try:
+            procs = services.start(log=lambda *_: None)
+        except Exception as e:  # noqa: BLE001
+            print(f"(SMS service not started: {e}; using the in-process dry-run fallback)")
+    try:
+        s = launch(p, use_services=not args.no_services, log=lambda *_: None)
+    finally:
+        if procs:
+            services.stop(procs)
+    print(qreport.results_text(s))
+    if args.json:
+        print(json.dumps(s, ensure_ascii=False, indent=1, default=str))
+    return 0
+
+
 def _up(args) -> int:
     import os
 
@@ -279,14 +298,14 @@ def _up(args) -> int:
 
     from .winback import services
 
-    print("Starting Qayt services (dry-run):")
-    procs = services.start(call_mode="serve", ignore_hours=args.ignore_hours, quiet=True)
+    print("Starting Qayt (dry-run):")
+    procs = services.start(quiet=True)
     if not args.no_bot:
         os.environ["QAYT_WEB_RUN_BOT"] = "1"
-    print(f"\n  dashboard:      http://127.0.0.1:{args.port}/")
-    print(f"  why guests left: http://127.0.0.1:{args.port}/winback")
-    print("  voice demo:     http://localhost:8702/demo  (pick 'Interview')")
-    print("  SMS service:    http://127.0.0.1:8701/docs\n  Ctrl+C stops everything.\n")
+    print(f"\n  dashboard:    http://127.0.0.1:{args.port}/")
+    print(f"  quiet hours:  http://127.0.0.1:{args.port}/quiet")
+    print(f"  win-back:     http://127.0.0.1:{args.port}/winback")
+    print("  SMS service:  http://127.0.0.1:8701/docs\n  Ctrl+C stops everything.\n")
     try:
         uvicorn.run("qayt.web.app:app", host="127.0.0.1", port=args.port, log_level="warning")
     finally:

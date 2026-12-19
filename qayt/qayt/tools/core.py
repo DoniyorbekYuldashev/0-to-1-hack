@@ -10,7 +10,7 @@ import pandas as pd
 from .. import db
 from ..analytics import capacity, experiments, forecast, models, peak_shaving, planner
 from ..analytics.guests import guest_features, segment
-from ..config import CHANNELS, DISCOUNT_LEVELS, SKILLS_DIR, Guardrails
+from ..config import CHANNELS, DISCOUNT_LEVELS, OUTREACH_CHANNELS, SKILLS_DIR, Guardrails
 from .registry import tool
 
 _fc_cache: dict = {}
@@ -117,7 +117,7 @@ def guest_segments() -> dict:
        "bring_back_n": {"type": "integer", "minimum": 1},
        "include_ltv": {"type": "boolean", "default": False, "description": "count future value of reactivated guests"},
        "max_discount_pct": {"type": "integer", "minimum": 0, "maximum": 25},
-       "channels": {"type": "array", "items": {"type": "string", "enum": list(CHANNELS)}},
+       "channels": {"type": "array", "items": {"type": "string", "enum": list(OUTREACH_CHANNELS)}},
        "control_share": {"type": "number", "minimum": 0.05, "maximum": 0.5}})
 def plan_campaign(goal: str = "sleeping", budget_uzs: int | None = None, bring_back_n: int | None = None,
                   include_ltv: bool = False, max_discount_pct: int | None = None, channels: list[str] | None = None,
@@ -125,7 +125,7 @@ def plan_campaign(goal: str = "sleeping", budget_uzs: int | None = None, bring_b
     fc, _, _ = _forecast_frame(2)
     quiet = capacity.slots(fc)["quiet"]
     req = planner.PlanRequest(goal=goal, budget_uzs=budget_uzs, bring_back_n=bring_back_n, include_ltv=include_ltv,
-                              max_discount_pct=max_discount_pct, channels=tuple(channels or CHANNELS),
+                              max_discount_pct=max_discount_pct, channels=tuple(c for c in (channels or OUTREACH_CHANNELS) if c in OUTREACH_CHANNELS),
                               control_share=control_share)
     p = planner.plan(req, quiet_slots=quiet)
     return planner.public(p) if "error" not in p else p
@@ -172,7 +172,15 @@ def campaign_results(campaign_id: str) -> dict:
 
 @tool("qayt_earned", "The 'Qayt earned you' counter: real net effect of Qayt campaigns after discounts, vs control.")
 def qayt_earned() -> dict:
-    return experiments.qayt_earned()
+    """Earlier campaigns measured against their own control (DuckDB) plus every quiet-hours / win-back run measured
+    against the 5% global control (campaigns store)."""
+    from ..campaigns import measure
+
+    out = experiments.qayt_earned()
+    g = measure.public(measure.earned())
+    out["global_control"] = g
+    out["total_uzs"] = int(out["earned_uzs"] + g["incremental_margin_uzs"])
+    return out
 
 
 @tool("experiment_allocation", "Thompson sampling over discount levels: probability each is best, next test split.")
@@ -287,30 +295,107 @@ def request_capacity_override(branch_id: str, capacity: int) -> dict:
                             {"branch_id": branch_id, "capacity": capacity})
 
 
-@tool("winback_problems",
-      "Why lapsed guests left, as problems to tackle: per reason the guests interviewed, share (90% interval), "
-      "so'm a month at risk, chance it is the #1 problem, order-data confirmation, emerging-problem alerts and the "
-      "latest 'we fixed it' tests.")
-def winback_problems() -> dict:
+@tool("quiet_hours_plan",
+      "Fill the quiet hours: forecast today's/tomorrow's hourly orders per branch vs kitchen capacity, pick the quiet "
+      "slot, choose branch-area guests whose habits fit the slot and who are discount-sensitive (uplift model: "
+      "high/medium/none), size a time-limited discount or free dish under the margin floor and budget, channel cascade "
+      "push -> Telegram -> SMS with the weekly frequency cap, local + 5% global control. Returns per-branch brief "
+      "lines, expected incremental orders and margin, cannibalization, sample offer texts (nothing is sent).",
+      {"day": {"type": "string", "description": "today | tomorrow | YYYY-MM-DD", "default": "tomorrow"},
+       "budget_uzs": {"type": "integer", "default": 1_000_000},
+       "branch_id": {"type": "string", "description": "optional: one branch"},
+       "max_discount_pct": {"type": "integer"}})
+def quiet_hours_plan(day: str = "tomorrow", budget_uzs: int = 1_000_000, branch_id: str | None = None,
+                     max_discount_pct: int | None = None) -> dict:
+    from ..quiet import report as qreport
+    from ..quiet.plan import QuietParams, plan, public
+
+    p = plan(QuietParams(day=day, budget_uzs=int(budget_uzs), branches=(branch_id,) if branch_id else None,
+                         max_discount_pct=max_discount_pct))
+    if "error" in p:
+        return p
+    out = public(p, sample=4)
+    out.pop("assumptions", None)
+    for b in out.get("branches", []):
+        b.pop("curve", None)
+    return out | {"brief_lines": qreport.brief_lines(p), "brief_lines_en": qreport.brief_lines(p, "en")}
+
+
+@tool("request_quiet_hours_launch",
+      "Ask the owner to approve sending a quiet-hours plan (by plan_id from quiet_hours_plan). Creates an approval "
+      "only; the offers go out (dry-run unless QAYT_DRY_RUN=0) after the owner taps Approve.",
+      {"plan_id": {"type": "string"}}, ["plan_id"], kind="write")
+def request_quiet_hours_launch(plan_id: str) -> dict:
+    from ..agent import approval
+    from ..quiet.plan import load
+
+    try:
+        p = load(plan_id)
+    except FileNotFoundError:
+        return {"error": f"unknown plan_id {plan_id}"}
+    e = p["expected"]
+    return approval.request("launch_quiet_hours",
+                            f"Bo'sh soatlar {p['day']}: {e['offers']} taklif, kutilgan +{e['incremental_orders']:.0f} "
+                            f"buyurtma, xarajat {e['spend_uzs']:,} so'm", {"plan_id": plan_id})
+
+
+@tool("quiet_hours_results",
+      "Results of the latest quiet-hours run vs its control groups: incremental orders in the slot and over the day, "
+      "cannibalization (orders moved from other hours), incremental margin after discounts, guardrail (margin of "
+      "campaign orders vs the floor), by sensitivity tier and branch, vs the 5% global control.")
+def quiet_hours_results() -> dict:
+    from ..campaigns import measure
+    from ..campaigns import store as cstore
+    from ..quiet.plan import KIND
+
+    run = cstore.latest(KIND)
+    if not run:
+        return {"error": "no quiet-hours run yet: plan with quiet_hours_plan, then approve"}
+    s = run["summary"]
+    return measure.public({"run_id": run["run_id"], "day": s.get("day"), "sent": s.get("sent"),
+                           "dry_run": s.get("dry_run"), "simulated": s.get("simulated"),
+                           "results": s.get("results"), "truth": s.get("truth")})
+
+
+@tool("winback_summary",
+      "The latest win-back run: lapsed guests by their own rhythm, SMS with a promo code vs local and 5% global "
+      "control, return rate per segment (abrupt / fading), incremental returns and margin, cost per returned guest, "
+      "guardrail (margin of campaign orders vs the floor).")
+def winback_summary() -> dict:
     from ..winback import report
 
     rep = report.build()
-    return {"run_id": rep.get("run_id"), "problems": rep.get("problems"), "emerging": rep.get("emerging"),
-            "fixes": rep.get("fixes")}
+    if not rep["summary"]:
+        return {"error": "no win-back run yet (`uv run qayt winback`)"}
+    s = rep["summary"]
+    return {"run_id": rep["run_id"], "funnel": rep["funnel"], "rates": s.get("rates"), "results": rep["results"],
+            "control": s.get("control"), "excluded": s.get("excluded"), "truth": rep.get("truth"),
+            "dry_run": s.get("dry_run"), "simulated": s.get("simulated")}
 
 
-@tool("preview_fix_message",
-      "Preview the closed-loop test for one problem the manager says is fixed: which guests (by guest_ref only) go "
-      "to arm A ('we fixed it' + offer), B (offer only), C (holdout), and the exact SMS texts. Sends nothing.",
-      {"reason": {"type": "string"}, "note": {"type": "string", "description": "one line on what was fixed"},
-       "discount_pct": {"type": "integer"}}, ["reason", "note"])
-def preview_fix_message(reason: str, note: str, discount_pct: int = 15) -> dict:
-    from ..winback import fixloop
+@tool("campaign_review",
+      "Review every Qayt campaign run (quiet hours, win-back): local control result with 95% interval, whether the "
+      "local control is still needed or the effect is proven (sample-size rule), guardrail margin, and the 'Qayt "
+      "earned you' total vs the 5% global control.")
+def campaign_review() -> dict:
+    from ..campaigns import controls, measure
+    from ..campaigns import store as cstore
 
-    try:
-        return fixloop.mark_fixed(reason, note, discount_pct=discount_pct, send=False)
-    except ValueError as e:
-        return {"error": str(e)}
+    runs = []
+    for r in cstore.runs()[-12:]:
+        s = r["summary"] or {}
+        loc = (s.get("results") or {}).get("local") or {}
+        runs.append({"run_id": r["run_id"], "kind": r["kind"], "title": s.get("title"), "created_at": r["created_at"],
+                     "uplift_pp": loc.get("uplift_pp"), "uplift_ci95_pp": loc.get("uplift_ci95_pp"),
+                     "incremental_orders": (loc.get("incremental_orders") or {}).get("value"),
+                     "incremental_margin_uzs": (loc.get("incremental_margin_uzs") or {}).get("value"),
+                     "guardrail": loc.get("guardrail"), "control_rule": (s.get("control") or (s.get("plan") or {})
+                                                                           .get("control") or {}).get("rule"),
+                     "simulated": s.get("simulated")})
+    kinds = sorted({r["kind"] for r in runs})
+    return {"runs": runs, "local_control_next": {k: controls.local_control(k, 1000) | {"evidence": controls.evidence(k)}
+                                                 for k in kinds},
+            "earned_global_control": measure.public(measure.earned())}
 
 
 # proof layer: proof_at_your_size, model_validation, guest_rhythm (qayt/validation/tools.py)

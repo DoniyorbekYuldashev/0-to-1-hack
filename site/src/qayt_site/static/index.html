@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Qayt walkthrough</title>
-<meta name="claude:search" content="A guided public walkthrough of Qayt, an AI growth agent for restaurants on Delever. Six numbered steps show lapsed guests, rhythm segments and a control group, the per-guest SMS with promo codes (shown, not sent), a live AI interview call in the browser, the manager's ranked problems report and the proof. Swiss-style black, white and signal red layout with a pilot request form, in Uzbek, Russian and English.">
-<meta name="description" content="Qayt: Delever uchun AI o'sish agenti. Ketgan mehmonlarni topadi, SMS'ni nazorat guruhiga qarshi sinaydi, AI intervyu qo'ng'irog'i bilan nega ketganini so'raydi.">
+<meta name="claude:search" content="A guided public walkthrough of Qayt, an AI growth agent for restaurants on Delever. Five numbered steps: the problem of idle kitchen hours and wasted discounts, the analysis (hourly forecast vs kitchen capacity per branch, quiet slots, discount sensitivity from an uplift model), the offers (push, Telegram and SMS texts shown, not sent), results against local and 5% global control groups (incremental orders, margin, cannibalization) and the proof on real data. Swiss-style black, white and signal red layout with a pilot request form, in Uzbek, Russian and English.">
+<meta name="description" content="Qayt: Delever uchun AI o'sish agenti. Bo'sh soatlarni topadi, faqat chegirmaga sezgir mehmonlarga taklif yuboradi va natijani nazorat guruhiga nisbatan o'lchaydi.">
 <link rel="stylesheet" href="/assets/site.css">
 </head>
 <body>
@@ -15,10 +15,9 @@
   <nav class="scroll steps-nav" aria-label="Steps">
     <a href="#step-1"><b>1</b> <span data-i18n="nav_problem">Muammo</span></a>
     <a href="#step-2"><b>2</b> <span data-i18n="nav_data">Tahlil</span></a>
-    <a href="#step-3"><b>3</b> <span data-i18n="nav_sms">SMS</span></a>
-    <a href="#step-4"><b>4</b> <span data-i18n="nav_call">AI qo'ng'iroq</span></a>
-    <a href="#step-5"><b>5</b> <span data-i18n="nav_report">Hisobot</span></a>
-    <a href="#step-6"><b>6</b> <span data-i18n="nav_proof">Isbot</span></a>
+    <a href="#step-3"><b>3</b> <span data-i18n="nav_offers">Takliflar</span></a>
+    <a href="#step-4"><b>4</b> <span data-i18n="nav_results">Natija</span></a>
+    <a href="#step-5"><b>5</b> <span data-i18n="nav_proof">Isbot</span></a>
   </nav>
   <div class="langs" role="group" aria-label="Language">
     <button type="button" id="lang-uz" data-lang="uz" aria-pressed="true">UZ</button>
@@ -30,33 +29,33 @@
 
 <main id="top">
   <section class="band hero">
-    <h1 id="hero-title" data-i18n="hero_title_static">Doimiy mehmonlar jim bo'lib qoldi. Qayt kim qaytishini o'lchaydi va qolganlardan nega ketganini so'raydi.</h1>
-    <p class="lead" data-i18n="hero_lead">Qayt — Delever ustida ishlaydigan AI o'sish agenti. U buyurtmani to'xtatgan mehmonlarni topadi, SMS taklifini nazorat guruhiga qarshi sinaydi, kupon qaytarmaganlarga AI intervyu qo'ng'irog'ini qiladi va menejerga «mehmonlar nega ketdi» hisobotini beradi.</p>
+    <h1 id="hero-title" data-i18n="hero_title_static">Oshxona tushdan keyin bo'sh turadi. Qayt bo'sh soatlarni faqat chegirma kerak bo'lgan mehmonlar bilan to'ldiradi — va natijani nazorat guruhi bilan isbotlaydi.</h1>
+    <p class="lead" data-i18n="hero_lead">Qayt — Delever ustida ishlaydigan AI o'sish agenti. Har bir filial uchun ertangi soatlik buyurtmalarni oshxona sig'imiga solishtiradi, bo'sh slotni topadi, odati shu soatga mos va chegirmaga sezgir mehmonlarni tanlaydi, marja chegarasi ostida vaqtli taklif tuzadi va egasining tasdig'idan keyin yuboradi. Natija — nazorat guruhlariga nisbatan qo'shimcha buyurtma va marja.</p>
     <figure class="rhythm">
-      <svg id="rhythm" role="img" aria-labelledby="rhythm-cap"></svg>
-      <figcaption id="rhythm-cap" data-i18n="pic_caption_static">Bitta mehmon misolida: muntazam buyurtmalar, jimlik, SMS, AI qo'ng'iroq, sabab menejerga.</figcaption>
+      <svg id="curve" role="img" aria-labelledby="curve-cap"></svg>
+      <figcaption id="curve-cap" data-i18n="pic_caption_static">Bitta filialning ertangi soatlik prognozi: oldin (kulrang), takliflardan keyin (qizil), oshxona sig'imi (chiziq).</figcaption>
     </figure>
     <div class="figs" id="hero-figs">
-      <div><b id="f-lapsed">—</b><span data-i18n="fig_lapsed">jim bo'lib qolgan doimiy mehmon</span></div>
-      <div><b id="f-returned" class="hot">—</b><span id="f-returned-l" data-i18n="fig_returned_static">SMS'dan keyin qaytdi</span></div>
-      <div><b id="f-interviews">—</b><span data-i18n="fig_interviews">AI intervyu: sabab aytdi</span></div>
-      <div><b id="f-match">—</b><span data-i18n="fig_match">sabablar yashirin haqiqatga mos</span></div>
+      <div><b id="f-offers">—</b><span data-i18n="fig_offers">taklif bo'sh soatlarga (dry-run)</span></div>
+      <div><b id="f-orders" class="hot">—</b><span id="f-orders-l" data-i18n="fig_orders_static">qo'shimcha buyurtma, nazoratga nisbatan</span></div>
+      <div><b id="f-margin">—</b><span data-i18n="fig_margin">qo'shimcha marja, chegirmalardan keyin</span></div>
+      <div><b id="f-saved">—</b><span data-i18n="fig_saved">mehmon chegirmasiz qoldi: baribir buyurtma beradi</span></div>
     </div>
-    <p class="note sim" data-i18n="sim_note">Simulyator ma'lumotlari: 12 oy, 18 000 mehmon, bitta demo restoran. Haqiqiy Delever ma'lumotlari pilotda ulanadi.</p>
+    <p class="note sim" data-i18n="sim_note">Simulyator ma'lumotlari: 12 oy, 18 000 mehmon, 3 filial, bitta demo restoran. Haqiqiy Delever ma'lumotlari pilotda ulanadi.</p>
     <div class="actions">
       <a class="btn" href="#step-1" data-cta="start" data-i18n="hero_start">1-qadamdan boshlash</a>
-      <a class="btn ghost" href="#step-4" data-cta="try_call" data-i18n="hero_try">AI qo'ng'iroqni sinash</a>
+      <a class="btn ghost" href="/quiet" target="_blank" rel="noopener" data-cta="quiet_dash" data-i18n="hero_dash">Dashboardda ko'rish</a>
     </div>
   </section>
 
   <section class="band step" id="step-1">
     <div class="num">1<small data-i18n="nav_problem">Muammo</small></div>
     <div class="body">
-      <h2 data-i18n="s1_title">Mehmonlar jimgina ketadi va hech kim nega ekanini bilmaydi</h2>
+      <h2 data-i18n="s1_title">Oshxona bo'sh turadi, chegirma esa behuda ketadi</h2>
       <div class="three">
-        <div><h3 data-i18n="s1_a_h">Jimgina ketish</h3><p data-i18n="s1_a">Doimiy mehmon buyurtmani to'xtatadi va hech narsa demaydi. Odatiy trigger 30 kun jimlikdan keyin hammaga bir xil kupon yuboradi — har 5 kunda buyurtma beradigan mehmonga ham, oyda bir marta beradiganga ham.</p></div>
-        <div><h3 data-i18n="s1_b_h">Sabab noma'lum</h3><p data-i18n="s1_b">Narx sabab ketgan mehmonni kupon qaytaradi. Ovqat sovuq kelgani uchun ketganni qaytarmaydi — u muammo tuzatilishini kutadi. Ulardan hech kim so'ramaydi.</p></div>
-        <div><h3 data-i18n="s1_c_h">Chegirma behuda ketadi</h3><p data-i18n="s1_c">Chegirma baribir qaytadigan mehmonlarga ham beriladi, natija esa nazorat guruhisiz o'lchanmaydi: qancha mehmon aynan kupon tufayli qaytgani noma'lum.</p></div>
+        <div><h3 data-i18n="s1_a_h">Bo'sh soatlar</h3><p data-i18n="s1_a">Kechki tig'izda buyurtmalar navbatda turadi, tushdan keyin esa oshxona yarim bo'sh. Bo'sh soatdagi har bir qo'shimcha buyurtma — deyarli sof marja.</p></div>
+        <div><h3 data-i18n="s1_b_h">Hammaga bir xil chegirma</h3><p data-i18n="s1_b">«Hammaga −20%» baribir buyurtma beradigan mehmonlarga ham pul beradi. Kimga chegirma kerakligini hech kim bilmaydi.</p></div>
+        <div><h3 data-i18n="s1_c_h">Natija o'lchanmaydi</h3><p data-i18n="s1_c">Nazorat guruhisiz «aksiya 300 buyurtma berdi» degan raqam ma'nosiz: ulardan qanchasi baribir bo'lardi, qanchasi boshqa soatdan ko'chdi?</p></div>
       </div>
     </div>
   </section>
@@ -64,112 +63,69 @@
   <section class="band step" id="step-2">
     <div class="num">2<small data-i18n="nav_data">Tahlil</small></div>
     <div class="body">
-      <h2 data-i18n="s2_title">Har bir mehmon o'z ritmi bilan o'lchanadi</h2>
-      <p class="lead" data-i18n="s2_lead">Qayt kamida 4 marta buyurtma bergan va o'z odatiy oralig'idan 3 baravar uzoq jim bo'lgan mehmonlarni topadi. Keyin ularni ikkiga ajratadi: keskin to'xtaganlar (muntazam edi, birdan jim) va asta so'nganlar (oraliqlar allaqachon cho'zilgan edi).</p>
-      <div class="segs" id="segs"></div>
-      <h3 data-i18n="s2_uplift_h">SMS qanchani qaytardi — nazorat guruhiga nisbatan</h3>
-      <p data-i18n="s2_uplift_lead">Tasodifiy 20% mehmon hech narsa olmaydi. Farq — kuponning haqiqiy ta'siri, 90% ishonch oralig'i bilan.</p>
-      <div class="uplift" id="uplift"></div>
-      <div class="actions">
-        <a class="btn" href="/dashboard" target="_blank" rel="noopener" data-cta="dashboard" data-i18n="s2_open_dash">To'liq dashboardni ochish</a>
-        <a class="btn ghost" href="/winback" target="_blank" rel="noopener" data-cta="winback" data-i18n="s2_open_wb">«Nega ketdi» sahifasi</a>
-      </div>
-      <p class="note" data-i18n="s2_dash_note">Dashboard: prognoz, mehmon skoringi, byudjet rejasi, kampaniyalar. Ommaviy demoda faqat o'qish.</p>
+      <h2 data-i18n="s2_title">Prognoz, oshxona sig'imi va chegirmaga sezgirlik</h2>
+      <p class="lead" data-i18n="s2_lead">Qayt har bir filial uchun ertangi soatlik buyurtmalarni prognoz qiladi (LightGBM) va oshxona sig'imiga solishtiradi. Yuklama 50% dan past bo'lgan 2–3 soatlik oyna — bo'sh slot. Taklif sig'imning 85% idan oshirilmaydi, tig'iz filial esa umuman rag'batlantirilmaydi.</p>
+      <div class="charts" id="charts"></div>
+      <h3 data-i18n="s2_who_h">Kimga taklif: odati slotga mos va chegirmaga sezgir</h3>
+      <p data-i18n="s2_who_lead">Uplift modeli har bir mehmon uchun chegirmaning ta'sirini baholaydi: 15% taklifdagi buyurtma ehtimoli minus taklifsiz. Sezgirlar taklif oladi; baribir buyurtma beradiganlar yoki chegirmaga befarqlar olmaydi — bu tejalgan marja.</p>
+      <div class="uplift" id="tiers"></div>
+      <p class="note" id="s2-note"></p>
     </div>
   </section>
 
   <section class="band step" id="step-3">
-    <div class="num">3<small data-i18n="nav_sms">SMS</small></div>
+    <div class="num">3<small data-i18n="nav_offers">Takliflar</small></div>
     <div class="body">
-      <h2 data-i18n="s3_title">Har bir mehmonga o'z SMS'i, shaxsiy promo-kod bilan</h2>
+      <h2 data-i18n="s3_title">Har bir mehmonga o'z vaqtli taklifi, shaxsiy promo-kod bilan</h2>
       <p class="stamp" data-i18n="s3_badge">Demo: ko'rsatildi, yuborilmadi</p>
       <p class="lead" id="s3-lead"></p>
-      <div class="sms-grid" id="sms"></div>
-      <p class="note" id="s3-cost"></p>
+      <div class="sms-grid" id="offers"></div>
+      <p class="note" id="s3-note"></p>
     </div>
   </section>
 
   <section class="band step" id="step-4">
-    <div class="num">4<small data-i18n="nav_call">AI qo'ng'iroq</small></div>
+    <div class="num">4<small data-i18n="nav_results">Natija</small></div>
     <div class="body">
-      <h2 data-i18n="s4_title">Kupon qaytarmaganlarga AI qo'ng'iroq qilib, nega ketganini so'raydi</h2>
-      <p class="lead" data-i18n="s4_lead">Faqat qo'ng'iroqqa rozilik bergan mehmonlarga. Salomlashadi, AI ekanini va suhbat yozib olinayotganini aytadi, «nega buyurtma bermay qo'ydingiz?» deb so'raydi, bitta aniqlovchi savol beradi va menejer bog'lanishiga ruxsat so'raydi. Chegirma taklif qilmaydi.</p>
-      <div class="call">
-        <div class="how">
-          <div>
-            <h3 data-i18n="s4_how_h">O'zingiz sinab ko'ring</h3>
-            <ol>
-              <li data-i18n="s4_how_1">«Call me» tugmasini bosing va mehmon kabi javob bering.</li>
-              <li data-i18n="s4_how_2">Mikrofon yo'qmi? «Guest speaks via» → «Keyboard only» ni tanlang va javobni yozing.</li>
-              <li data-i18n="s4_how_3">Tilni «Language» dan tanlang: o'zbekcha (lotin yoki kirill) yoki ruscha.</li>
-            </ol>
-            <p class="note" data-i18n="s4_safe">Hech kimga qo'ng'iroq qilinmaydi: suhbat brauzeringizda bo'ladi. Telefon raqami so'ralmaydi. Shaxsiy ma'lumot aytmang.</p>
-            <p class="note" id="s4-limits"></p>
-          </div>
-          <div>
-            <h3 data-i18n="s4_try_h">Masalan, shunday deng:</h3>
-            <ul class="say">
-              <li lang="uz">Oxirgi marta ovqat sovuq keldi, bir soatdan ko'proq kutdim.</li>
-              <li lang="uz">Chilonzor filialidan, osh edi. Ha, menejer qo'ng'iroq qilsin.</li>
-              <li lang="ru">Привезли холодный плов, ждал больше часа.</li>
-            </ul>
-            <a class="btn ghost" href="/demo" target="_blank" rel="noopener" data-cta="demo_full" data-i18n="s4_open">To'liq ekranda ochish</a>
-          </div>
-        </div>
-        <div class="phone-frame" id="demo-box">
-          <form class="unlock" id="unlock" hidden>
-            <h3 data-i18n="s4_code_h">Ovozli demo uchun kirish kodi</h3>
-            <p data-i18n="s4_code_lead">Kodni jamoadan yoki taqdimotdan oling.</p>
-            <label for="code" class="sr" data-i18n="s4_code_h">Ovozli demo uchun kirish kodi</label>
-            <div class="row"><input id="code" name="code" autocomplete="off" required><button class="btn" data-i18n="s4_code_btn">Ochish</button></div>
-            <p class="err" id="code-err" hidden data-i18n="s4_code_bad">Kod noto'g'ri.</p>
-          </form>
-          <p class="offline" id="demo-offline" hidden data-i18n="s4_offline">Ovozli demo hozir ishlamayapti. Keyinroq urinib ko'ring.</p>
-          <iframe id="demo" title="AI call demo" allow="microphone; autoplay" hidden></iframe>
-        </div>
+      <h2 data-i18n="s4_title">Natija nazorat guruhlariga nisbatan, taxmin emas</h2>
+      <p class="lead" id="s4-lead"></p>
+      <div class="vs" id="vs"></div>
+      <div class="figs" id="res-figs"></div>
+      <div class="uplift" id="by-tier"></div>
+      <h3 data-i18n="s4_rules_h">O'lchash qoidalari (Mindbox uslubi)</h3>
+      <ul class="rules">
+        <li data-i18n="s4_rule_local">Lokal nazorat har kampaniyada: kichik segmentda 50/50, kattasida 90/10.</li>
+        <li data-i18n="s4_rule_off">Samara isbotlangach (95% oraliq noldan yuqori va yetarli mehmon) lokal nazorat avtomatik o'chiriladi.</li>
+        <li data-i18n="s4_rule_global">Global nazorat: doimiy 5% mehmon hech qanday kampaniya olmaydi — «Qayt topib berdi» hisoblagichi shunga nisbatan.</li>
+        <li data-i18n="s4_rule_guard">Har hisobotda himoya: kampaniya buyurtmalari marjasi egasining chegarasidan past emas.</li>
+        <li data-i18n="s4_rule_cap">Mehmonga haftasiga ≤2 xabar, ≤1 SMS — barcha kampaniyalar birgalikda.</li>
+      </ul>
+      <h3 data-i18n="s4_wb_h">Win-back: uxlab qolgan mehmonlarga SMS</h3>
+      <div class="uplift" id="winback"></div>
+      <div class="actions">
+        <a class="btn" href="/quiet" target="_blank" rel="noopener" data-cta="quiet_full" data-i18n="s4_open_quiet">Bo'sh soatlar dashboardi</a>
+        <a class="btn ghost" href="/winback" target="_blank" rel="noopener" data-cta="winback" data-i18n="s4_open_wb">Win-back sahifasi</a>
       </div>
     </div>
   </section>
 
   <section class="band step" id="step-5">
-    <div class="num">5<small data-i18n="nav_report">Hisobot</small></div>
+    <div class="num">5<small data-i18n="nav_proof">Isbot</small></div>
     <div class="body">
-      <h2 data-i18n="s5_title">Menejer muammolar ro'yxatini oladi, eng qimmatidan boshlab</h2>
-      <p class="lead" data-i18n="s5_lead">Har bir intervyudan Claude sabab, taom, filial, sana va qisqa iqtibosni ajratadi (kalit bo'lmasa — kalit so'zlar bo'yicha). Hisobot Telegram'ga va dashboardga keladi: sabablar, iqtiboslar, filial va taom bo'yicha, menejer qayta qo'ng'iroq qilishi kerak bo'lganlar.</p>
-      <div class="report">
-        <div>
-          <h3 data-i18n="s5_reasons_h">Nega ketishdi</h3>
-          <div id="reasons" class="reasons"></div>
-          <p class="note" id="callbacks"></p>
-        </div>
-        <div class="live-col" id="live-col">
-          <h3><span data-i18n="s5_live_h">Jonli intervyular</span> <span class="dot" id="live-n"></span></h3>
-          <p data-i18n="s5_live_lead">4-qadamdagi suhbatingiz bir necha soniyada shu yerda paydo bo'ladi.</p>
-          <div id="live" class="live"></div>
-        </div>
-      </div>
-      <div class="actions"><a class="btn ghost" href="/winback" target="_blank" rel="noopener" data-cta="report_full" data-i18n="s5_open">To'liq hisobot sahifasi</a></div>
-    </div>
-  </section>
-
-  <section class="band step" id="step-6">
-    <div class="num">6<small data-i18n="nav_proof">Isbot</small></div>
-    <div class="body">
-      <h2 data-i18n="s6_title">Biz o'lchaymiz, taxmin qilmaymiz</h2>
+      <h2 data-i18n="s5_title">O'lchov haqiqatni tiklaydi — va haqiqiy ma'lumotda tekshirilgan</h2>
       <div class="proof">
         <div>
-          <h3 data-i18n="s6_ctrl_h">Nazorat guruhi</h3>
-          <div class="vs" id="vs"></div>
-          <p id="s6-ctrl"></p>
+          <h3 data-i18n="s5_truth_h">Simulyatorning yashirin haqiqati</h3>
+          <p data-i18n="s5_truth_lead">Simulyatorda har bir mehmonning haqiqiy reaksiyasi yashirin. Qayt uni ko'rmaydi, faqat nazorat guruhiga nisbatan o'lchaydi. Keyin o'lchovni haqiqat bilan solishtiramiz.</p>
+          <div id="truth"></div>
         </div>
         <div>
-          <h3 data-i18n="s6_truth_h">Simulyator haqiqatini tiklash</h3>
-          <p id="s6-truth"></p>
-          <div id="mix" class="mix"></div>
-          <p class="note" data-i18n="s6_neutral">Tekshiruv: «neytral haqiqat» bilan ishga tushirsak, segmentlar farqi deyarli yo'qoladi — o'lchov bizning taxminimizni takrorlamaydi.</p>
+          <h3 data-i18n="s5_real_h">Haqiqiy ma'lumotda tekshiruv</h3>
+          <p data-i18n="s5_real_lead">Prognoz modeli va mehmon ritmi ochiq haqiqiy restoran buyurtmalari jurnalida tekshirilgan: namunadan tashqari, oldindan e'lon qilingan metrikalar bilan.</p>
+          <div class="actions"><a class="btn ghost" href="/proof" target="_blank" rel="noopener" data-cta="proof" data-i18n="s5_open_proof">Isbot sahifasi</a></div>
         </div>
       </div>
-      <h3 data-i18n="s6_table_h">Nima simulyatsiya, nima haqiqiy</h3>
+      <h3 data-i18n="s5_table_h">Nima simulyatsiya, nima haqiqiy</h3>
       <div class="scroll"><table class="stack" id="real-table"><thead><tr><th data-i18n="t_part">Qism</th><th data-i18n="t_status">Holat</th><th data-i18n="t_how">Qanday</th></tr></thead><tbody></tbody></table></div>
     </div>
   </section>
@@ -178,7 +134,7 @@
     <div class="num">→</div>
     <div class="body">
       <h2 data-i18n="p_title">Restoraningizda sinab ko'ring</h2>
-      <p class="lead" data-i18n="p_lead">Delever'dagi restoranlar uchun bepul pilot: haqiqiy ma'lumotlaringizda ketgan mehmonlar, nazorat guruhi bilan SMS va «nega ketdi» hisoboti. Siz bilan Telegram yoki email orqali bog'lanamiz.</p>
+      <p class="lead" data-i18n="p_lead">Delever'dagi restoranlar uchun bepul pilot: haqiqiy ma'lumotlaringizda bo'sh soatlar, sezgir mehmonlarga takliflar va nazorat guruhiga nisbatan natija. Siz bilan Telegram yoki email orqali bog'lanamiz.</p>
       <form id="pilot-form" novalidate>
         <div class="fields">
           <label for="p-restaurant"><span data-i18n="f_restaurant">Restoran nomi</span><input id="p-restaurant" name="restaurant" maxlength="120" autocomplete="organization" required><em class="err" data-for="restaurant"></em></label>
@@ -199,7 +155,7 @@
 
 <footer class="band foot">
   <p><b>Qayt</b> · <span data-i18n="foot_delever">Qayt Delever ustida ishlaydi: uning ma'lumotlari va kanallaridan foydalanadi, raqobatchi emas.</span></p>
-  <p data-i18n="foot_public">Ommaviy demo: SMS va qo'ng'iroqlar faqat dry-run rejimida, saytdan hech narsa yuborilmaydi.</p>
+  <p data-i18n="foot_public">Ommaviy demo: takliflar va SMS faqat dry-run rejimida, saytdan hech narsa yuborilmaydi.</p>
   <p data-i18n="foot_privacy">Uchinchi tomon kuzatuvchilari yo'q. Tashriflar shu serverda anonim sanaladi (IP saqlanmaydi).</p>
   <p class="mute" data-i18n="foot_event">Zero to One hakatoni, Toshkent, 2026</p>
 </footer>

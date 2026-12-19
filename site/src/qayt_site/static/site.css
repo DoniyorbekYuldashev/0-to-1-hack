@@ -52,7 +52,7 @@ p{margin:0 0 12px;max-width:68ch}
 .hero{padding-top:clamp(24px,4vw,48px)}
 .hero .lead{margin-top:16px}
 .rhythm{margin:22px 0 8px;border-top:2px solid var(--ink);border-bottom:1px solid var(--line);background:var(--soft)}
-.rhythm svg{display:block;width:100%;height:clamp(200px,24vw,250px)}
+.rhythm svg{display:block;width:100%;height:clamp(240px,26vw,300px)}
 .rhythm figcaption{font-size:13px;color:var(--grey);padding:6px 0 8px}
 .rhythm text{font-family:var(--font);font-size:13px;fill:var(--ink)}
 .rhythm .big{font-size:15px;font-weight:800}
@@ -110,36 +110,31 @@ p{margin:0 0 12px;max-width:68ch}
 .sms footer code{color:var(--ink);font-weight:700;font-family:inherit}
 .sms footer .dry{color:var(--red);font-weight:700}
 
-/* call */
-.call{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin-top:10px}
-.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:0 36px}
-.how ol{padding-left:20px;margin:0 0 8px}.how li{margin-bottom:6px}
-.say{list-style:none;padding:0;margin:0 0 14px}
-.say li{border-left:4px solid var(--red);padding:4px 10px;margin-bottom:8px;background:var(--soft);font-style:italic}
-.phone-frame{border:2px solid var(--ink);background:var(--soft);min-height:200px}
-.phone-frame iframe{display:block;width:100%;height:960px;border:0;background:var(--bg)}
-.unlock,.offline{padding:24px}
-.unlock .row{display:flex;gap:8px;flex-wrap:wrap}
-input{font:inherit;font-size:16px;min-height:48px;padding:0 12px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);width:100%}
-.unlock input{width:min(100%,260px)}
+/* analysis: forecast charts */
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:12px 28px;margin:14px 0 6px}
+.chart{margin:0;border-top:2px solid var(--ink);background:var(--soft)}
+.chart svg{display:block;width:100%;height:240px}
+.chart figcaption{font-size:13px;padding:6px 8px 8px;background:var(--bg)}
+.chart text,.rhythm text{font-family:var(--font);font-size:12px;fill:var(--ink)}
+.chart .big{font-size:14px;font-weight:800}.chart .g{fill:var(--grey)}.chart .r{fill:var(--red);font-weight:700}
+.bar.hot i{background:var(--red)}
+.rules{margin:0 0 12px;padding-left:20px;max-width:80ch}.rules li{margin-bottom:6px}
 
-/* report */
-.report{display:grid;grid-template-columns:minmax(0,1fr);gap:8px 40px}
-@media(min-width:1000px){.report{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}}
-.reason{padding:10px 0;border-bottom:1px solid var(--line)}
-.reason .top-line{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-weight:700}
-.reason .top-line span{color:var(--grey);font-weight:400;font-size:14px}
-.reason .risk{color:var(--red);font-weight:700;font-size:14px}
-.reason q{display:block;font-size:14px;color:var(--grey);margin-top:4px;quotes:"«" "»"}
-.rank{display:inline-block;min-width:1.6em;color:var(--red)}
-.live-col{border-top:6px solid var(--red);padding-top:4px}
-.dot{color:var(--red);font-size:15px}
-.live .item{padding:10px 0;border-bottom:1px solid var(--line)}
-.live .item.new{animation:flash 1.6s ease-out 2}
-@keyframes flash{0%{background:color-mix(in srgb,var(--red) 22%,transparent)}100%{background:transparent}}
-.live .item b{display:block}
-.live .item q{display:block;font-size:14px;quotes:"«" "»";margin:2px 0}
-.live .item small{color:var(--grey);font-size:13px}
+/* proof: truth vs measured */
+.truth{padding:10px 0 12px;border-bottom:1px solid var(--line)}
+.truth .top-line{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.truth .top-line span{color:var(--grey);font-size:14px}
+.truth .track{position:relative;height:26px;background:var(--soft);margin:8px 0 6px}
+.truth .track i{position:absolute;top:0;bottom:0}
+.truth .track i.ci{background:color-mix(in srgb,var(--ink) 18%,transparent)}
+.truth .track i.meas{width:3px;margin-left:-1.5px;background:var(--ink)}
+.truth .track i.true{width:4px;margin-left:-2px;background:var(--red);top:-4px;bottom:-4px}
+.truth .kv{display:flex;gap:4px 18px;flex-wrap:wrap;font-size:14px;color:var(--grey)}
+.truth .kv strong{color:var(--ink)}
+.truth .k{display:inline-block;width:10px;height:10px;margin-right:6px;vertical-align:-1px}
+.truth .k.true{background:var(--red)}.truth .k.meas{background:var(--ink)}
+.uplift .lift b{font-size:15px}
+input{font:inherit;font-size:16px;min-height:48px;padding:0 12px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);width:100%}
 
 /* proof */
 .proof{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:0 40px}
@@ -147,12 +142,6 @@ input{font:inherit;font-size:16px;min-height:48px;padding:0 12px;border:2px soli
 .vs div b{display:block;font-size:clamp(44px,6vw,72px);font-weight:800;font-stretch:112%;line-height:1;letter-spacing:-.03em}
 .vs div.t b{color:var(--red)}
 .vs div span{color:var(--grey);font-size:14px}
-.mix .m{display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr);gap:2px 12px;align-items:center;font-size:13px;padding:3px 0}
-.mix .pair .bar{height:9px;margin:2px 0}
-.mix .pair .bar.found i{background:var(--red)}
-.mix .legend{display:flex;gap:16px;font-size:13px;color:var(--grey);margin:6px 0}
-.mix .legend i{display:inline-block;width:12px;height:9px;margin-right:6px;background:var(--ink)}
-.mix .legend i.f{background:var(--red)}
 table{border-collapse:collapse;width:100%;font-size:14px}
 th,td{text-align:left;padding:8px 12px 8px 0;border-bottom:1px solid var(--line);vertical-align:top}
 th{color:var(--grey);font-weight:600;border-bottom:2px solid var(--ink)}

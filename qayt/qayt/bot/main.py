@@ -105,22 +105,44 @@ async def start_polling(handle_signals: bool = False) -> None:
         await m.answer(f"Assalomu alaykum! Men Qayt — mehmonlarni qaytaruvchi yordamchingiz.\n"
                        f"Har kuni 09:00 da ertalabki brif yuboraman.\nChat id: {m.chat.id}\n\n"
                        "/brief — brif hozir\n/earned — Qayt topib bergan pul\n/slots — bo'sh va tig'iz soatlar\n"
+                       "/quiet — bo'sh soatlarni to'ldirish\n/winback — uxlab qolganlarni qaytarish\n"
                        "/approvals — tasdiq kutayotganlar\nYoki savol yozing: «nega SMS?», «50 ta mehmonni qaytar»")
 
     @dp.message(Command("help"))
     async def on_help(m: Message):
         await on_start(m)
 
-    @dp.message(Command("whyleft"))
-    async def on_whyleft(m: Message):
-        """Win-back report: why guests left (latest funnel run + live interviews)."""
+    async def _long(m: Message, msg: str) -> None:
+        for i in range(0, len(msg), 3900):
+            await m.answer(msg[i:i + 3900])
+
+    @dp.message(Command("winback"))
+    async def on_winback(m: Message):
+        """Win-back report: lapsed guests -> SMS vs control groups (latest run)."""
         if not is_owner(m.chat.id):
             return
         from ..winback import report
 
-        msg = await asyncio.to_thread(lambda: report.text(report.build()))
-        for i in range(0, len(msg), 3900):
-            await m.answer(msg[i:i + 3900])
+        await _long(m, await asyncio.to_thread(lambda: report.text(report.build())))
+
+    @dp.message(Command("quiet"))
+    async def on_quiet(m: Message):
+        """Quiet hours: the latest plan per branch and the latest results vs control groups."""
+        if not is_owner(m.chat.id):
+            return
+        from ..campaigns import store as cstore
+        from ..quiet import report as qreport
+        from ..quiet.plan import KIND, latest_public
+
+        def work() -> str:
+            p = latest_public()
+            run = cstore.latest(KIND)
+            parts = [qreport.plan_text(p)] if p else ["Hali bo'sh soatlar rejasi yo'q: /brief yoki `uv run qayt quiet`."]
+            if run:
+                parts.append(qreport.results_text(run["summary"]))
+            return "\n\n".join(parts)
+
+        await _long(m, await asyncio.to_thread(work))
 
     @dp.message(Command("brief"))
     async def on_brief(m: Message):
@@ -226,7 +248,8 @@ async def start_polling(handle_signals: bool = False) -> None:
                                BotCommand(command="earned", description="Qayt topib bergan pul"),
                                BotCommand(command="slots", description="Bo'sh va tig'iz soatlar"),
                                BotCommand(command="approvals", description="Tasdiq kutayotganlar"),
-                               BotCommand(command="whyleft", description="Nega mehmonlar ketdi?")])
+                               BotCommand(command="quiet", description="Bo'sh soatlarni to'ldirish"),
+                               BotCommand(command="winback", description="Uxlab qolganlarni qaytarish")])
     task = asyncio.create_task(daily_loop())
     log_event("telegram_bot_started", {"owner": owner_id()})
     try:

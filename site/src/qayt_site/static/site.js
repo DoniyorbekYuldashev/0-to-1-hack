@@ -1,13 +1,10 @@
 {
-const D = window.I18N, R = window.REASONS;
+const D = window.I18N;
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
 let lang = pickLang();
-let REPORT = null, SMS = null, STATUS = null, lastReport = "";
-const seenLive = new Set();
-let liveReady = false;
-const visible = {};
+let OFFERS = null;
 
 function pickLang() {
   const q = new URLSearchParams(location.search).get("lang");
@@ -24,9 +21,15 @@ function t(key, vars) {
 const loc = () => (lang === "en" ? "en-US" : "ru-RU");
 const nf = (x, d = 0) => (x == null || isNaN(x) ? "—" : new Intl.NumberFormat(loc(), {maximumFractionDigits: d, minimumFractionDigits: d}).format(x));
 const pct = (x, d = 1) => (x == null || isNaN(x) ? "—" : new Intl.NumberFormat(loc(), {style: "percent", maximumFractionDigits: d, minimumFractionDigits: d}).format(x));
-const pp = (x) => (x == null ? "—" : (x > 0 ? "+" : x < 0 ? "−" : "") + nf(Math.abs(x), 1));
-const reasonLabel = (code, fallback) => (R[code] && R[code][lang]) || fallback || code || "—";
-const langName = (code) => t("lang_" + code) === "lang_" + code ? code : t("lang_" + code);
+const sign = (x, d = 1) => (x == null || isNaN(x) ? "—" : (x > 0 ? "+" : x < 0 ? "−" : "") + nf(Math.abs(x), d));
+const som = (x) => {  // 1 234 567 -> "1,2 mln so'm"
+  if (x == null || isNaN(x)) return "—";
+  const a = Math.abs(x);
+  const v = a >= 1e6 ? `${nf(a / 1e6, 1)} ${t("mln")}` : nf(a);
+  return `${x < 0 ? "−" : ""}${v} ${t("som")}`;
+};
+const ci = (c, d = 1) => (c && c.length === 2 ? t("r_ci", {lo: sign(c[0], d), hi: sign(c[1], d)}) : "");
+const langName = (code) => ({uz_latn: "o'zbek", uz_cyrl: "ўзбек", ru: "русский"}[code] || code || "");
 
 function beacon(kind, detail) {
   try {
@@ -50,229 +53,203 @@ function applyLang() {
   renderAll();
 }
 
+// ------------------------------------------------------------------ data helpers
+
+const Q = () => (OFFERS && OFFERS.quiet && OFFERS.quiet.available ? OFFERS.quiet : null);
+const W = () => (OFFERS && OFFERS.winback && OFFERS.winback.available ? OFFERS.winback : null);
+const plan = () => (Q() && Q().plan) || {};
+const local = () => (Q() && Q().results && Q().results.local) || null;
+const whenWord = (p) => t(p.when === "today" ? "when_today" : "when_tomorrow");
+
+// ------------------------------------------------------------------ forecast chart (before / after vs capacity)
+
+function chart(svg, b, opts = {}) {
+  const Wd = svg.clientWidth, H = svg.clientHeight;
+  if (!Wd || !H || !b || !b.curve || !b.curve.length) return;
+  const cv = b.curve;
+  const compact = Wd < 520;
+  const L = compact ? 26 : 36, R = 8, T = opts.label === false ? 12 : 48, B = 26;
+  const mx = Math.max(...cv.map((c) => Math.max(c.capacity, c.before, c.after))) * 1.08;
+  const bw = (Wd - L - R) / cv.length;
+  const y = (v) => T + (H - T - B) * (1 - v / mx);
+  const x = (i) => L + i * bw;
+  const parts = [];
+  // slot shading
+  cv.forEach((c, i) => { if (c.in_slot) parts.push(`<rect x="${x(i)}" y="${T}" width="${bw}" height="${H - T - B}" fill="var(--red)" opacity=".08"/>`); });
+  // bars: before (grey), extra after (red) on top
+  cv.forEach((c, i) => {
+    const w = Math.max(2, bw * 0.62), x0 = x(i) + (bw - w) / 2;
+    parts.push(`<rect x="${x0}" y="${y(c.before)}" width="${w}" height="${y(0) - y(c.before)}" fill="var(--grey)" opacity=".55"/>`);
+    if (c.after > c.before + 0.05) parts.push(`<rect x="${x0}" y="${y(c.after)}" width="${w}" height="${y(c.before) - y(c.after)}" fill="var(--red)"/>`);
+    else if (c.after < c.before - 0.05) parts.push(`<rect x="${x0}" y="${y(c.before)}" width="${w}" height="${y(c.after) - y(c.before)}" fill="var(--bg)" opacity=".7"/>`);
+  });
+  // capacity and the 85% cap
+  const cap = cv.map((c, i) => `${i ? "L" : "M"}${x(i)} ${y(c.capacity)} H${x(i) + bw}`).join(" ");
+  const cap85 = cv.map((c, i) => `${i ? "L" : "M"}${x(i)} ${y(0.85 * c.capacity)} H${x(i) + bw}`).join(" ");
+  parts.push(`<path d="${cap}" fill="none" stroke="var(--ink)" stroke-width="2"/>`);
+  parts.push(`<path d="${cap85}" fill="none" stroke="var(--ink)" stroke-width="1" stroke-dasharray="2 4"/>`);
+  // axes
+  parts.push(`<line x1="${L}" y1="${y(0)}" x2="${Wd - R}" y2="${y(0)}" stroke="var(--ink)" stroke-width="1"/>`);
+  const step = compact ? 3 : 2;
+  cv.forEach((c, i) => { if (c.hour % step === 0) parts.push(`<text x="${x(i) + bw / 2}" y="${H - 8}" text-anchor="middle" class="g">${c.hour}</text>`); });
+  const ticks = [0, Math.round(mx / 2), Math.round(mx * 0.9)];
+  for (const v of ticks) parts.push(`<text x="${L - 4}" y="${y(v) + 4}" text-anchor="end" class="g">${v}</text>`);
+  if (opts.label !== false) {
+    const head = `${b.branch} · ${b.slot}`;
+    parts.push(`<text x="${L}" y="8" class="big" dominant-baseline="hanging">${esc(head)}</text>`);
+    parts.push(`<text x="${L}" y="27" class="r" dominant-baseline="hanging">${esc(t("c_load", {a: nf(100 * b.util_before), b: nf(100 * b.util_after)}))}</text>`);
+  }
+  svg.setAttribute("viewBox", `0 0 ${Wd} ${H}`);
+  svg.classList.toggle("compact", compact);
+  svg.innerHTML = parts.join("");
+}
+
 // ------------------------------------------------------------------ hero
 
 function renderHero() {
-  const f = REPORT && REPORT.funnel;
-  const proof = REPORT && REPORT.proof;
-  if (f && f.lapsed) {
-    $("#hero-title").textContent = t("hero_title", {lapsed: nf(f.lapsed), lift: nf(Math.round(f.lift_pp || 0))});
-    $("#f-lapsed").textContent = nf(f.lapsed);
-    $("#f-returned").textContent = pct(f.returned_rate);
-    $("#f-returned-l").textContent = t("fig_returned", {c: pct(f.control_rate)});
-    $("#f-interviews").textContent = nf((f.reasons || 0) + (f.live_interviews || 0));
+  const q = Q(), p = plan();
+  const b = (p.branches || [])[0];
+  const lc = local();
+  if (b) {
+    $("#hero-title").textContent = t("hero_title", {when: whenWord(p), slot: b.slot, branch: b.branch, util: nf(100 * b.util_before),
+      offers: nf(p.expected && p.expected.offers), orders: nf(lc && lc.incremental_orders ? lc.incremental_orders.value : p.expected.incremental_orders)});
+    $("#curve-cap").textContent = t("pic_caption", {branch: b.branch, day: p.day});
   }
-  if (proof && proof.mix_overlap != null) $("#f-match").textContent = pct(proof.mix_overlap, 0);
-  drawRhythm();
-}
-
-function pickGuest() {
-  const s = (SMS && SMS.samples) || [];
-  return s.find((g) => g.n_orders >= 5 && g.median_gap >= 5 && g.median_gap <= 21 && g.recency_days <= 120) || s[0] ||
-    {guest_ref: "g_000000", n_orders: 9, median_gap: 9, recency_days: 76, overdue: 8.4, discount_pct: 10};
-}
-
-function drawRhythm() {
-  const svg = $("#rhythm");
-  const W = svg.clientWidth, H = svg.clientHeight;
-  if (!W || !H) return;
-  const g = pickGuest();
-  const gap = Math.max(1, Math.round(g.median_gap || 9)), silent = Math.max(gap * 3, g.recency_days || gap * 3);
-  const m = Math.min(Math.max(g.n_orders || 6, 3), W < 560 ? 5 : 7);
-  const last = (m - 1) * gap, today = last + silent;
-  const compact = W < 520;  // phone: smaller type, fewer labels
-  const L = compact ? 10 : 18, Rm = compact ? 10 : 18, futW = Math.min(240, Math.max(130, W * 0.24));
-  const xPast = (d) => L + (d / today) * (W - L - Rm - futW);
-  const xb = xPast(today), xCall = xb + futW * 0.5, xEnd = W - Rm;
-  const base = Math.round(H * 0.6);
-  const ghosts = [];
-  for (let d = last + gap; d < today - gap * 0.4; d += gap) ghosts.push(d);
-  const overdue = g.overdue ? nf(g.overdue, 1) : nf(silent / gap, 1);
-  const parts = [];
-  parts.push(`<line x1="${L}" y1="${base}" x2="${xPast(last)}" y2="${base}" stroke="currentColor" stroke-width="3"/>`);
-  parts.push(`<line x1="${xPast(last)}" y1="${base}" x2="${xb}" y2="${base}" stroke="var(--red)" stroke-width="3" stroke-dasharray="2 7" stroke-linecap="round"/>`);
-  parts.push(`<line x1="${xb}" y1="${base}" x2="${xEnd}" y2="${base}" stroke="currentColor" stroke-width="3"/>`);
-  for (let i = 0; i < m; i++) parts.push(`<circle cx="${xPast(i * gap)}" cy="${base}" r="8" fill="currentColor"/>`);
-  for (const d of ghosts) parts.push(`<circle cx="${xPast(d)}" cy="${base}" r="7" fill="var(--soft)" stroke="var(--grey)" stroke-width="2" stroke-dasharray="3 3"/>`);
-  if (ghosts.length && !compact) parts.push(`<text x="${xPast(ghosts[0])}" y="${base + 30}" class="g">${esc(t("pic_expected"))}</text>`);
-  parts.push(`<text x="${L}" y="${base - 22}" class="big">${esc(t("pic_orders", {g: gap}))}</text>`);
-  const yb = base - 64, mid = (xPast(last) + xb) / 2;
-  parts.push(`<path d="M${xPast(last)} ${yb + 10} V${yb} H${xb} V${yb + 10}" fill="none" stroke="var(--red)" stroke-width="2"/>`);
-  parts.push(`<text x="${compact ? L : mid}" y="${yb - 10}" text-anchor="${compact ? "start" : "middle"}" class="big r fit">${esc(t("pic_silent", {d: nf(g.recency_days || silent), x: overdue}))}</text>`);
-  parts.push(`<line x1="${xb}" y1="${base - 36}" x2="${xb}" y2="${base + 54}" stroke="var(--grey)" stroke-width="1"/>`);
-  parts.push(`<text x="${xb + 6}" y="${base + 52}" class="g">${esc(t("pic_today"))}</text>`);
-  parts.push(`<rect x="${xb - 17}" y="${base - 12}" width="34" height="24" fill="var(--red)"/>`);
-  parts.push(`<path d="M${xb - 11} ${base - 7} L${xb} ${base + 2} L${xb + 11} ${base - 7}" fill="none" stroke="#fff" stroke-width="2"/>`);
-  parts.push(`<text x="${xb + 22}" y="${base - 20}" class="big r">${esc(t("pic_sms", {p: g.discount_pct || 10}))}</text>`);
-  parts.push(`<circle cx="${xCall}" cy="${base}" r="12" fill="var(--bg)" stroke="currentColor" stroke-width="3"/>`);
-  parts.push(`<circle cx="${xCall}" cy="${base}" r="4.5" fill="currentColor"/>`);
-  parts.push(`<text x="${xCall}" y="${base + 32}" text-anchor="middle" class="big">${esc(t("pic_call"))}</text>`);
-  parts.push(`<path d="M${xCall + 16} ${base} H${xEnd - 4} M${xEnd - 12} ${base - 6} L${xEnd - 4} ${base} L${xEnd - 12} ${base + 6}" fill="none" stroke="var(--red)" stroke-width="3"/>`);
-  parts.push(`<text x="${xEnd}" y="${base - 46}" text-anchor="end" class="big r">${esc(t("pic_reason"))}</text>`);
-  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
-  svg.classList.toggle("compact", compact);
-  for (const el of svg.querySelectorAll("text.fit")) {  // squeeze a long label into narrow screens
-    if (el.getComputedTextLength() > W - 2 * L) { el.setAttribute("textLength", W - 2 * L); el.setAttribute("lengthAdjust", "spacingAndGlyphs"); }
+  if (q) {
+    $("#f-offers").textContent = nf(q.sent ?? (p.expected && p.expected.offers));
+    if (lc && lc.incremental_orders && lc.incremental_orders.value != null) {
+      $("#f-orders").textContent = sign(lc.incremental_orders.value, 0);
+      $("#f-orders-l").textContent = t("fig_orders", {lo: sign(lc.incremental_orders.ci95[0], 0), hi: sign(lc.incremental_orders.ci95[1], 0)});
+      $("#f-margin").textContent = som(lc.incremental_margin_uzs.value);
+    } else if (p.expected) {
+      $("#f-orders").textContent = sign(p.expected.incremental_orders, 0);
+      $("#f-margin").textContent = som(p.expected.margin_uzs);
+    }
+    $("#f-saved").textContent = nf(p.would_order_anyway);
   }
-  svg.style.color = "var(--ink)";
-  svg.innerHTML = parts.join("");
-  $("#rhythm-cap").textContent = SMS && SMS.samples && SMS.samples.length ? t("pic_caption", {ref: g.guest_ref}) : t("pic_caption_static");
+  chart($("#curve"), b);
 }
 
-// ------------------------------------------------------------------ step 2
+// ------------------------------------------------------------------ step 2: analysis
 
-function renderSegs() {
-  const lp = REPORT && REPORT.summary && REPORT.summary.lapsed;
-  if (!lp) return;
-  $("#segs").innerHTML = ["abrupt", "fading"].filter((k) => lp[k]).map((k) => {
-    const x = lp[k];
-    return `<div class="seg"><b>${nf(x.guests)}</b> ${esc(t("s2_" + k))}
-      <div class="kv"><span>${esc(t("s2_gap"))} <strong>${nf(x.median_gap_days)} ${esc(t("s2_days"))}</strong></span>
-      <span>${esc(t("s2_silent"))} <strong>${nf(x.median_silent_days)} ${esc(t("s2_days"))}</strong></span>
-      <span><strong>${nf(x.median_overdue_x, 1)}×</strong> ${esc(t("s2_late"))}</span></div></div>`;
-  }).join("");
+function renderAnalysis() {
+  const p = plan();
+  const host = $("#charts");
+  const bs = p.branches || [];
+  host.innerHTML = bs.map((b, i) => `<figure class="chart"><svg id="ch-${i}" role="img" aria-label="${esc(b.branch)}"></svg>
+    <figcaption>${esc(t("c_offers", {n: nf(b.offers), o: nf(b.expected_incremental_orders, 0), m: som(b.expected_margin_uzs)}))}
+    ${b.stop_list && b.stop_list.length ? ` · <span class="mute">${esc(t("c_stop", {x: b.stop_list.join(", ")}))}</span>` : ""}</figcaption></figure>`).join("") +
+    Object.entries(p.blocked_branches || {}).map(([b, why]) => `<p class="note">${esc(t("blocked", {b, why: typeof why === "string" ? why : JSON.stringify(why)}))}</p>`).join("");
+  bs.forEach((b, i) => chart($("#ch-" + i), b));
+  const tiers = p.by_tier || {}, got = p.offers_by_tier || {};
+  const mx = Math.max(1, ...Object.values(tiers));
+  $("#tiers").innerHTML = ["high", "medium", "none"].filter((k) => tiers[k] != null).map((k) => `<div class="row">
+    <div class="name">${esc(t("tier_" + k))}<small>${esc(t("tier_row", {n: nf(tiers[k])}))}</small></div><div>
+    ${bar(k === "none" ? "ctrl" : "", (tiers[k] / mx) * 100, nf(tiers[k]))}
+    ${k !== "none" ? bar("hot", ((got[k] || 0) / mx) * 100, t("tier_offers", {n: nf(got[k] || 0)})) : ""}</div></div>`).join("");
+  const no = p.not_offered || {};
+  const list = Object.entries(no).filter(([k]) => k !== "offer").map(([k, v]) => `${t("why_" + k)} ${nf(v)}`).join(", ");
+  $("#s2-note").textContent = p.margin_saved_uzs != null ? t("s2_note", {list: list || "—", n: nf(p.would_order_anyway), saved: som(p.margin_saved_uzs)}) : "";
 }
 
 function bar(cls, w, label) {
   const inside = w > 70;
-  return `<div class="bar ${cls}"><i style="width:${w.toFixed(1)}%"></i><span style="${inside ? "color:var(--bg)" : `left:calc(${w.toFixed(1)}% + 8px)`}">${esc(label)}</span></div>`;
+  return `<div class="bar ${cls}"><i style="width:${Math.max(0, w).toFixed(1)}%"></i><span style="${inside ? "color:var(--bg)" : `left:calc(${w.toFixed(1)}% + 8px)`}">${esc(label)}</span></div>`;
 }
 
-function renderUplift() {
-  const res = REPORT && REPORT.summary && REPORT.summary.wave1 && REPORT.summary.wave1.results;
-  if (!res) return;
-  const keys = ["all", "fading", "abrupt"].filter((k) => res[k]);
-  const mx = Math.max(0.05, ...keys.flatMap((k) => [res[k].treated_rate, res[k].control_rate])) * 1.1;
-  $("#uplift").innerHTML = keys.map((k) => {
-    const x = res[k];
-    const ci = x.ci90_pp || [];
-    return `<div class="row"><div class="name">${esc(t("s2_" + k))}<small>n = ${nf(x.treated)} + ${nf(x.control)}</small></div><div>
-      ${bar("", (x.treated_rate / mx) * 100, `${t("s2_sms_row")} ${pct(x.treated_rate)}`)}
-      ${bar("ctrl", (x.control_rate / mx) * 100, `${t("s2_ctrl_row")} ${pct(x.control_rate)}`)}
-      <div class="lift"><b>${esc(t("s2_lift", {lift: pp(x.lift_pp)}))}</b> · ${esc(t("s2_ci", {lo: pp(ci[0]), hi: pp(ci[1])}))} ·
-      ${esc(x.significant ? t("s2_sig") : t("s2_notsig"))}</div></div></div>`;
+// ------------------------------------------------------------------ step 3: offers
+
+function renderOffers() {
+  const q = Q(), p = plan();
+  if (!q) { $("#s3-lead").textContent = t("s3_none"); $("#offers").innerHTML = ""; $("#s3-note").textContent = ""; return; }
+  const ch = p.by_channel || {}, of = p.by_offer || {}, c = p.control || {};
+  const disc = Object.entries(p.by_discount || {}).map(([k, v]) => `${k}% ×${nf(v)}`).join(", ") || nf(of.discount || 0);
+  $("#s3-lead").textContent = t("s3_lead", {n: nf((p.expected || {}).offers), push: nf(ch.push || 0), tg: nf(ch.telegram || 0), sms: nf(ch.sms || 0),
+    disc, gift: nf(of.gift || 0), ctrl: nf(c.local_control || 0), gc: nf(c.global_control || 0)});
+  $("#offers").innerHTML = (q.samples || []).map((s) => `<article class="sms">
+    <header><b>${esc(s.guest_ref)}</b><span class="chip ${s.channel === "sms" ? "abrupt" : ""}">${esc(t("ch_" + s.channel))}</span>
+      <span>${esc(s.branch)} · ${esc(s.slot)}</span>
+      <span class="mute" style="flex-basis:100%">${esc(t("s3_sens", {t: t("tier_" + s.tier), pp: nf(s.sens_pp, 1)}))}</span></header>
+    <div class="bubble" lang="${s.language === "ru" ? "ru" : "uz"}">${esc(s.text || "—")}</div>
+    <footer><span><code>${esc(s.promo_code || "")}</code> ${esc(s.offer_kind === "gift" ? "🎁 " + String(s.offer || "").replace(/^free /, "") : s.offer || "")}</span>
+      ${s.segments ? `<span>${esc(t("s3_parts", {n: s.segments, enc: s.encoding}))}</span>` : ""}
+      <span>${esc(langName(s.language))}</span><span class="dry">${esc(t("s3_status"))}</span></footer></article>`).join("");
+  $("#s3-note").textContent = t("s3_note");
+}
+
+// ------------------------------------------------------------------ step 4: results
+
+function tile(big, label, hot) { return `<div><b class="${hot ? "hot" : ""}">${big}</b><span>${esc(label)}</span></div>`; }
+
+function renderResults() {
+  const q = Q(), lc = local();
+  const res = (q && q.results) || {};
+  if (!lc) { $("#s4-lead").textContent = t("s4_none"); $("#vs").innerHTML = ""; $("#res-figs").innerHTML = ""; $("#by-tier").innerHTML = ""; }
+  else {
+    const c = plan().control || {};
+    $("#s4-lead").textContent = t("s4_lead", {sent: nf(lc.treated), ctrl: nf(lc.control), gc: nf(c.global_control || (res.global || {}).global_control || 0)});
+    $("#vs").innerHTML = lc.order_rate_treated != null ? `<div class="t"><b>${pct(lc.order_rate_treated)}</b><span>${esc(t("s4_t"))}</span></div>
+      <div><b>${pct(lc.order_rate_control)}</b><span>${esc(t("s4_c"))}</span></div>` : "";
+    const g = lc.guardrail || {}, io = lc.incremental_orders || {}, im = lc.incremental_margin_uzs || {};
+    const se = lc.slot_orders_extra || {}, cn = lc.cannibalized_orders || {};
+    const gl = res.global;
+    $("#res-figs").innerHTML = [
+      io.value != null ? tile(sign(io.value, 0), `${t("r_orders")} · ${ci(io.ci95, 0)}`, true) : "",
+      se.value != null ? tile(sign(se.value, 0), t("r_slot", {c: nf(cn.value, 0)})) : "",
+      im.value != null ? tile(som(im.value), `${t("r_margin")} · ${ci((im.ci95 || []).map((v) => v / 1e6), 1)} ${t("mln")}`) : "",
+      g.margin_pct != null ? tile(`${pct(g.margin_pct)} ${g.ok ? "✅" : "⚠️"}`, t("r_guard", {f: pct(g.floor_pct, 0)})) : "",
+      gl && gl.incremental_orders && gl.incremental_orders.value != null ? tile(sign(gl.incremental_orders.value, 0), `${t("r_global")} · ${ci(gl.incremental_orders.ci95, 0)}`) : "",
+    ].join("");
+    const bt = res.by_tier || {};
+    const keys = ["high", "medium"].filter((k) => bt[k]);
+    $("#by-tier").innerHTML = keys.map((k) => {
+      const x = bt[k], w = Math.max(0, Math.min(100, (x.uplift_pp / Math.max(1, ...keys.map((j) => bt[j].uplift_pp || 0))) * 100));
+      return `<div class="row"><div class="name">${esc(t("tier_" + k))}<small>${esc(t("tier_res_row", {t: nf(x.treated), c: nf(x.control)}))}</small></div>
+        <div>${bar("hot", w, `${sign(x.incremental_orders, 0)}`)}<div class="lift"><b>${esc(t("tier_lift", {lift: sign(x.uplift_pp, 2), lo: sign(x.uplift_ci95_pp[0], 2), hi: sign(x.uplift_ci95_pp[1], 2)}))}</b></div></div></div>`;
+    }).join("");
+  }
+  renderWinback();
+}
+
+function renderWinback() {
+  const w = W();
+  if (!w || !w.rates) { $("#winback").innerHTML = `<p class="note">${esc(t("wb_none"))}</p>`; return; }
+  const r = w.rates;
+  const keys = ["all", "fading", "abrupt"].filter((k) => r[k] && r[k].treated);
+  const mx = Math.max(0.05, ...keys.flatMap((k) => [r[k].treated_rate || 0, r[k].control_rate || 0])) * 1.1;
+  $("#winback").innerHTML = keys.map((k) => {
+    const x = r[k], c = x.ci90_pp || [];
+    return `<div class="row"><div class="name">${esc(t("seg_" + k))}<small>n = ${nf(x.treated)} + ${nf(x.control)}</small></div><div>
+      ${bar("", (x.treated_rate / mx) * 100, `${t("wb_sms")} ${pct(x.treated_rate)}`)}
+      ${x.control_rate != null ? bar("ctrl", (x.control_rate / mx) * 100, `${t("wb_ctrl")} ${pct(x.control_rate)}`) : ""}
+      ${x.lift_pp != null ? `<div class="lift"><b>${esc(t("wb_lift", {lift: sign(x.lift_pp), lo: sign(c[0]), hi: sign(c[1])}))}</b></div>` : ""}</div></div>`;
   }).join("");
 }
 
-// ------------------------------------------------------------------ step 3
+// ------------------------------------------------------------------ step 5: proof
 
-function renderSms() {
-  if (!SMS) return;
-  if (!SMS.available) {
-    $("#s3-lead").textContent = t("s3_none");
-    $("#sms").innerHTML = "";
-    $("#s3-cost").textContent = "";
-    return;
-  }
-  $("#s3-lead").textContent = t("s3_lead", {sms: nf(SMS.sms_count), ctrl: nf(SMS.control_count)});
-  $("#sms").innerHTML = SMS.samples.map((s) => `<article class="sms">
-    <header><b>${esc(s.guest_ref)}</b><span class="chip ${s.segment === "abrupt" ? "abrupt" : ""}">${esc(t("s2_" + s.segment))}</span>
-      <span>${esc(langName(s.language))}</span>
-      <span class="mute" style="flex-basis:100%">${esc(t("s3_overdue", {x: nf(s.overdue, 1), g: nf(s.median_gap)}))}</span></header>
-    <div class="bubble" lang="${s.language === "ru" ? "ru" : "uz"}">${esc(s.text || "—")}</div>
-    <footer><span><code>${esc(s.promo_code)}</code> −${esc(s.discount_pct)}%</span>
-      ${s.segments ? `<span>${esc(t("s3_parts", {n: s.segments, enc: s.encoding}))}</span>` : ""}
-      <span>${nf(s.cost_uzs)} so'm</span><span class="dry">${esc(t("s3_status"))}</span></footer></article>`).join("");
-  const langs = Object.entries(SMS.by_language || {}).map(([k, v]) => `${langName(k)} ${nf(v)}`).join(", ");
-  $("#s3-cost").textContent = t("s3_cost", {n: SMS.samples.length, cost: nf(SMS.sms_cost_uzs), langs});
+function truthRow(name, tr) {
+  if (!tr || tr.true_uplift_pp == null) return "";
+  const c = tr.measured_ci95_pp || [];
+  const lo = Math.min(0, tr.true_uplift_pp, c[0] ?? 0), hi = Math.max(tr.true_uplift_pp, c[1] ?? 0, tr.measured_uplift_pp ?? 0) * 1.1 || 1;
+  const X = (v) => (((v - lo) / (hi - lo)) * 100).toFixed(1);
+  return `<div class="truth"><div class="top-line"><b>${esc(name)}</b><span>${esc(tr.true_inside_ci ? t("truth_in") : t("truth_out"))} ${tr.true_inside_ci ? "✅" : "⚠️"}</span></div>
+    <div class="track">${c.length === 2 ? `<i class="ci" style="left:${X(c[0])}%;width:${(X(c[1]) - X(c[0])).toFixed(1)}%"></i>` : ""}
+      ${tr.measured_uplift_pp != null ? `<i class="meas" style="left:${X(tr.measured_uplift_pp)}%"></i>` : ""}
+      <i class="true" style="left:${X(tr.true_uplift_pp)}%"></i></div>
+    <div class="kv"><span><i class="k true"></i>${esc(t("truth_true"))} <strong>${sign(tr.true_uplift_pp, 2)} ${esc(t("pp"))}</strong></span>
+      <span><i class="k meas"></i>${esc(t("truth_meas"))} <strong>${sign(tr.measured_uplift_pp, 2)} ${esc(t("pp"))}</strong>${c.length === 2 ? ` · 95% ${sign(c[0], 2)} … ${sign(c[1], 2)}` : ""}</span></div></div>`;
 }
-
-// ------------------------------------------------------------------ step 4
-
-function renderStep4() {
-  if (!STATUS) return;
-  $("#s4-limits").textContent = t("s4_limits", {n: STATUS.limits.calls_per_hour, s: STATUS.limits.call_max_seconds});
-}
-
-function setupDemo() {
-  if (!STATUS) return;
-  const frame = $("#demo");
-  if (STATUS.demo_code_required && !STATUS.demo_unlocked) { $("#unlock").hidden = false; return; }
-  $("#unlock").hidden = true;
-  if (!STATUS.demo_ready) { $("#demo-offline").hidden = false; return; }
-  const load = () => { if (!frame.src) { frame.src = "/demo"; frame.hidden = false; } };
-  // same origin: grow the frame with the demo page, so the walkthrough has one scrollbar
-  frame.addEventListener("load", () => {
-    try {
-      const doc = frame.contentDocument.documentElement;
-      const fit = () => { frame.style.height = Math.max(640, doc.scrollHeight + 4) + "px"; };
-      new ResizeObserver(fit).observe(frame.contentDocument.body);
-      fit();
-    } catch (e) { /* keep the fixed height */ }
-  });
-  const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { load(); io.disconnect(); } }, {rootMargin: "700px"});
-  io.observe($("#step-4"));
-}
-
-$("#unlock").addEventListener("submit", async (e) => {
-  e.preventDefault();
-  $("#code-err").hidden = true;
-  const r = await fetch("/p/unlock", {method: "POST", headers: {"content-type": "application/json"},
-    body: JSON.stringify({code: $("#code").value})}).catch(() => null);
-  if (r && r.ok) { STATUS.demo_unlocked = true; setupDemo(); } else $("#code-err").hidden = false;
-});
-
-// ------------------------------------------------------------------ step 5
-
-function renderReport() {
-  if (!REPORT) return;
-  const rows = (REPORT.problems && REPORT.problems.rows && REPORT.problems.rows.length ? REPORT.problems.rows : REPORT.top_reasons || [])
-    .slice().sort((a, b) => (a.rank || 99) - (b.rank || 99)).slice(0, 6);
-  const mx = Math.max(1, ...rows.map((r) => r.count || 0));
-  $("#reasons").innerHTML = rows.length ? rows.map((r, i) => {
-    const q = (r.quotes || [])[0];
-    const quote = q && typeof q === "object" ? q.text : q;
-    return `<div class="reason"><div class="top-line"><span><span class="rank">${i + 1}</span>${esc(reasonLabel(r.reason, r.label_uz))}</span>
-      <span>${esc(t("s5_guests", {n: nf(r.count), s: pct(r.share)}))}</span></div>
-      ${bar("", ((r.count || 0) / mx) * 100, "")}
-      ${r.som_month ? `<div class="risk">${esc(t("s5_risk", {v: nf(r.som_month)}))}</div>` : ""}
-      ${quote ? `<q>${esc(quote)}</q>` : ""}</div>`;
-  }).join("") : `<p class="note">${esc(t("s5_none"))}</p>`;
-  const cb = (REPORT.callbacks || []).length;
-  $("#callbacks").textContent = cb ? t("s5_callbacks", {n: nf(cb)}) : "";
-  const live = REPORT.live || [];
-  $("#live-n").textContent = live.length ? `● ${live.length}` : "";
-  $("#live").innerHTML = live.length ? live.slice(0, 6).map((x) => {
-    const key = (x.insight_id || x.received_at) + (x.guest_ref || "");
-    const fresh = liveReady && !seenLive.has(key);
-    seenLive.add(key);
-    const det = x.details || {};
-    const meta = [det.dish, det.branch, det.approx_date, x.wants_callback ? t("s5_callback") : null,
-      x.source === "llm" || x.source === "claude" || x.model ? t("s5_src_llm") : t("s5_src_kw"),
-      (x.received_at || "").slice(11, 16)].filter(Boolean);
-    return `<div class="item${fresh ? " new" : ""}"><b>${esc(reasonLabel(x.reason))}</b>${x.quote ? `<q>${esc(x.quote)}</q>` : ""}
-      <small>${meta.map(esc).join(" · ")}</small></div>`;
-  }).join("") : `<p class="note">${esc(t("s5_live_empty"))}</p>`;
-  liveReady = true;
-}
-
-// ------------------------------------------------------------------ step 6
 
 function renderProof() {
-  const all = REPORT && REPORT.summary && REPORT.summary.wave1 && REPORT.summary.wave1.results && REPORT.summary.wave1.results.all;
-  if (all) {
-    $("#vs").innerHTML = `<div class="t"><b>${pct(all.treated_rate)}</b><span>${esc(t("s6_t"))}</span></div>
-      <div><b>${pct(all.control_rate)}</b><span>${esc(t("s6_c"))}</span></div>`;
-    const ci = all.ci90_pp || [];
-    $("#s6-ctrl").textContent = t("s6_ctrl", {lift: pp(all.lift_pp), lo: pp(ci[0]), hi: pp(ci[1]), nt: nf(all.treated),
-      nc: nf(all.control), cpe: nf(all.cost_per_extra_returned_uzs)});
-  }
-  const pr = REPORT && REPORT.proof;
-  if (pr && pr.true_mix) {
-    $("#s6-truth").textContent = t("s6_truth", {n: nf(pr.interviews), m: pct(pr.mix_overlap, 1)});
-    const keys = Object.keys(pr.true_mix).sort((a, b) => (pr.true_mix[b] || 0) - (pr.true_mix[a] || 0));
-    const mx = Math.max(1, ...keys.flatMap((k) => [pr.true_mix[k] || 0, (pr.recovered_mix || {})[k] || 0]));
-    $("#mix").innerHTML = `<div class="legend"><span><i></i>${esc(t("s6_true"))}</span><span><i class="f"></i>${esc(t("s6_found"))}</span></div>` +
-      keys.map((k) => `<div class="m"><span>${esc(reasonLabel(k))}</span><div class="pair">
-        <div class="bar"><i style="width:${((pr.true_mix[k] || 0) / mx) * 100}%"></i></div>
-        <div class="bar found"><i style="width:${(((pr.recovered_mix || {})[k] || 0) / mx) * 100}%"></i></div></div></div>`).join("");
-  }
+  const q = Q(), w = W();
+  $("#truth").innerHTML = truthRow(t("truth_quiet"), q && q.truth) + truthRow(t("truth_wb"), w && w.truth);
   $("#real-table tbody").innerHTML = t("rows").map(([part, st, how]) =>
-    `<tr><td>${esc(part)}</td><td><span class="st ${st}">${esc(t("st_" + st))}</span></td><td>${esc(how)}</td></tr>`).join("");
+    `<tr><td data-l="${esc(t("t_part"))}">${esc(part)}</td><td data-l="${esc(t("t_status"))}"><span class="st ${st}">${esc(t("st_" + st))}</span></td><td data-l="${esc(t("t_how"))}">${esc(how)}</td></tr>`).join("");
 }
 
 function renderAll() {
-  renderHero(); renderSegs(); renderUplift(); renderSms(); renderStep4(); renderReport(); renderProof();
+  renderHero(); renderAnalysis(); renderOffers(); renderResults(); renderProof();
 }
 
 // ------------------------------------------------------------------ pilot form
@@ -306,51 +283,40 @@ $("#pilot-form").addEventListener("submit", async (e) => {
   $("#p-err").hidden = false;
 });
 
-// ------------------------------------------------------------------ data, polling, analytics
+// ------------------------------------------------------------------ data, analytics
 
 async function getJson(url) {
   try { const r = await fetch(url, {cache: "no-store"}); return r.ok ? await r.json() : null; } catch (e) { return null; }
 }
 
-async function refreshReport() {
-  const r = await fetch("/api/winback/report", {cache: "no-store"}).catch(() => null);
-  if (!r || !r.ok) return;
-  const text = await r.text();
-  if (text === lastReport) return;
-  lastReport = text;
-  REPORT = JSON.parse(text);
-  renderHero(); renderSegs(); renderUplift(); renderReport(); renderProof();
-}
-
 async function load() {
-  const [st, sms] = await Promise.all([getJson("/p/status"), getJson("/p/sms"), refreshReport()]);
-  STATUS = st; SMS = sms;
+  OFFERS = await getJson("/p/offers");
   renderAll();
-  setupDemo();
   // the content above an anchor only exists now: land on it again
   const target = location.hash && document.getElementById(location.hash.slice(1));
   if (target) target.scrollIntoView({block: "start"});
 }
 
 for (const b of $$(".langs button")) b.addEventListener("click", () => { lang = b.dataset.lang; applyLang(); beacon("lang", lang); });
-for (const a of $$("[data-cta]")) a.addEventListener("click", () => beacon("cta", a.dataset.cta));
+for (const a of $$("[data-cta]")) a.addEventListener("click", () => {
+  beacon(/^(quiet|winback|proof)/.test(a.dataset.cta) ? "dashboard_open" : "cta", a.dataset.cta);
+});
 
 const seen = new Set();
 const stepIO = new IntersectionObserver((es) => {
   for (const e of es) {
-    visible[e.target.id] = e.isIntersecting;
     if (e.isIntersecting && !seen.has(e.target.id)) { seen.add(e.target.id); beacon("step_view", e.target.id); }
     if (e.isIntersecting) for (const a of $$(".steps-nav a")) a.classList.toggle("on", a.getAttribute("href") === "#" + e.target.id);
   }
 }, {threshold: 0.25});
 for (const s of $$(".step, .pilot")) stepIO.observe(s);
 
-setInterval(() => {
-  if (document.visibilityState === "visible" && (visible["step-4"] || visible["step-5"])) refreshReport();
-}, 3000);
-
-const rhythmRO = new ResizeObserver(() => drawRhythm());
-rhythmRO.observe($("#rhythm"));
+let rt = 0, lastW = window.innerWidth;
+window.addEventListener("resize", () => {
+  if (window.innerWidth === lastW) return;
+  lastW = window.innerWidth;
+  clearTimeout(rt); rt = setTimeout(() => { renderHero(); renderAnalysis(); }, 80);
+});
 
 applyLang();
 load();

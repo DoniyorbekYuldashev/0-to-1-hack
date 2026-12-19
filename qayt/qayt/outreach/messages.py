@@ -27,6 +27,21 @@ TEMPLATES = {
         "uz_cyrl": "Кечки овқатни олдиндан буюртма қилинг: {h_from} га етказамиз, -{d}% код {code}. {brand}",
         "ru": "Закажите ужин заранее: привезём к {h_from}, -{d}% по коду {code}. {brand}",
     },
+    "quiet_offer": {
+        "uz_latn": "{brand}: {when} {h_from}-{h_to} {dish} -{d}%! Kod: {code}. Faqat shu soatlarda amal qiladi.",
+        "uz_cyrl": "{brand}: {when} {h_from}-{h_to} {dish} -{d}%! Код: {code}. Фақат шу соатларда амал қилади.",
+        "ru": "{brand}: {when} с {h_from} до {h_to} -{d}% на {dish}! Код: {code}. Действует только в эти часы.",
+    },
+    "quiet_gift": {
+        "uz_latn": "{brand}: {when} {h_from}-{h_to} buyurtmangizga {gift} sovg'a! Kod: {code}. Faqat shu soatlarda.",
+        "uz_cyrl": "{brand}: {when} {h_from}-{h_to} буюртмангизга {gift} совға! Код: {code}. Фақат шу соатларда.",
+        "ru": "{brand}: {when} с {h_from} до {h_to} {gift} в подарок к заказу! Код: {code}. Только в эти часы.",
+    },
+    "regular_nudge": {
+        "uz_latn": "{brand}: odatdagi {dish}ingiz {when} {h_from} da tayyor bo'lishi mumkin. Buyurtma bering!",
+        "uz_cyrl": "{brand}: одатдаги {dish}ингиз {when} {h_from} да тайёр бўлиши мумкин. Буюртма беринг!",
+        "ru": "{brand}: ваш любимый {dish} может быть готов {when} к {h_from}. Закажите!",
+    },
     "winback": {
         "uz_latn": "Salom! {brand} sizni sog'indi. {dish} uchun -{d}% sovg'a, kod: {code}. {until} gacha amal qiladi.",
         "uz_cyrl": "Салом! {brand} сизни соғинди. {dish} учун -{d}% совға, код: {code}. {until} гача амал қилади.",

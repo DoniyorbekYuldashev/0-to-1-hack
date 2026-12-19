@@ -1,10 +1,9 @@
 """Public walkthrough site + read-only gateway (port 8703).
 
 GET /                 the guided walkthrough (uz / ru / en)
-GET /dashboard, /winback, /api/*   Qayt dashboard, read-only (proxied)
-GET /demo, WS /demo/ws             voice demo, interview only, rate-limited (proxied)
-GET /p/status, /p/sms              walkthrough data (dry-run state, SMS samples)
-POST /p/pilot, /p/event, /p/unlock pilot request, step beacon, demo access code
+GET /dashboard, /quiet, /winback, /proof, /api/*   Qayt dashboard, read-only (proxied)
+GET /p/status, /p/offers           walkthrough data (dry-run state; quiet-hours plan, offers shown not sent, results)
+POST /p/pilot, /p/event            pilot request, step beacon
 GET /admin                         private counts (SITE_ADMIN_TOKEN)
 """
 from __future__ import annotations
@@ -21,22 +20,20 @@ import time
 from contextlib import asynccontextmanager
 from urllib.parse import urlparse
 
-import websockets
-from fastapi import FastAPI, Request, WebSocket
+from fastapi import FastAPI, Request
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, PlainTextResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
-from starlette.websockets import WebSocketDisconnect
 
 from . import admin_page, demo_data
-from .config import ROOT, STATIC_DIR, Settings
-from .proxy import Upstreams, rewrite_demo_config, rewrite_html, route
-from .ratelimit import Limiter, Slots
+from .config import STATIC_DIR, Settings
+from .proxy import Upstreams, rewrite_html, route
+from .ratelimit import Limiter
 from .store import Store
 
 log = logging.getLogger("qayt_site")
 
 LANGS = ("uz", "ru", "en")
-EVENT_KINDS = {"step_view", "lang", "demo_open", "cta", "sms_more", "report_open"}
+EVENT_KINDS = {"step_view", "lang", "cta", "offers_more", "dashboard_open"}
 CONSENT_V1 = "v1: contact me about a Qayt pilot; stored only for this, deleted on request"
 TG = re.compile(r"^@?([A-Za-z][A-Za-z0-9_]{4,31})$")
 EMAIL = re.compile(r"^[A-Za-z0-9._%+\-]{1,64}@[A-Za-z0-9.\-]{1,120}\.[A-Za-z]{2,24}$")
@@ -49,7 +46,7 @@ SECURITY_HEADERS = {
     "x-content-type-options": "nosniff",
     "referrer-policy": "strict-origin-when-cross-origin",
     "x-frame-options": "SAMEORIGIN",
-    "permissions-policy": "microphone=(self), camera=(), geolocation=(), payment=()",
+    "permissions-policy": "microphone=(), camera=(), geolocation=(), payment=()",
 }
 
 
@@ -57,9 +54,8 @@ def create_app(settings: Settings | None = None, store: Store | None = None) -> 
     s = settings or Settings.from_env()
     st = store or Store(s.db_path)
     lim = Limiter()
-    slots = Slots()
-    up = Upstreams(s.qayt_url, s.call_url, s.sms_url)
-    sms_cache: dict = {"at": 0.0, "val": None}
+    up = Upstreams(s.qayt_url, s.sms_url)
+    offers_cache: dict = {"at": 0.0, "val": None}
 
     @asynccontextmanager
     async def lifespan(_: FastAPI):
@@ -129,9 +125,6 @@ def create_app(settings: Settings | None = None, store: Store | None = None) -> 
         return JSONResponse({"error": "rate_limited", "retry_after": lim.retry_after(key, window)}, status_code=429,
                             headers={"retry-after": str(lim.retry_after(key, window))})
 
-    def demo_unlocked(conn) -> bool:
-        return not s.demo_code or cookie_ok(conn.cookies.get("qdemo"), "demo")
-
     @app.middleware("http")
     async def headers_mw(request: Request, call_next):
         resp = await call_next(request)
@@ -165,26 +158,19 @@ def create_app(settings: Settings | None = None, store: Store | None = None) -> 
         return {
             "public_mode": s.public_mode,
             "services": {k: {"up": v.get("up"), "dry_run": v.get("dry_run")} for k, v in h.items()},
-            "voice": {"stt": (h.get("call") or {}).get("stt") or [], "tts": (h.get("call") or {}).get("tts") or []},
-            "demo_ready": demo_ready(h),
-            "demo_code_required": bool(s.demo_code), "demo_unlocked": demo_unlocked(request),
-            "limits": {"calls_per_hour": s.calls_per_hour, "call_max_seconds": s.call_max_seconds},
             "lang": lang_of(request),
         }
 
-    def demo_ready(h: dict) -> bool:
-        call = h.get("call") or {}
-        return bool(call.get("up")) and (call.get("dry_run") is True or not s.public_mode)
-
-    @app.get("/p/sms")
-    async def sms(request: Request):
+    @app.get("/p/offers")
+    async def offers(request: Request):
+        """Quiet-hours plan, the offers as handed to the channels (shown, never sent from here), results vs the
+        control groups, and the latest win-back run: read-only from Qayt's campaigns store."""
         if (r := limited(f"api:{ip_of(request)}", s.api_per_min, 60)) is not None:
             return r
-        if sms_cache["val"] is None or time.monotonic() - sms_cache["at"] > 15:
-            sms_cache["val"] = await asyncio.to_thread(demo_data.sms_samples, s.winback_db,
-                                                       str(ROOT / "qayt" / "qayt" / "outreach" / "messages.py"), 9)
-            sms_cache["at"] = time.monotonic()
-        return JSONResponse(sms_cache["val"])
+        if offers_cache["val"] is None or time.monotonic() - offers_cache["at"] > 15:
+            offers_cache["val"] = await asyncio.to_thread(demo_data.offers, s.campaigns_db)
+            offers_cache["at"] = time.monotonic()
+        return JSONResponse(offers_cache["val"])
 
     @app.post("/p/event")
     async def event(request: Request):
@@ -220,22 +206,6 @@ def create_app(settings: Settings | None = None, store: Store | None = None) -> 
         await asyncio.to_thread(st.event, "pilot_submit", clean["lang"], ip=ip, ua=ua_of(request))
         log.info("pilot request stored")  # no contents in logs
         return {"ok": True}
-
-    @app.post("/p/unlock")
-    async def unlock(request: Request):
-        if (r := limited(f"unlock:{ip_of(request)}", 10, 3600)) is not None:
-            return r
-        try:
-            code = str(json.loads((await request.body())[:500] or b"{}").get("code") or "").strip()
-        except ValueError:
-            code = ""
-        if not s.demo_code:
-            return {"ok": True}
-        if not code or not hmac.compare_digest(code.encode(), s.demo_code.encode()):
-            return JSONResponse({"ok": False}, status_code=403)
-        resp = JSONResponse({"ok": True})
-        set_cookie(resp, request, "qdemo", make_cookie("demo", 7), 7)
-        return resp
 
     # ------------------------------------------------------------------ private counts
 
@@ -301,7 +271,7 @@ def create_app(settings: Settings | None = None, store: Store | None = None) -> 
             return JSONResponse({"error": "not found"}, status_code=404)
         x = await asyncio.to_thread(st.stats)
         return {"pilot_requests": x["pilots"], "page_views": x["views"], "visitor_days": x["visitor_days"],
-                "demo_calls": x["events"].get("demo_call_start", 0), "per_day": [
+                "per_day": [
                     {"day": d["day"], "views": d["views"], "visitors": d["visitors"], "pilots": d["pilots"]}
                     for d in x["per_day"]]}
 
@@ -309,152 +279,33 @@ def create_app(settings: Settings | None = None, store: Store | None = None) -> 
 
     @app.api_route("/dashboard", methods=["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE"])
     @app.api_route("/dashboard/", methods=["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE"])
+    @app.api_route("/quiet", methods=["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE"])
     @app.api_route("/winback", methods=["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE"])
+    @app.api_route("/proof", methods=["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE"])
+    @app.api_route("/proof/{rest:path}", methods=["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE"])
     @app.api_route("/api/{rest:path}", methods=["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE"])
-    @app.api_route("/demo", methods=["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE"])
-    @app.api_route("/demo/{rest:path}", methods=["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE"])
     async def gateway(request: Request):
         t = route(request.url.path)
         if t is None:
             return JSONResponse({"error": "not found"}, status_code=404)
         if request.method not in ("GET", "HEAD"):
             return JSONResponse({"error": "read_only", "message": "Public demo: read-only. Nothing is sent from "
-                                 "the web; SMS and calls stay in dry-run."}, status_code=405)
+                                 "the web; offers and SMS stay in dry-run."}, status_code=405)
         ip = ip_of(request)
         if (r := limited(f"api:{ip}", s.api_per_min, 60)) is not None:
             return r
-        if t.upstream == "call" and t.page and s.demo_code and not demo_unlocked(request):
-            return RedirectResponse("/?unlock=1#step-4", status_code=303)
         fwd = {k: v for k, v in request.headers.items() if k in ("accept", "accept-language")}
         status_code, headers, body = await up.fetch(t, request.url.query, fwd)
         if t.page and status_code == 200:
             embedded = request.headers.get("sec-fetch-dest") == "iframe"
             await asyncio.to_thread(st.pageview, t.page + (" (embedded)" if embedded else ""), ip=ip,
                                     ua=ua_of(request), lang=request.cookies.get("qlang"), ref=ref_of(request))
-            if t.upstream == "call" and not embedded:
-                await asyncio.to_thread(st.event, "demo_open", "page", ip=ip, ua=ua_of(request))
         ctype = headers.get("content-type", "")
         if status_code == 200 and ctype.startswith("text/html"):
             body = rewrite_html(body.decode("utf-8", "replace"), t.path).encode()
             headers["cache-control"] = "no-cache"
-        elif status_code == 200 and t.path == "/demo/config":
-            body = rewrite_demo_config(body, s.demo_samples)
         headers.pop("content-length", None)
         return Response(body if request.method == "GET" else b"", status_code=status_code, headers=headers)
-
-    @app.websocket("/demo/ws")
-    async def demo_ws(ws: WebSocket):
-        await voice_proxy(ws)
-
-    async def voice_proxy(ws: WebSocket) -> None:
-        ip, ua = ip_of(ws), ua_of(ws)
-        await ws.accept()
-
-        async def refuse(reason: str) -> None:
-            # the demo page prints a blocked "check" message: "Blocked by the rules: <reason>"
-            try:
-                await ws.send_text(json.dumps({"type": "check", "check": {}, "ignore_hours": False,
-                                               "result": {"status": "blocked", "reason": reason}}))
-                await ws.close(code=1008)
-            except Exception:  # noqa: BLE001
-                pass
-
-        if not demo_unlocked(ws):
-            return await refuse("demo access code needed: enter it on the main page")
-        if s.public_mode:
-            h = await up.health(max_age=15)
-            if not demo_ready(h):
-                return await refuse("voice demo is offline or not in dry-run")
-        if not slots.acquire(ip, s.calls_concurrent_per_ip if s.public_mode else 99,
-                             s.calls_concurrent_total if s.public_mode else 99):
-            return await refuse("too many demo calls right now, try again in a minute")
-        started = time.monotonic()
-        calls = 0
-        try:
-            try:
-                upstream = await websockets.connect(up.ws_url("/demo/ws"), max_size=8 * 1024 * 1024,
-                                                    open_timeout=10, ping_interval=20)
-            except Exception:  # noqa: BLE001
-                return await refuse("voice demo is offline")
-            budget = s.call_max_mb * 1024 * 1024
-            used = 0
-
-            async def client_to_upstream() -> None:
-                nonlocal used, calls
-                while True:
-                    msg = await ws.receive()
-                    if msg.get("type") == "websocket.disconnect":
-                        return
-                    if msg.get("bytes") is not None:
-                        used += len(msg["bytes"])
-                        if used > budget:
-                            await upstream.send(json.dumps({"type": "hangup", "reason": "demo_audio_limit"}))
-                            return
-                        await upstream.send(msg["bytes"])
-                        continue
-                    text = msg.get("text")
-                    if text is None:
-                        continue
-                    used += len(text)
-                    if used > budget:
-                        await upstream.send(json.dumps({"type": "hangup", "reason": "demo_audio_limit"}))
-                        return
-                    try:
-                        data = json.loads(text)
-                    except ValueError:
-                        continue
-                    kind = data.get("type")
-                    if kind == "start":
-                        if s.public_mode and not (lim.allow("calls:all", s.calls_per_hour * 10, 3600)
-                                                  and lim.allow(f"calls:{ip}", s.calls_per_hour, 3600)):
-                            await refuse(f"demo limit reached ({s.calls_per_hour} calls per hour), try later")
-                            return
-                        if s.demo_samples and data.get("sample") not in s.demo_samples:
-                            data["sample"] = s.demo_samples[0]
-                        calls += 1
-                        await asyncio.to_thread(st.event, "demo_call_start", str(data.get("language") or ""),
-                                                ip=ip, ua=ua)
-                    elif kind == "text":
-                        data["text"] = str(data.get("text") or "")[:600]
-                    await upstream.send(json.dumps(data, ensure_ascii=False))
-
-            async def upstream_to_client() -> None:
-                async for m in upstream:
-                    if isinstance(m, bytes):
-                        await ws.send_bytes(m)
-                    else:
-                        await ws.send_text(m)
-
-            async def time_cap() -> None:
-                await asyncio.sleep(s.call_max_seconds)
-                try:
-                    await upstream.send(json.dumps({"type": "hangup", "reason": "demo_time_limit"}))
-                except Exception:  # noqa: BLE001
-                    return
-                await asyncio.sleep(8)  # let the result and insight arrive
-
-            tasks = [asyncio.create_task(c()) for c in (client_to_upstream, upstream_to_client, time_cap)]
-            done, pending = await asyncio.wait(tasks, return_when=asyncio.FIRST_COMPLETED)
-            if tasks[0] in done and not tasks[1].done():
-                # the visitor left or hung up: give the call service a moment to finish (insight -> report)
-                try:
-                    await asyncio.wait_for(asyncio.shield(tasks[1]), timeout=3)
-                except (asyncio.TimeoutError, Exception):  # noqa: BLE001
-                    pass
-            for t in pending:
-                t.cancel()
-            await upstream.close()
-            try:
-                await ws.close()
-            except Exception:  # noqa: BLE001
-                pass
-        except WebSocketDisconnect:
-            pass
-        finally:
-            slots.release(ip)
-            if calls:
-                await asyncio.to_thread(st.event, "demo_call_end", f"{int(time.monotonic() - started)}s",
-                                        ip=ip, ua=ua)
 
     return app
 

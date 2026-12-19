@@ -12,7 +12,8 @@ from qayt.tools.registry import TOOLS, call, ensure_loaded
 EXPECTED = {"get_overview", "forecast_quiet_slots", "guest_segments", "plan_campaign", "explain_guest",
             "list_campaigns", "campaign_results", "qayt_earned", "experiment_allocation", "peak_shaving",
             "debate_plan", "morning_brief", "pending_approvals", "list_skills", "load_skill", "guardrails",
-            "request_campaign_launch", "request_capacity_override"}
+            "request_campaign_launch", "request_capacity_override", "quiet_hours_plan", "quiet_hours_results",
+            "request_quiet_hours_launch", "winback_summary", "campaign_review"}
 
 
 def test_registry_complete():
@@ -21,7 +22,9 @@ def test_registry_complete():
     for t in TOOLS.values():
         assert t.input_schema["type"] == "object" and t.description
     assert {t.name for t in TOOLS.values() if t.kind == "write"} == {"request_campaign_launch",
-                                                                    "request_capacity_override"}
+                                                                    "request_capacity_override",
+                                                                    "request_quiet_hours_launch"}
+    assert not {"winback_problems", "preview_fix_message"} & set(TOOLS)  # interview calls removed
 
 
 def test_call_rejects_unknown_args():
@@ -31,7 +34,8 @@ def test_call_rejects_unknown_args():
 
 def test_skills_exist():
     names = {s["name"] for s in call("list_skills")["skills"]}
-    assert {"morning_brief", "bring_back_n", "vip_at_risk", "campaign_review", "why", "peak_shaving"} <= names
+    assert {"morning_brief", "bring_back_n", "vip_at_risk", "campaign_review", "why", "peak_shaving",
+            "quiet_hours", "winback"} <= names
     assert "Steps" in call("load_skill", {"name": "morning_brief"})["content"]
     assert "error" in call("load_skill", {"name": "../config"})
 

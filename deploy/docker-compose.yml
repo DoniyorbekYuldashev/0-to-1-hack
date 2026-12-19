@@ -1,9 +1,10 @@
-# Qayt public demo: Caddy (HTTPS) -> site gateway -> Qayt dashboard + SMS service + call service (voice demo).
+# Qayt public demo: Caddy (HTTPS) -> site gateway -> Qayt dashboard + SMS service (dry-run).
+# (The call service / voice demo was removed in the Mindbox pivot; outreach_call stays in the repo, unused.)
 #
 #   cd deploy && cp .env.example .env    (fill it in)
 #   docker compose up -d --build
 #
-# qayt, sms, call and site share ONE network namespace (network_mode: service:qayt), so they talk over
+# qayt, sms and site share ONE network namespace (network_mode: service:qayt), so they talk over
 # 127.0.0.1 exactly like on the laptop, and only the site gateway (0.0.0.0:8703) is reachable by Caddy.
 # Nothing but Caddy publishes a port. Settings under `environment:` override .env: dry-run cannot be turned off here.
 name: qayt
@@ -12,8 +13,6 @@ name: qayt
 x-dry-run: &dry-run
   QAYT_DRY_RUN: "1"
   SMS_DRY_RUN: "true"
-  CALL_DRY_RUN: "true"
-  CALL_TELEPHONY: none
 
 x-app: &app
   image: qayt-demo:${QAYT_IMAGE_TAG:-latest}
@@ -35,7 +34,6 @@ services:
       <<: *dry-run
       QAYT_VAR_DIR: /data/qayt
       QAYT_SMS_URL: http://127.0.0.1:8701
-      QAYT_CALL_URL: http://127.0.0.1:8702
     volumes:
       - qayt_var:/data/qayt
     healthcheck:
@@ -57,23 +55,6 @@ services:
     volumes:
       - sms_data:/data/sms
 
-  call:
-    <<: *app
-    network_mode: "service:qayt"
-    depends_on: [qayt]
-    # --ignore-hours: only the browser voice demo may run outside 09:00-18:00 (nothing is dialed);
-    # the contract API keeps the legal window regardless.
-    command: ["/app/outreach_call/.venv/bin/qayt-call", "serve", "--host", "127.0.0.1", "--port", "8702", "--ignore-hours"]
-    environment:
-      <<: *dry-run
-      CALL_DB_PATH: /data/call/call.sqlite3
-      CALL_CONTACT_RESOLVER_URL: "http://127.0.0.1:8700/internal/resolve_contact?token=${QAYT_INTERNAL_TOKEN:-}"
-      CALL_RESULT_WEBHOOK_URL: http://127.0.0.1:8700/internal/outreach_result
-      CALL_QAYT_TOKEN: ${QAYT_INTERNAL_TOKEN:-}
-      CALL_RESTAURANT_NAMES: '{"demo_lazzat": "Lazzat", "demo-restaurant": "Demo Osh"}'
-    volumes:
-      - call_data:/data/call
-
   site:
     <<: *app
     network_mode: "service:qayt"
@@ -85,9 +66,8 @@ services:
       SITE_TRUST_PROXY: "1"
       SITE_QAYT_URL: http://127.0.0.1:8700
       SITE_SMS_URL: http://127.0.0.1:8701
-      SITE_CALL_URL: http://127.0.0.1:8702
       SITE_DB: /data/site/site.sqlite3
-      SITE_WINBACK_DB: /data/qayt/winback.sqlite3
+      SITE_CAMPAIGNS_DB: /data/qayt/campaigns.sqlite3
     volumes:
       - site_data:/data/site
       - qayt_var:/data/qayt:ro
@@ -119,7 +99,6 @@ services:
 volumes:
   qayt_var:
   sms_data:
-  call_data:
   site_data:
   caddy_data:
   caddy_config:

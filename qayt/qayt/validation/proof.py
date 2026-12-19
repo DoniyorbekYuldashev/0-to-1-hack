@@ -48,17 +48,17 @@ def cupac_r2(con=None) -> dict:
 def _defaults(con=None) -> dict:
     d = {"guests": None, "base_rate": None, "control_share": None, "last_run": None}
     try:
-        from ..winback import store
+        from ..campaigns import store
 
-        run = store.latest_run()
+        run = store.latest("winback")
     except Exception:  # noqa: BLE001
         run = None
     if run:
-        res = (run.get("summary") or {}).get("wave1", {}).get("results", {}).get("all") or {}
+        res = ((run.get("summary") or {}).get("rates") or {}).get("all") or {}
         n = int(res.get("treated", 0)) + int(res.get("control", 0))
-        if n:
+        if n and res.get("control"):
             d.update(guests=n, base_rate=float(res.get("control_rate") or 0.08),
-                     control_share=float((run.get("params") or {}).get("control_share") or 0.2),
+                     control_share=float(res["control"]) / n,
                      last_run={"run_id": run["run_id"], "guests": n, "lift_pp": res.get("lift_pp"),
                                "ci90_pp": res.get("ci90_pp"), "control_rate": res.get("control_rate")})
     if d["guests"] is None:
@@ -82,7 +82,7 @@ def venue_card(guests: int | None = None, control_share: float | None = None, ba
     c = power.card(n, p0, cs, cupac_r2=cu["r2"])
     src = db.scalar("SELECT any_value(source) FROM restaurants", con=con) or "simulator"
     c["venue"] = {"source": src, "simulated_venue": src == "simulator",
-                  "guests_basis": "latest win-back run (wave 1: SMS + control)" if guests is None and d["last_run"]
+                  "guests_basis": "latest win-back run (SMS + control)" if guests is None and d["last_run"]
                   else ("given" if guests else "lapsed guests reachable by SMS")}
     c["cupac"] = cu
     c["last_run"] = d["last_run"]

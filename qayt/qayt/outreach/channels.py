@@ -160,7 +160,7 @@ def get_channels(dry_run: bool = True) -> dict[str, object]:
         return _registry[key]  # type: ignore[return-value]
     rules = RuleBook()
     chans: dict[str, object] = {"push": PushChannel(rules=rules), "telegram": TelegramChannel(rules=rules)}
-    for n in ("sms", "call"):
+    for n in ("sms",):  # the call service (8702) is unused since the Mindbox pivot
         h = HttpChannel(n)
         chans[n] = h if (h.healthy() or not dry_run) else DryRunHttpFallback(n, rules=rules)
     _registry[key] = chans

@@ -345,6 +345,19 @@ async def delever_measure(plan_id: str):
     return _json(_nan_free(json.loads(json.dumps(await _run(work), default=str))))
 
 
+@app.get("/api/delever/scenarios")
+async def delever_scenarios():
+    from ..delever import patterns as P
+    from ..delever import scenarios as S
+
+    def work():
+        if not P.status().get("synced"):
+            return {"network": False}
+        return S.summary(P.load())
+
+    return _json(_nan_free(json.loads(json.dumps(await _run(work), default=str))))
+
+
 @app.get("/api/delever/plans")
 async def delever_plans():
     from ..delever import outreach

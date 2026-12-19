@@ -1,0 +1,902 @@
+{
+ "scenario": 1,
+ "title": "Price switch",
+ "guests": 1112,
+ "rows": [
+  {
+   "guest_ref": "dlv_fa0c11e8499dc119",
+   "net_ref": "net_7c413eece7031714",
+   "sender": "Demo Burger (simulated)",
+   "reach": "telegram",
+   "money_30d": 583260,
+   "reason": "ordered Lavash classic here every 3 days; stopped 34 days ago after your price went 36,000 -> 39,000 (2026-11-01); since then orders lavash elsewhere at 38,000",
+   "facts": {
+    "dish": "Lavash classic",
+    "family": "lavash",
+    "home_price": 39000,
+    "home_price_before": 36000,
+    "price_changed": "2026-11-01",
+    "rival_price_then": 36000,
+    "rival_price_now": 38000,
+    "gap_uzs": 1000,
+    "orders_elsewhere": 5
+   },
+   "offer": {
+    "kind": "price_ladder",
+    "level": 0.051,
+    "product": "Lavash classic",
+    "product_price": 39000,
+    "offer_price": 37000,
+    "ladder": [
+     {
+      "step": 1,
+      "when": "now",
+      "price": 37000,
+      "level": 0.051
+     },
+     {
+      "step": 2,
+      "when": "if no order in 7 days",
+      "price": 35000,
+      "level": 0.103
+     },
+     {
+      "step": 3,
+      "when": "if still no order",
+      "action": "stop: no further offers"
+     }
+    ]
+   }
+  },
+  {
+   "guest_ref": "dlv_fe7218a280b192ba",
+   "net_ref": "net_7a517cd8942b2e1c",
+   "sender": "Demo Burger (simulated)",
+   "reach": "app",
+   "money_30d": 539356,
+   "reason": "ordered Lavash classic here every 4 days; stopped 33 days ago after your price went 36,000 -> 39,000 (2026-11-01); since then orders lavash elsewhere at 36,000",
+   "facts": {
+    "dish": "Lavash classic",
+    "family": "lavash",
+    "home_price": 39000,
+    "home_price_before": 36000,
+    "price_changed": "2026-11-01",
+    "rival_price_then": 36000,
+    "rival_price_now": 36000,
+    "gap_uzs": 3000,
+    "orders_elsewhere": 6
+   },
+   "offer": {
+    "kind": "price_ladder",
+    "level": 0.103,
+    "product": "Lavash classic",
+    "product_price": 39000,
+    "offer_price": 35000,
+    "ladder": [
+     {
+      "step": 1,
+      "when": "now",
+      "price": 35000,
+      "level": 0.103
+     },
+     {
+      "step": 2,
+      "when": "if no order in 7 days",
+      "price": 33000,
+      "level": 0.154
+     },
+     {
+      "step": 3,
+      "when": "if still no order",
+      "action": "stop: no further offers"
+     }
+    ]
+   }
+  },
+  {
+   "guest_ref": "dlv_44809a407ca53aa4",
+   "net_ref": "net_5cf16f723950ebbe",
+   "sender": "Demo Burger (simulated)",
+   "reach": "telegram",
+   "money_30d": 482715,
+   "reason": "ordered Lavash classic here every 4 days; stopped 42 days ago after your price went 36,000 -> 39,000 (2026-11-01); since then orders lavash elsewhere at 36,000",
+   "facts": {
+    "dish": "Lavash classic",
+    "family": "lavash",
+    "home_price": 39000,
+    "home_price_before": 36000,
+    "price_changed": "2026-11-01",
+    "rival_price_then": 36000,
+    "rival_price_now": 36000,
+    "gap_uzs": 3000,
+    "orders_elsewhere": 7
+   },
+   "offer": {
+    "kind": "price_ladder",
+    "level": 0.103,
+    "product": "Lavash classic",
+    "product_price": 39000,
+    "offer_price": 35000,
+    "ladder": [
+     {
+      "step": 1,
+      "when": "now",
+      "price": 35000,
+      "level": 0.103
+     },
+     {
+      "step": 2,
+      "when": "if no order in 7 days",
+      "price": 33000,
+      "level": 0.154
+     },
+     {
+      "step": 3,
+      "when": "if still no order",
+      "action": "stop: no further offers"
+     }
+    ]
+   }
+  },
+  {
+   "guest_ref": "dlv_36949541d8dfef51",
+   "net_ref": "net_e3c35daf51841c72",
+   "sender": "Demo Burger (simulated)",
+   "reach": "telegram",
+   "money_30d": 480134,
+   "reason": "ordered Lavash classic here every 4 days; stopped 46 days ago after your price went 36,000 -> 39,000 (2026-11-01); since then orders lavash elsewhere at 36,000",
+   "facts": {
+    "dish": "Lavash classic",
+    "family": "lavash",
+    "home_price": 39000,
+    "home_price_before": 36000,
+    "price_changed": "2026-11-01",
+    "rival_price_then": 36000,
+    "rival_price_now": 36000,
+    "gap_uzs": 3000,
+    "orders_elsewhere": 7
+   },
+   "offer": {
+    "kind": "price_ladder",
+    "level": 0.103,
+    "product": "Lavash classic",
+    "product_price": 39000,
+    "offer_price": 35000,
+    "ladder": [
+     {
+      "step": 1,
+      "when": "now",
+      "price": 35000,
+      "level": 0.103
+     },
+     {
+      "step": 2,
+      "when": "if no order in 7 days",
+      "price": 33000,
+      "level": 0.154
+     },
+     {
+      "step": 3,
+      "when": "if still no order",
+      "action": "stop: no further offers"
+     }
+    ]
+   }
+  },
+  {
+   "guest_ref": "dlv_8d9fe545db719a0d",
+   "net_ref": "net_efc70388a2df82cb",
+   "sender": "Demo Burger (simulated)",
+   "reach": "app",
+   "money_30d": 469617,
+   "reason": "ordered Lavash classic here every 4 days; stopped 36 days ago after your price went 36,000 -> 39,000 (2026-11-01); since then orders lavash elsewhere at 38,000",
+   "facts": {
+    "dish": "Lavash classic",
+    "family": "lavash",
+    "home_price": 39000,
+    "home_price_before": 36000,
+    "price_changed": "2026-11-01",
+    "rival_price_then": 38000,
+    "rival_price_now": 38000,
+    "gap_uzs": 1000,
+    "orders_elsewhere": 8
+   },
+   "offer": {
+    "kind": "price_ladder",
+    "level": 0.051,
+    "product": "Lavash classic",
+    "product_price": 39000,
+    "offer_price": 37000,
+    "ladder": [
+     {
+      "step": 1,
+      "when": "now",
+      "price": 37000,
+      "level": 0.051
+     },
+     {
+      "step": 2,
+      "when": "if no order in 7 days",
+      "price": 35000,
+      "level": 0.103
+     },
+     {
+      "step": 3,
+      "when": "if still no order",
+      "action": "stop: no further offers"
+     }
+    ]
+   }
+  },
+  {
+   "guest_ref": "dlv_4a39f73f056fb929",
+   "net_ref": "net_b1ad38b16dc39a02",
+   "sender": "Demo Burger (simulated)",
+   "reach": "telegram",
+   "money_30d": 468500,
+   "reason": "ordered Lavash classic here every 4 days; stopped 52 days ago after your price went 36,000 -> 39,000 (2026-11-01); since then orders lavash elsewhere at 38,000",
+   "facts": {
+    "dish": "Lavash classic",
+    "family": "lavash",
+    "home_price": 39000,
+    "home_price_before": 36000,
+    "price_changed": "2026-11-01",
+    "rival_price_then": 36000,
+    "rival_price_now": 38000,
+    "gap_uzs": 1000,
+    "orders_elsewhere": 7
+   },
+   "offer": {
+    "kind": "price_ladder",
+    "level": 0.051,
+    "product": "Lavash classic",
+    "product_price": 39000,
+    "offer_price": 37000,
+    "ladder": [
+     {
+      "step": 1,
+      "when": "now",
+      "price": 37000,
+      "level": 0.051
+     },
+     {
+      "step": 2,
+      "when": "if no order in 7 days",
+      "price": 35000,
+      "level": 0.103
+     },
+     {
+      "step": 3,
+      "when": "if still no order",
+      "action": "stop: no further offers"
+     }
+    ]
+   }
+  },
+  {
+   "guest_ref": "dlv_cfe456fe42f52016",
+   "net_ref": "net_2f7b7c47a4ab249b",
+   "sender": "Demo Burger (simulated)",
+   "reach": "telegram",
+   "money_30d": 465708,
+   "reason": "ordered Lavash classic here every 4 days; stopped 31 days ago after your price went 36,000 -> 39,000 (2026-11-01); since then orders lavash elsewhere at 36,000",
+   "facts": {
+    "dish": "Lavash classic",
+    "family": "lavash",
+    "home_price": 39000,
+    "home_price_before": 36000,
+    "price_changed": "2026-11-01",
+    "rival_price_then": 36000,
+    "rival_price_now": 36000,
+    "gap_uzs": 3000,
+    "orders_elsewhere": 5
+   },
+   "offer": {
+    "kind": "price_ladder",
+    "level": 0.103,
+    "product": "Lavash classic",
+    "product_price": 39000,
+    "offer_price": 35000,
+    "ladder": [
+     {
+      "step": 1,
+      "when": "now",
+      "price": 35000,
+      "level": 0.103
+     },
+     {
+      "step": 2,
+      "when": "if no order in 7 days",
+      "price": 33000,
+      "level": 0.154
+     },
+     {
+      "step": 3,
+      "when": "if still no order",
+      "action": "stop: no further offers"
+     }
+    ]
+   }
+  },
+  {
+   "guest_ref": "dlv_9db2c4252347c395",
+   "net_ref": "net_1f3ce9f256594b1f",
+   "sender": "Demo Burger (simulated)",
+   "reach": "telegram",
+   "money_30d": 453555,
+   "reason": "ordered Lavash classic here every 4 days; stopped 46 days ago after your price went 36,000 -> 39,000 (2026-11-01); since then orders lavash elsewhere at 38,000",
+   "facts": {
+    "dish": "Lavash classic",
+    "family": "lavash",
+    "home_price": 39000,
+    "home_price_before": 36000,
+    "price_changed": "2026-11-01",
+    "rival_price_then": 38000,
+    "rival_price_now": 38000,
+    "gap_uzs": 1000,
+    "orders_elsewhere": 8
+   },
+   "offer": {
+    "kind": "price_ladder",
+    "level": 0.051,
+    "product": "Lavash classic",
+    "product_price": 39000,
+    "offer_price": 37000,
+    "ladder": [
+     {
+      "step": 1,
+      "when": "now",
+      "price": 37000,
+      "level": 0.051
+     },
+     {
+      "step": 2,
+      "when": "if no order in 7 days",
+      "price": 35000,
+      "level": 0.103
+     },
+     {
+      "step": 3,
+      "when": "if still no order",
+      "action": "stop: no further offers"
+     }
+    ]
+   }
+  },
+  {
+   "guest_ref": "dlv_05bedca5588858d3",
+   "net_ref": "net_021220d62cabc202",
+   "sender": "Demo Burger (simulated)",
+   "reach": "telegram",
+   "money_30d": 445270,
+   "reason": "ordered Lavash classic here every 4 days; stopped 38 days ago after your price went 36,000 -> 39,000 (2026-11-01); since then orders lavash elsewhere at 36,000",
+   "facts": {
+    "dish": "Lavash classic",
+    "family": "lavash",
+    "home_price": 39000,
+    "home_price_before": 36000,
+    "price_changed": "2026-11-01",
+    "rival_price_then": 38000,
+    "rival_price_now": 36000,
+    "gap_uzs": 3000,
+    "orders_elsewhere": 7
+   },
+   "offer": {
+    "kind": "price_ladder",
+    "level": 0.103,
+    "product": "Lavash classic",
+    "product_price": 39000,
+    "offer_price": 35000,
+    "ladder": [
+     {
+      "step": 1,
+      "when": "now",
+      "price": 35000,
+      "level": 0.103
+     },
+     {
+      "step": 2,
+      "when": "if no order in 7 days",
+      "price": 33000,
+      "level": 0.154
+     },
+     {
+      "step": 3,
+      "when": "if still no order",
+      "action": "stop: no further offers"
+     }
+    ]
+   }
+  },
+  {
+   "guest_ref": "dlv_c300b041578cd5db",
+   "net_ref": "net_be5127ecf0a9dc79",
+   "sender": "Demo Burger (simulated)",
+   "reach": "telegram",
+   "money_30d": 443187,
+   "reason": "ordered Lavash classic here every 4 days; stopped 33 days ago after your price went 36,000 -> 39,000 (2026-11-01); since then orders lavash elsewhere at 36,000",
+   "facts": {
+    "dish": "Lavash classic",
+    "family": "lavash",
+    "home_price": 39000,
+    "home_price_before": 36000,
+    "price_changed": "2026-11-01",
+    "rival_price_then": 36000,
+    "rival_price_now": 36000,
+    "gap_uzs": 3000,
+    "orders_elsewhere": 5
+   },
+   "offer": {
+    "kind": "price_ladder",
+    "level": 0.103,
+    "product": "Lavash classic",
+    "product_price": 39000,
+    "offer_price": 35000,
+    "ladder": [
+     {
+      "step": 1,
+      "when": "now",
+      "price": 35000,
+      "level": 0.103
+     },
+     {
+      "step": 2,
+      "when": "if no order in 7 days",
+      "price": 33000,
+      "level": 0.154
+     },
+     {
+      "step": 3,
+      "when": "if still no order",
+      "action": "stop: no further offers"
+     }
+    ]
+   }
+  },
+  {
+   "guest_ref": "dlv_ca24a3f47586430d",
+   "net_ref": "net_e9f79885bb78d97d",
+   "sender": "Demo Burger (simulated)",
+   "reach": "app",
+   "money_30d": 442584,
+   "reason": "ordered Lavash classic here every 4 days; stopped 42 days ago after your price went 36,000 -> 39,000 (2026-11-01); since then orders lavash elsewhere at 36,000",
+   "facts": {
+    "dish": "Lavash classic",
+    "family": "lavash",
+    "home_price": 39000,
+    "home_price_before": 36000,
+    "price_changed": "2026-11-01",
+    "rival_price_then": 38000,
+    "rival_price_now": 36000,
+    "gap_uzs": 3000,
+    "orders_elsewhere": 6
+   },
+   "offer": {
+    "kind": "price_ladder",
+    "level": 0.103,
+    "product": "Lavash classic",
+    "product_price": 39000,
+    "offer_price": 35000,
+    "ladder": [
+     {
+      "step": 1,
+      "when": "now",
+      "price": 35000,
+      "level": 0.103
+     },
+     {
+      "step": 2,
+      "when": "if no order in 7 days",
+      "price": 33000,
+      "level": 0.154
+     },
+     {
+      "step": 3,
+      "when": "if still no order",
+      "action": "stop: no further offers"
+     }
+    ]
+   }
+  },
+  {
+   "guest_ref": "dlv_fe91fce9d1f9d786",
+   "net_ref": "net_f2973c82e4762671",
+   "sender": "Demo Burger (simulated)",
+   "reach": "telegram",
+   "money_30d": 442540,
+   "reason": "ordered Lavash classic here every 4 days; stopped 45 days ago after your price went 36,000 -> 39,000 (2026-11-01); since then orders lavash elsewhere at 36,000",
+   "facts": {
+    "dish": "Lavash classic",
+    "family": "lavash",
+    "home_price": 39000,
+    "home_price_before": 36000,
+    "price_changed": "2026-11-01",
+    "rival_price_then": 36000,
+    "rival_price_now": 36000,
+    "gap_uzs": 3000,
+    "orders_elsewhere": 5
+   },
+   "offer": {
+    "kind": "price_ladder",
+    "level": 0.103,
+    "product": "Lavash classic",
+    "product_price": 39000,
+    "offer_price": 35000,
+    "ladder": [
+     {
+      "step": 1,
+      "when": "now",
+      "price": 35000,
+      "level": 0.103
+     },
+     {
+      "step": 2,
+      "when": "if no order in 7 days",
+      "price": 33000,
+      "level": 0.154
+     },
+     {
+      "step": 3,
+      "when": "if still no order",
+      "action": "stop: no further offers"
+     }
+    ]
+   }
+  },
+  {
+   "guest_ref": "dlv_056c9cc8cfa5bd61",
+   "net_ref": "net_20cb325da0fbc0f0",
+   "sender": "Demo Burger (simulated)",
+   "reach": null,
+   "money_30d": 440330,
+   "reason": "ordered Lavash classic here every 5 days; stopped 40 days ago after your price went 36,000 -> 39,000 (2026-11-01); since then orders lavash elsewhere at 38,000",
+   "facts": {
+    "dish": "Lavash classic",
+    "family": "lavash",
+    "home_price": 39000,
+    "home_price_before": 36000,
+    "price_changed": "2026-11-01",
+    "rival_price_then": 36000,
+    "rival_price_now": 38000,
+    "gap_uzs": 1000,
+    "orders_elsewhere": 7
+   },
+   "offer": {
+    "kind": "price_ladder",
+    "level": 0.051,
+    "product": "Lavash classic",
+    "product_price": 39000,
+    "offer_price": 37000,
+    "ladder": [
+     {
+      "step": 1,
+      "when": "now",
+      "price": 37000,
+      "level": 0.051
+     },
+     {
+      "step": 2,
+      "when": "if no order in 7 days",
+      "price": 35000,
+      "level": 0.103
+     },
+     {
+      "step": 3,
+      "when": "if still no order",
+      "action": "stop: no further offers"
+     }
+    ]
+   }
+  },
+  {
+   "guest_ref": "dlv_b1455179a3296ddb",
+   "net_ref": "net_ac6a98e551b0b378",
+   "sender": "Demo Burger (simulated)",
+   "reach": "app",
+   "money_30d": 438334,
+   "reason": "ordered Lavash classic here every 4 days; stopped 33 days ago after your price went 36,000 -> 39,000 (2026-11-01); since then orders lavash elsewhere at 36,000",
+   "facts": {
+    "dish": "Lavash classic",
+    "family": "lavash",
+    "home_price": 39000,
+    "home_price_before": 36000,
+    "price_changed": "2026-11-01",
+    "rival_price_then": 38000,
+    "rival_price_now": 36000,
+    "gap_uzs": 3000,
+    "orders_elsewhere": 8
+   },
+   "offer": {
+    "kind": "price_ladder",
+    "level": 0.103,
+    "product": "Lavash classic",
+    "product_price": 39000,
+    "offer_price": 35000,
+    "ladder": [
+     {
+      "step": 1,
+      "when": "now",
+      "price": 35000,
+      "level": 0.103
+     },
+     {
+      "step": 2,
+      "when": "if no order in 7 days",
+      "price": 33000,
+      "level": 0.154
+     },
+     {
+      "step": 3,
+      "when": "if still no order",
+      "action": "stop: no further offers"
+     }
+    ]
+   }
+  },
+  {
+   "guest_ref": "dlv_25f68707ca90ef70",
+   "net_ref": "net_674ea6f0410e9248",
+   "sender": "Demo Burger (simulated)",
+   "reach": "app",
+   "money_30d": 437569,
+   "reason": "ordered Lavash classic here every 4 days; stopped 41 days ago after your price went 36,000 -> 39,000 (2026-11-01); since then orders lavash elsewhere at 36,000",
+   "facts": {
+    "dish": "Lavash classic",
+    "family": "lavash",
+    "home_price": 39000,
+    "home_price_before": 36000,
+    "price_changed": "2026-11-01",
+    "rival_price_then": 36000,
+    "rival_price_now": 36000,
+    "gap_uzs": 3000,
+    "orders_elsewhere": 9
+   },
+   "offer": {
+    "kind": "price_ladder",
+    "level": 0.103,
+    "product": "Lavash classic",
+    "product_price": 39000,
+    "offer_price": 35000,
+    "ladder": [
+     {
+      "step": 1,
+      "when": "now",
+      "price": 35000,
+      "level": 0.103
+     },
+     {
+      "step": 2,
+      "when": "if no order in 7 days",
+      "price": 33000,
+      "level": 0.154
+     },
+     {
+      "step": 3,
+      "when": "if still no order",
+      "action": "stop: no further offers"
+     }
+    ]
+   }
+  },
+  {
+   "guest_ref": "dlv_082627f17f33077b",
+   "net_ref": "net_78df5c6b8ccbeed2",
+   "sender": "Demo Burger (simulated)",
+   "reach": "telegram",
+   "money_30d": 434612,
+   "reason": "ordered Lavash classic here every 4 days; stopped 34 days ago after your price went 36,000 -> 39,000 (2026-11-01); since then orders lavash elsewhere at 38,000",
+   "facts": {
+    "dish": "Lavash classic",
+    "family": "lavash",
+    "home_price": 39000,
+    "home_price_before": 36000,
+    "price_changed": "2026-11-01",
+    "rival_price_then": 36000,
+    "rival_price_now": 38000,
+    "gap_uzs": 1000,
+    "orders_elsewhere": 7
+   },
+   "offer": {
+    "kind": "price_ladder",
+    "level": 0.051,
+    "product": "Lavash classic",
+    "product_price": 39000,
+    "offer_price": 37000,
+    "ladder": [
+     {
+      "step": 1,
+      "when": "now",
+      "price": 37000,
+      "level": 0.051
+     },
+     {
+      "step": 2,
+      "when": "if no order in 7 days",
+      "price": 35000,
+      "level": 0.103
+     },
+     {
+      "step": 3,
+      "when": "if still no order",
+      "action": "stop: no further offers"
+     }
+    ]
+   }
+  },
+  {
+   "guest_ref": "dlv_9c39e26032ee2d46",
+   "net_ref": "net_eabf41f21a94fa86",
+   "sender": "Demo Burger (simulated)",
+   "reach": "telegram",
+   "money_30d": 434376,
+   "reason": "ordered Lavash classic here every 4 days; stopped 41 days ago after your price went 36,000 -> 39,000 (2026-11-01); since then orders lavash elsewhere at 38,000",
+   "facts": {
+    "dish": "Lavash classic",
+    "family": "lavash",
+    "home_price": 39000,
+    "home_price_before": 36000,
+    "price_changed": "2026-11-01",
+    "rival_price_then": 38000,
+    "rival_price_now": 38000,
+    "gap_uzs": 1000,
+    "orders_elsewhere": 7
+   },
+   "offer": {
+    "kind": "price_ladder",
+    "level": 0.051,
+    "product": "Lavash classic",
+    "product_price": 39000,
+    "offer_price": 37000,
+    "ladder": [
+     {
+      "step": 1,
+      "when": "now",
+      "price": 37000,
+      "level": 0.051
+     },
+     {
+      "step": 2,
+      "when": "if no order in 7 days",
+      "price": 35000,
+      "level": 0.103
+     },
+     {
+      "step": 3,
+      "when": "if still no order",
+      "action": "stop: no further offers"
+     }
+    ]
+   }
+  },
+  {
+   "guest_ref": "dlv_26f8016b9aa080a9",
+   "net_ref": "net_13d00457d4babc0f",
+   "sender": "Demo Burger (simulated)",
+   "reach": "app",
+   "money_30d": 430737,
+   "reason": "ordered Lavash classic here every 4 days; stopped 37 days ago after your price went 36,000 -> 39,000 (2026-11-01); since then orders lavash elsewhere at 36,000",
+   "facts": {
+    "dish": "Lavash classic",
+    "family": "lavash",
+    "home_price": 39000,
+    "home_price_before": 36000,
+    "price_changed": "2026-11-01",
+    "rival_price_then": 38000,
+    "rival_price_now": 36000,
+    "gap_uzs": 3000,
+    "orders_elsewhere": 6
+   },
+   "offer": {
+    "kind": "price_ladder",
+    "level": 0.103,
+    "product": "Lavash classic",
+    "product_price": 39000,
+    "offer_price": 35000,
+    "ladder": [
+     {
+      "step": 1,
+      "when": "now",
+      "price": 35000,
+      "level": 0.103
+     },
+     {
+      "step": 2,
+      "when": "if no order in 7 days",
+      "price": 33000,
+      "level": 0.154
+     },
+     {
+      "step": 3,
+      "when": "if still no order",
+      "action": "stop: no further offers"
+     }
+    ]
+   }
+  },
+  {
+   "guest_ref": "dlv_2be17b824f3f28d5",
+   "net_ref": "net_dc88d3435b82987b",
+   "sender": "Demo Burger (simulated)",
+   "reach": "telegram",
+   "money_30d": 429970,
+   "reason": "ordered Lavash classic here every 4 days; stopped 36 days ago after your price went 36,000 -> 39,000 (2026-11-01); since then orders lavash elsewhere at 38,000",
+   "facts": {
+    "dish": "Lavash classic",
+    "family": "lavash",
+    "home_price": 39000,
+    "home_price_before": 36000,
+    "price_changed": "2026-11-01",
+    "rival_price_then": 38000,
+    "rival_price_now": 38000,
+    "gap_uzs": 1000,
+    "orders_elsewhere": 7
+   },
+   "offer": {
+    "kind": "price_ladder",
+    "level": 0.051,
+    "product": "Lavash classic",
+    "product_price": 39000,
+    "offer_price": 37000,
+    "ladder": [
+     {
+      "step": 1,
+      "when": "now",
+      "price": 37000,
+      "level": 0.051
+     },
+     {
+      "step": 2,
+      "when": "if no order in 7 days",
+      "price": 35000,
+      "level": 0.103
+     },
+     {
+      "step": 3,
+      "when": "if still no order",
+      "action": "stop: no further offers"
+     }
+    ]
+   }
+  },
+  {
+   "guest_ref": "dlv_ac9e71fa1eac86f1",
+   "net_ref": "net_2fd480defbb98f65",
+   "sender": "Demo Burger (simulated)",
+   "reach": "app",
+   "money_30d": 426283,
+   "reason": "ordered Shaurma here every 4 days; left for 27,000 elsewhere, but that price is now 32,000, above yours (30,000): a reminder, no discount",
+   "facts": {
+    "dish": "Shaurma",
+    "family": "shaurma",
+    "home_price": 30000,
+    "home_price_before": 30000,
+    "price_changed": null,
+    "rival_price_then": 27000,
+    "rival_price_now": 32000,
+    "gap_uzs": -2000,
+    "orders_elsewhere": 9
+   },
+   "offer": {
+    "kind": "reminder",
+    "level": 0.0,
+    "product": "Shaurma",
+    "product_price": 30000,
+    "offer_price": 30000,
+    "ladder": [
+     {
+      "step": 1,
+      "when": "now",
+      "price": 30000,
+      "level": 0.0
+     },
+     {
+      "step": 2,
+      "when": "if still no order",
+      "action": "stop"
+     }
+    ],
+    "note": "rival is now dearer: no discount"
+   }
+  }
+ ]
+}

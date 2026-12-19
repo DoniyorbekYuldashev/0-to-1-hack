@@ -162,16 +162,31 @@ def delever_scenarios():
     for c in out.get("scenarios", []):
         ex = c.get("example") or {}
         off = ex.get("offer") or {}
-        cards.append({**{k: c.get(k) for k in ("id", "goal", "title", "question", "guests", "reachable", "money_30d",
-                                               "groups", "result")},
+        h = c.get("home") or {}
+        cards.append({**{k: c.get(k) for k in ("id", "goal", "title", "question", "groups", "result")},
+                      "yours": {"guests": h.get("guests", c.get("guests")), "reachable": h.get("reachable", c.get("reachable")),
+                                "money_30d": h.get("money_30d", c.get("money_30d"))},
+                      "network_total": {k: c.get(k) for k in ("guests", "reachable", "money_30d")},
                       "example": {**{k: ex.get(k) for k in keep_ex},
                                   "offer": {k: off.get(k) for k in ("kind", "level", "product", "product_price",
                                                                     "offer_price", "gift_uzs", "ladder", "hold")
                                             if off.get(k) is not None}}})
     cov = next((c.get("coverage") for c in out.get("scenarios", []) if c.get("coverage")), None)
-    return {**{k: out.get(k) for k in ("simulated", "restaurant", "as_of", "plan", "banner")}, "coverage": cov,
-            "scenarios": cards, "note": "money_30d = the guests' usual monthly spend at stake; result = treated vs "
-                                        "control in the simulated week after the plan"}
+    act = [c for c in cards if c["goal"] not in ("taste_match", "away")]
+    total = {"guests": sum(int(c["yours"]["guests"] or 0) for c in act),
+             "money_30d": round(sum(float(c["yours"]["money_30d"] or 0) for c in act), -3),
+             "on_hold": sum(int(c["yours"]["guests"] or 0) for c in cards if c["goal"] == "away"),
+             "note": "the headline: guests to win back and money at stake per month, the same numbers as the app's "
+                     "Today page (each guest counted once; students on the break are on_hold)"}
+    return {**{k: out.get(k) for k in ("simulated", "restaurant", "as_of", "plan", "banner")}, "yours_total": total,
+            "coverage": cov,
+            "scenarios": cards, "note": "yours = this restaurant's own guests (quote these to the owner); "
+                                        "network_total = all restaurants on the network (scenario 2 belongs to another "
+                                        "restaurant); money_30d = the guests' usual monthly spend at stake; result = "
+                                        "treated vs control in the simulated week after the network pilot plan; "
+                                        "coverage = a stricter count: regulars already overdue by their own rhythm, and how many of those a scenario "
+                                        "explains (scenario guests also include guests not overdue yet, so give coverage only "
+                                        "when asked how much is explained)"}
 
 
 @tool("delever_scenario_guests", "Guests found for one scenario, by money at stake: reason, facts and offer per guest.",

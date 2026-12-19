@@ -1,0 +1,747 @@
+{
+ "scenario": 21,
+ "title": "Away, not gone",
+ "guests": 716,
+ "rows": [
+  {
+   "guest_ref": "dlv_2f777f6ebe296e74",
+   "net_ref": "net_5fe15983db7731ad",
+   "sender": "Demo Burger (simulated)",
+   "group": "still_here",
+   "reach": "telegram",
+   "money_30d": 766856,
+   "reason": "orders every 2 days; last winter paused 17 Dec - 20 Jan (the school break), then came back; still ordering, the break starts 21 Dec",
+   "facts": {
+    "paused_last_year": "2025-12-17 .. 2026-01-20",
+    "break_this_year": "2026-12-21 .. 2027-01-17",
+    "welcome_back": "2027-01-20",
+    "quiet_now": false
+   },
+   "offer": {
+    "kind": "hold",
+    "level": 0.0,
+    "hold": true,
+    "hold_until": "2027-01-17",
+    "welcome_back": "2027-01-20",
+    "product": "Lavash classic",
+    "product_price": 36000,
+    "ladder": [
+     {
+      "step": 1,
+      "when": "2026-12-21 .. 2027-01-17",
+      "action": "hold: no spend while away"
+     },
+     {
+      "step": 2,
+      "when": "2027-01-20 10:00",
+      "action": "welcome back, free delivery",
+      "gift_uzs": 10000
+     }
+    ]
+   }
+  },
+  {
+   "guest_ref": "dlv_f5dec54e3338147a",
+   "net_ref": "net_c8447c10bd011840",
+   "sender": "Demo Burger (simulated)",
+   "group": "still_here",
+   "reach": "telegram",
+   "money_30d": 715111,
+   "reason": "orders every 2 days; last winter paused 18 Dec - 19 Jan (the school break), then came back; still ordering, the break starts 21 Dec",
+   "facts": {
+    "paused_last_year": "2025-12-18 .. 2026-01-19",
+    "break_this_year": "2026-12-21 .. 2027-01-17",
+    "welcome_back": "2027-01-19",
+    "quiet_now": false
+   },
+   "offer": {
+    "kind": "hold",
+    "level": 0.0,
+    "hold": true,
+    "hold_until": "2027-01-17",
+    "welcome_back": "2027-01-19",
+    "product": "Lavash classic",
+    "product_price": 36000,
+    "ladder": [
+     {
+      "step": 1,
+      "when": "2026-12-21 .. 2027-01-17",
+      "action": "hold: no spend while away"
+     },
+     {
+      "step": 2,
+      "when": "2027-01-19 10:00",
+      "action": "welcome back, free delivery",
+      "gift_uzs": 10000
+     }
+    ]
+   }
+  },
+  {
+   "guest_ref": "dlv_53f24b38a187aeac",
+   "net_ref": "net_8c0edb7c985fd5dc",
+   "sender": "Demo Burger (simulated)",
+   "group": "left_early",
+   "reach": "telegram",
+   "money_30d": 702893,
+   "reason": "orders every 2 days; last winter paused 20 Dec - 19 Jan (the school break), then came back; quiet 4 days now: away, not gone",
+   "facts": {
+    "paused_last_year": "2025-12-20 .. 2026-01-19",
+    "break_this_year": "2026-12-21 .. 2027-01-17",
+    "welcome_back": "2027-01-19",
+    "quiet_now": true
+   },
+   "offer": {
+    "kind": "hold",
+    "level": 0.0,
+    "hold": true,
+    "hold_until": "2027-01-17",
+    "welcome_back": "2027-01-19",
+    "product": "Shaurma",
+    "product_price": 30000,
+    "ladder": [
+     {
+      "step": 1,
+      "when": "2026-12-21 .. 2027-01-17",
+      "action": "hold: no spend while away"
+     },
+     {
+      "step": 2,
+      "when": "2027-01-19 10:00",
+      "action": "welcome back, free delivery",
+      "gift_uzs": 10000
+     }
+    ]
+   }
+  },
+  {
+   "guest_ref": "dlv_da4d808f1b955179",
+   "net_ref": "net_6a61c7c5fc3fab66",
+   "sender": "Demo Burger (simulated)",
+   "group": "left_early",
+   "reach": "telegram",
+   "money_30d": 629287,
+   "reason": "orders every 3 days; last winter paused 17 Dec - 19 Jan (the school break), then came back; quiet 5 days now: away, not gone",
+   "facts": {
+    "paused_last_year": "2025-12-17 .. 2026-01-19",
+    "break_this_year": "2026-12-21 .. 2027-01-17",
+    "welcome_back": "2027-01-19",
+    "quiet_now": true
+   },
+   "offer": {
+    "kind": "hold",
+    "level": 0.0,
+    "hold": true,
+    "hold_until": "2027-01-17",
+    "welcome_back": "2027-01-19",
+    "product": "Lavash classic",
+    "product_price": 36000,
+    "ladder": [
+     {
+      "step": 1,
+      "when": "2026-12-21 .. 2027-01-17",
+      "action": "hold: no spend while away"
+     },
+     {
+      "step": 2,
+      "when": "2027-01-19 10:00",
+      "action": "welcome back, free delivery",
+      "gift_uzs": 10000
+     }
+    ]
+   }
+  },
+  {
+   "guest_ref": "dlv_74d935ac44f19240",
+   "net_ref": "net_59b95ba3c7bb46a2",
+   "sender": "Demo Burger (simulated)",
+   "group": "still_here",
+   "reach": "telegram",
+   "money_30d": 607495,
+   "reason": "orders every 3 days; last winter paused 18 Dec - 20 Jan (the school break), then came back; still ordering, the break starts 21 Dec",
+   "facts": {
+    "paused_last_year": "2025-12-18 .. 2026-01-20",
+    "break_this_year": "2026-12-21 .. 2027-01-17",
+    "welcome_back": "2027-01-20",
+    "quiet_now": false
+   },
+   "offer": {
+    "kind": "hold",
+    "level": 0.0,
+    "hold": true,
+    "hold_until": "2027-01-17",
+    "welcome_back": "2027-01-20",
+    "product": "Lavash classic",
+    "product_price": 36000,
+    "ladder": [
+     {
+      "step": 1,
+      "when": "2026-12-21 .. 2027-01-17",
+      "action": "hold: no spend while away"
+     },
+     {
+      "step": 2,
+      "when": "2027-01-20 10:00",
+      "action": "welcome back, free delivery",
+      "gift_uzs": 10000
+     }
+    ]
+   }
+  },
+  {
+   "guest_ref": "dlv_87de0f89fe5814de",
+   "net_ref": "net_5e22b0a349ba1e30",
+   "sender": "Demo Burger (simulated)",
+   "group": "left_early",
+   "reach": "telegram",
+   "money_30d": 600901,
+   "reason": "orders every 3 days; last winter paused 17 Dec - 19 Jan (the school break), then came back; quiet 6 days now: away, not gone",
+   "facts": {
+    "paused_last_year": "2025-12-17 .. 2026-01-19",
+    "break_this_year": "2026-12-21 .. 2027-01-17",
+    "welcome_back": "2027-01-19",
+    "quiet_now": true
+   },
+   "offer": {
+    "kind": "hold",
+    "level": 0.0,
+    "hold": true,
+    "hold_until": "2027-01-17",
+    "welcome_back": "2027-01-19",
+    "product": "Lavash classic",
+    "product_price": 36000,
+    "ladder": [
+     {
+      "step": 1,
+      "when": "2026-12-21 .. 2027-01-17",
+      "action": "hold: no spend while away"
+     },
+     {
+      "step": 2,
+      "when": "2027-01-19 10:00",
+      "action": "welcome back, free delivery",
+      "gift_uzs": 10000
+     }
+    ]
+   }
+  },
+  {
+   "guest_ref": "dlv_90a6912847918fc0",
+   "net_ref": "net_35e91c2de69bc2e6",
+   "sender": "Demo Burger (simulated)",
+   "group": "left_early",
+   "reach": "telegram",
+   "money_30d": 594818,
+   "reason": "orders every 3 days; last winter paused 18 Dec - 20 Jan (the school break), then came back; quiet 3 days now: away, not gone",
+   "facts": {
+    "paused_last_year": "2025-12-18 .. 2026-01-20",
+    "break_this_year": "2026-12-21 .. 2027-01-17",
+    "welcome_back": "2027-01-20",
+    "quiet_now": true
+   },
+   "offer": {
+    "kind": "hold",
+    "level": 0.0,
+    "hold": true,
+    "hold_until": "2027-01-17",
+    "welcome_back": "2027-01-20",
+    "product": "Lavash classic",
+    "product_price": 36000,
+    "ladder": [
+     {
+      "step": 1,
+      "when": "2026-12-21 .. 2027-01-17",
+      "action": "hold: no spend while away"
+     },
+     {
+      "step": 2,
+      "when": "2027-01-20 10:00",
+      "action": "welcome back, free delivery",
+      "gift_uzs": 10000
+     }
+    ]
+   }
+  },
+  {
+   "guest_ref": "dlv_b4514bcafc9809b5",
+   "net_ref": "net_aa32c4415629f10a",
+   "sender": "Demo Burger (simulated)",
+   "group": "left_early",
+   "reach": "telegram",
+   "money_30d": 591717,
+   "reason": "orders every 3 days; last winter paused 17 Dec - 20 Jan (the school break), then came back; quiet 5 days now: away, not gone",
+   "facts": {
+    "paused_last_year": "2025-12-17 .. 2026-01-20",
+    "break_this_year": "2026-12-21 .. 2027-01-17",
+    "welcome_back": "2027-01-20",
+    "quiet_now": true
+   },
+   "offer": {
+    "kind": "hold",
+    "level": 0.0,
+    "hold": true,
+    "hold_until": "2027-01-17",
+    "welcome_back": "2027-01-20",
+    "product": "Lavash classic",
+    "product_price": 36000,
+    "ladder": [
+     {
+      "step": 1,
+      "when": "2026-12-21 .. 2027-01-17",
+      "action": "hold: no spend while away"
+     },
+     {
+      "step": 2,
+      "when": "2027-01-20 10:00",
+      "action": "welcome back, free delivery",
+      "gift_uzs": 10000
+     }
+    ]
+   }
+  },
+  {
+   "guest_ref": "dlv_df51fb1eae8982c7",
+   "net_ref": "net_1ce5d4b846b4d33b",
+   "sender": "Demo Burger (simulated)",
+   "group": "left_early",
+   "reach": "telegram",
+   "money_30d": 591417,
+   "reason": "orders every 3 days; last winter paused 19 Dec - 18 Jan (the school break), then came back; quiet 4 days now: away, not gone",
+   "facts": {
+    "paused_last_year": "2025-12-19 .. 2026-01-18",
+    "break_this_year": "2026-12-21 .. 2027-01-17",
+    "welcome_back": "2027-01-18",
+    "quiet_now": true
+   },
+   "offer": {
+    "kind": "hold",
+    "level": 0.0,
+    "hold": true,
+    "hold_until": "2027-01-17",
+    "welcome_back": "2027-01-18",
+    "product": "Shaurma",
+    "product_price": 30000,
+    "ladder": [
+     {
+      "step": 1,
+      "when": "2026-12-21 .. 2027-01-17",
+      "action": "hold: no spend while away"
+     },
+     {
+      "step": 2,
+      "when": "2027-01-18 10:00",
+      "action": "welcome back, free delivery",
+      "gift_uzs": 10000
+     }
+    ]
+   }
+  },
+  {
+   "guest_ref": "dlv_f62c54d089414034",
+   "net_ref": "net_68b8928177785002",
+   "sender": "Demo Burger (simulated)",
+   "group": "still_here",
+   "reach": "telegram",
+   "money_30d": 586013,
+   "reason": "orders every 3 days; last winter paused 14 Dec - 18 Jan (the school break), then came back; still ordering, the break starts 21 Dec",
+   "facts": {
+    "paused_last_year": "2025-12-14 .. 2026-01-18",
+    "break_this_year": "2026-12-21 .. 2027-01-17",
+    "welcome_back": "2027-01-18",
+    "quiet_now": false
+   },
+   "offer": {
+    "kind": "hold",
+    "level": 0.0,
+    "hold": true,
+    "hold_until": "2027-01-17",
+    "welcome_back": "2027-01-18",
+    "product": "Lavash classic",
+    "product_price": 36000,
+    "ladder": [
+     {
+      "step": 1,
+      "when": "2026-12-21 .. 2027-01-17",
+      "action": "hold: no spend while away"
+     },
+     {
+      "step": 2,
+      "when": "2027-01-18 10:00",
+      "action": "welcome back, free delivery",
+      "gift_uzs": 10000
+     }
+    ]
+   }
+  },
+  {
+   "guest_ref": "dlv_3f87783b404a6577",
+   "net_ref": "net_f30e02e84719684d",
+   "sender": "Demo Burger (simulated)",
+   "group": "left_early",
+   "reach": "telegram",
+   "money_30d": 583774,
+   "reason": "orders every 3 days; last winter paused 19 Dec - 18 Jan (the school break), then came back; quiet 3 days now: away, not gone",
+   "facts": {
+    "paused_last_year": "2025-12-19 .. 2026-01-18",
+    "break_this_year": "2026-12-21 .. 2027-01-17",
+    "welcome_back": "2027-01-18",
+    "quiet_now": true
+   },
+   "offer": {
+    "kind": "hold",
+    "level": 0.0,
+    "hold": true,
+    "hold_until": "2027-01-17",
+    "welcome_back": "2027-01-18",
+    "product": "Lavash classic",
+    "product_price": 36000,
+    "ladder": [
+     {
+      "step": 1,
+      "when": "2026-12-21 .. 2027-01-17",
+      "action": "hold: no spend while away"
+     },
+     {
+      "step": 2,
+      "when": "2027-01-18 10:00",
+      "action": "welcome back, free delivery",
+      "gift_uzs": 10000
+     }
+    ]
+   }
+  },
+  {
+   "guest_ref": "dlv_003ce5894124f221",
+   "net_ref": "net_0c76b9c6168c099a",
+   "sender": "Demo Burger (simulated)",
+   "group": "left_early",
+   "reach": "telegram",
+   "money_30d": 577410,
+   "reason": "orders every 3 days; last winter paused 16 Dec - 18 Jan (the school break), then came back; quiet 6 days now: away, not gone",
+   "facts": {
+    "paused_last_year": "2025-12-16 .. 2026-01-18",
+    "break_this_year": "2026-12-21 .. 2027-01-17",
+    "welcome_back": "2027-01-18",
+    "quiet_now": true
+   },
+   "offer": {
+    "kind": "hold",
+    "level": 0.0,
+    "hold": true,
+    "hold_until": "2027-01-17",
+    "welcome_back": "2027-01-18",
+    "product": "Lavash classic",
+    "product_price": 36000,
+    "ladder": [
+     {
+      "step": 1,
+      "when": "2026-12-21 .. 2027-01-17",
+      "action": "hold: no spend while away"
+     },
+     {
+      "step": 2,
+      "when": "2027-01-18 10:00",
+      "action": "welcome back, free delivery",
+      "gift_uzs": 10000
+     }
+    ]
+   }
+  },
+  {
+   "guest_ref": "dlv_a750892e4ffb8ff5",
+   "net_ref": "net_d6ced564f8eb4c24",
+   "sender": "Demo Burger (simulated)",
+   "group": "left_early",
+   "reach": "telegram",
+   "money_30d": 575561,
+   "reason": "orders every 3 days; last winter paused 16 Dec - 18 Jan (the school break), then came back; quiet 4 days now: away, not gone",
+   "facts": {
+    "paused_last_year": "2025-12-16 .. 2026-01-18",
+    "break_this_year": "2026-12-21 .. 2027-01-17",
+    "welcome_back": "2027-01-18",
+    "quiet_now": true
+   },
+   "offer": {
+    "kind": "hold",
+    "level": 0.0,
+    "hold": true,
+    "hold_until": "2027-01-17",
+    "welcome_back": "2027-01-18",
+    "product": "Lavash classic",
+    "product_price": 36000,
+    "ladder": [
+     {
+      "step": 1,
+      "when": "2026-12-21 .. 2027-01-17",
+      "action": "hold: no spend while away"
+     },
+     {
+      "step": 2,
+      "when": "2027-01-18 10:00",
+      "action": "welcome back, free delivery",
+      "gift_uzs": 10000
+     }
+    ]
+   }
+  },
+  {
+   "guest_ref": "dlv_99719201857a7446",
+   "net_ref": "net_20a9ea9e37224c63",
+   "sender": "Demo Burger (simulated)",
+   "group": "still_here",
+   "reach": "telegram",
+   "money_30d": 574420,
+   "reason": "orders every 3 days; last winter paused 15 Dec - 20 Jan (the school break), then came back; still ordering, the break starts 21 Dec",
+   "facts": {
+    "paused_last_year": "2025-12-15 .. 2026-01-20",
+    "break_this_year": "2026-12-21 .. 2027-01-17",
+    "welcome_back": "2027-01-20",
+    "quiet_now": false
+   },
+   "offer": {
+    "kind": "hold",
+    "level": 0.0,
+    "hold": true,
+    "hold_until": "2027-01-17",
+    "welcome_back": "2027-01-20",
+    "product": "Lavash classic",
+    "product_price": 36000,
+    "ladder": [
+     {
+      "step": 1,
+      "when": "2026-12-21 .. 2027-01-17",
+      "action": "hold: no spend while away"
+     },
+     {
+      "step": 2,
+      "when": "2027-01-20 10:00",
+      "action": "welcome back, free delivery",
+      "gift_uzs": 10000
+     }
+    ]
+   }
+  },
+  {
+   "guest_ref": "dlv_8b11c6dd6417fbe1",
+   "net_ref": "net_a2d153cebe3db7c8",
+   "sender": "Demo Burger (simulated)",
+   "group": "still_here",
+   "reach": "telegram",
+   "money_30d": 572291,
+   "reason": "orders every 3 days; last winter paused 15 Dec - 18 Jan (the school break), then came back; still ordering, the break starts 21 Dec",
+   "facts": {
+    "paused_last_year": "2025-12-15 .. 2026-01-18",
+    "break_this_year": "2026-12-21 .. 2027-01-17",
+    "welcome_back": "2027-01-18",
+    "quiet_now": false
+   },
+   "offer": {
+    "kind": "hold",
+    "level": 0.0,
+    "hold": true,
+    "hold_until": "2027-01-17",
+    "welcome_back": "2027-01-18",
+    "product": "Shaurma",
+    "product_price": 30000,
+    "ladder": [
+     {
+      "step": 1,
+      "when": "2026-12-21 .. 2027-01-17",
+      "action": "hold: no spend while away"
+     },
+     {
+      "step": 2,
+      "when": "2027-01-18 10:00",
+      "action": "welcome back, free delivery",
+      "gift_uzs": 10000
+     }
+    ]
+   }
+  },
+  {
+   "guest_ref": "dlv_4c0136351db72d97",
+   "net_ref": "net_62f7d7e09dd68e9b",
+   "sender": "Demo Burger (simulated)",
+   "group": "still_here",
+   "reach": "telegram",
+   "money_30d": 569816,
+   "reason": "orders every 2 days; last winter paused 16 Dec - 21 Jan (the school break), then came back; still ordering, the break starts 21 Dec",
+   "facts": {
+    "paused_last_year": "2025-12-16 .. 2026-01-21",
+    "break_this_year": "2026-12-21 .. 2027-01-17",
+    "welcome_back": "2027-01-21",
+    "quiet_now": false
+   },
+   "offer": {
+    "kind": "hold",
+    "level": 0.0,
+    "hold": true,
+    "hold_until": "2027-01-17",
+    "welcome_back": "2027-01-21",
+    "product": "Hot-dog",
+    "product_price": 18000,
+    "ladder": [
+     {
+      "step": 1,
+      "when": "2026-12-21 .. 2027-01-17",
+      "action": "hold: no spend while away"
+     },
+     {
+      "step": 2,
+      "when": "2027-01-21 10:00",
+      "action": "welcome back, free delivery",
+      "gift_uzs": 10000
+     }
+    ]
+   }
+  },
+  {
+   "guest_ref": "dlv_c9de6be949154183",
+   "net_ref": "net_3103141d4ee63aa6",
+   "sender": "Demo Burger (simulated)",
+   "group": "still_here",
+   "reach": "telegram",
+   "money_30d": 563277,
+   "reason": "orders every 3 days; last winter paused 15 Dec - 21 Jan (the school break), then came back; still ordering, the break starts 21 Dec",
+   "facts": {
+    "paused_last_year": "2025-12-15 .. 2026-01-21",
+    "break_this_year": "2026-12-21 .. 2027-01-17",
+    "welcome_back": "2027-01-21",
+    "quiet_now": false
+   },
+   "offer": {
+    "kind": "hold",
+    "level": 0.0,
+    "hold": true,
+    "hold_until": "2027-01-17",
+    "welcome_back": "2027-01-21",
+    "product": "Lavash classic",
+    "product_price": 36000,
+    "ladder": [
+     {
+      "step": 1,
+      "when": "2026-12-21 .. 2027-01-17",
+      "action": "hold: no spend while away"
+     },
+     {
+      "step": 2,
+      "when": "2027-01-21 10:00",
+      "action": "welcome back, free delivery",
+      "gift_uzs": 10000
+     }
+    ]
+   }
+  },
+  {
+   "guest_ref": "dlv_38b5a81d04a1d942",
+   "net_ref": "net_c793d0d5bab5ecc2",
+   "sender": "Demo Burger (simulated)",
+   "group": "left_early",
+   "reach": "telegram",
+   "money_30d": 562500,
+   "reason": "orders every 3 days; last winter paused 17 Dec - 20 Jan (the school break), then came back; quiet 4 days now: away, not gone",
+   "facts": {
+    "paused_last_year": "2025-12-17 .. 2026-01-20",
+    "break_this_year": "2026-12-21 .. 2027-01-17",
+    "welcome_back": "2027-01-20",
+    "quiet_now": true
+   },
+   "offer": {
+    "kind": "hold",
+    "level": 0.0,
+    "hold": true,
+    "hold_until": "2027-01-17",
+    "welcome_back": "2027-01-20",
+    "product": "Lavash classic",
+    "product_price": 36000,
+    "ladder": [
+     {
+      "step": 1,
+      "when": "2026-12-21 .. 2027-01-17",
+      "action": "hold: no spend while away"
+     },
+     {
+      "step": 2,
+      "when": "2027-01-20 10:00",
+      "action": "welcome back, free delivery",
+      "gift_uzs": 10000
+     }
+    ]
+   }
+  },
+  {
+   "guest_ref": "dlv_bfe89471aab3d92c",
+   "net_ref": "net_d7c28295508a1c35",
+   "sender": "Demo Burger (simulated)",
+   "group": "still_here",
+   "reach": "telegram",
+   "money_30d": 562422,
+   "reason": "orders every 3 days; last winter paused 17 Dec - 20 Jan (the school break), then came back; still ordering, the break starts 21 Dec",
+   "facts": {
+    "paused_last_year": "2025-12-17 .. 2026-01-20",
+    "break_this_year": "2026-12-21 .. 2027-01-17",
+    "welcome_back": "2027-01-20",
+    "quiet_now": false
+   },
+   "offer": {
+    "kind": "hold",
+    "level": 0.0,
+    "hold": true,
+    "hold_until": "2027-01-17",
+    "welcome_back": "2027-01-20",
+    "product": "Lavash classic",
+    "product_price": 36000,
+    "ladder": [
+     {
+      "step": 1,
+      "when": "2026-12-21 .. 2027-01-17",
+      "action": "hold: no spend while away"
+     },
+     {
+      "step": 2,
+      "when": "2027-01-20 10:00",
+      "action": "welcome back, free delivery",
+      "gift_uzs": 10000
+     }
+    ]
+   }
+  },
+  {
+   "guest_ref": "dlv_89f359b989b61c7a",
+   "net_ref": "net_08db049538a004d1",
+   "sender": "Demo Burger (simulated)",
+   "group": "left_early",
+   "reach": "telegram",
+   "money_30d": 561914,
+   "reason": "orders every 3 days; last winter paused 18 Dec - 18 Jan (the school break), then came back; quiet 6 days now: away, not gone",
+   "facts": {
+    "paused_last_year": "2025-12-18 .. 2026-01-18",
+    "break_this_year": "2026-12-21 .. 2027-01-17",
+    "welcome_back": "2027-01-18",
+    "quiet_now": true
+   },
+   "offer": {
+    "kind": "hold",
+    "level": 0.0,
+    "hold": true,
+    "hold_until": "2027-01-17",
+    "welcome_back": "2027-01-18",
+    "product": "Lavash classic",
+    "product_price": 36000,
+    "ladder": [
+     {
+      "step": 1,
+      "when": "2026-12-21 .. 2027-01-17",
+      "action": "hold: no spend while away"
+     },
+     {
+      "step": 2,
+      "when": "2027-01-18 10:00",
+      "action": "welcome back, free delivery",
+      "gift_uzs": 10000
+     }
+    ]
+   }
+  }
+ ]
+}

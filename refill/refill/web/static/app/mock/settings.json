@@ -1,0 +1,23 @@
+{
+ "budget_month_uzs": 10000000,
+ "max_discount": 0.25,
+ "margin_floor": 0.3,
+ "freq_cap_days": 7,
+ "send_window": [
+  9,
+  18
+ ],
+ "control_share": 0.05,
+ "channels": {
+  "telegram": true,
+  "sms": false
+ },
+ "delever": {
+  "connected": false,
+  "how": "Pilot: we connect your restaurant with Delever for you"
+ },
+ "payments": {
+  "click": "coming soon"
+ },
+ "dry_run": true
+}

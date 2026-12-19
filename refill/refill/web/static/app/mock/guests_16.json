@@ -1,0 +1,1027 @@
+{
+ "scenario": 16,
+ "title": "The dish that vanished",
+ "guests": 719,
+ "rows": [
+  {
+   "guest_ref": "dlv_612f36643746a059",
+   "net_ref": "net_97afe7a50a2f5e19",
+   "sender": "Demo Burger (simulated)",
+   "group": "silent",
+   "reach": "telegram",
+   "money_30d": 442122,
+   "reason": "orders Burger Max at SIM-03 Yunusobod on Friday evenings; it was on the stop list then on 20 Nov, 27 Nov, 04 Dec; silent here since",
+   "facts": {
+    "dish": "Burger Max",
+    "branch": "SIM-03 Yunusobod",
+    "misses": 3,
+    "dates": "20 Nov, 27 Nov, 04 Dec",
+    "same_evening_elsewhere": 0,
+    "orders_elsewhere_since": 0,
+    "weekday": "Friday",
+    "usual_hour": 19,
+    "dates_iso": [
+     "2026-11-20",
+     "2026-11-27",
+     "2026-12-04"
+    ],
+    "rival_price": null,
+    "home_price": 38000,
+    "rival_dearer": false
+   },
+   "offer": {
+    "kind": "its_back",
+    "level": 0.0,
+    "product": "Burger Max",
+    "product_price": 38000,
+    "ladder": [
+     {
+      "step": 1,
+      "when": "next Friday 11:00",
+      "action": "it's back (no code)",
+      "level": 0.0
+     },
+     {
+      "step": 2,
+      "when": "if no order in 7 days",
+      "action": "10% on that dish",
+      "level": 0.1
+     },
+     {
+      "step": 3,
+      "when": "if still no order",
+      "action": "stop"
+     }
+    ]
+   }
+  },
+  {
+   "guest_ref": "dlv_e2eaee566282f9f8",
+   "net_ref": "net_3801d6a2015331d0",
+   "sender": "Demo Burger (simulated)",
+   "group": "to_rival",
+   "reach": "telegram",
+   "money_30d": 437369,
+   "reason": "orders Burger Max at SIM-03 Yunusobod on Friday evenings; it was on the stop list then on 20 Nov, 27 Nov, 04 Dec; silent here since; ordered the same dish elsewhere those evenings (3x)",
+   "facts": {
+    "dish": "Burger Max",
+    "branch": "SIM-03 Yunusobod",
+    "misses": 3,
+    "dates": "20 Nov, 27 Nov, 04 Dec",
+    "same_evening_elsewhere": 3,
+    "orders_elsewhere_since": 2,
+    "weekday": "Friday",
+    "usual_hour": 19,
+    "dates_iso": [
+     "2026-11-20",
+     "2026-11-27",
+     "2026-12-04"
+    ],
+    "rival_price": 38000,
+    "home_price": 38000,
+    "rival_dearer": false
+   },
+   "offer": {
+    "kind": "its_back",
+    "level": 0.0,
+    "product": "Burger Max",
+    "product_price": 38000,
+    "ladder": [
+     {
+      "step": 1,
+      "when": "next Friday 11:00",
+      "action": "it's back (no code)",
+      "level": 0.0
+     },
+     {
+      "step": 2,
+      "when": "if no order in 7 days",
+      "action": "10% on that dish",
+      "level": 0.1
+     },
+     {
+      "step": 3,
+      "when": "if still no order",
+      "action": "stop"
+     }
+    ]
+   }
+  },
+  {
+   "guest_ref": "dlv_83f8240929e7118f",
+   "net_ref": "net_f5fbf779915bf55a",
+   "sender": "Demo Burger (simulated)",
+   "group": "silent",
+   "reach": null,
+   "money_30d": 427158,
+   "reason": "orders Burger Max at SIM-03 Yunusobod on Friday evenings; it was on the stop list then on 20 Nov, 27 Nov, 04 Dec; silent here since",
+   "facts": {
+    "dish": "Burger Max",
+    "branch": "SIM-03 Yunusobod",
+    "misses": 3,
+    "dates": "20 Nov, 27 Nov, 04 Dec",
+    "same_evening_elsewhere": 0,
+    "orders_elsewhere_since": 0,
+    "weekday": "Friday",
+    "usual_hour": 19,
+    "dates_iso": [
+     "2026-11-20",
+     "2026-11-27",
+     "2026-12-04"
+    ],
+    "rival_price": null,
+    "home_price": 38000,
+    "rival_dearer": false
+   },
+   "offer": {
+    "kind": "its_back",
+    "level": 0.0,
+    "product": "Burger Max",
+    "product_price": 38000,
+    "ladder": [
+     {
+      "step": 1,
+      "when": "next Friday 11:00",
+      "action": "it's back (no code)",
+      "level": 0.0
+     },
+     {
+      "step": 2,
+      "when": "if no order in 7 days",
+      "action": "10% on that dish",
+      "level": 0.1
+     },
+     {
+      "step": 3,
+      "when": "if still no order",
+      "action": "stop"
+     }
+    ]
+   }
+  },
+  {
+   "guest_ref": "dlv_eefab5ef941979a7",
+   "net_ref": "net_fb277e4db4c4ae75",
+   "sender": "Demo Burger (simulated)",
+   "group": "to_rival",
+   "reach": "telegram",
+   "money_30d": 420662,
+   "reason": "orders Burger Max at SIM-03 Yunusobod on Friday evenings; it was on the stop list then on 20 Nov, 27 Nov, 04 Dec; silent here since; ordered the same dish elsewhere those evenings (3x)",
+   "facts": {
+    "dish": "Burger Max",
+    "branch": "SIM-03 Yunusobod",
+    "misses": 3,
+    "dates": "20 Nov, 27 Nov, 04 Dec",
+    "same_evening_elsewhere": 3,
+    "orders_elsewhere_since": 2,
+    "weekday": "Friday",
+    "usual_hour": 19,
+    "dates_iso": [
+     "2026-11-20",
+     "2026-11-27",
+     "2026-12-04"
+    ],
+    "rival_price": 43000,
+    "home_price": 38000,
+    "rival_dearer": true
+   },
+   "offer": {
+    "kind": "its_back",
+    "level": 0.0,
+    "product": "Burger Max",
+    "product_price": 38000,
+    "ladder": [
+     {
+      "step": 1,
+      "when": "next Friday 11:00",
+      "action": "it's back (no code)",
+      "level": 0.0
+     },
+     {
+      "step": 2,
+      "when": "if no order in 7 days",
+      "action": "stop: they pay more there, a code is wasted",
+      "level": 0.0
+     }
+    ]
+   }
+  },
+  {
+   "guest_ref": "dlv_7ad8f13671ba18e1",
+   "net_ref": "net_390c967b9b87dcb2",
+   "sender": "Demo Burger (simulated)",
+   "group": "to_rival",
+   "reach": null,
+   "money_30d": 418504,
+   "reason": "orders Burger Max at SIM-03 Yunusobod on Friday evenings; it was on the stop list then on 20 Nov, 27 Nov, 04 Dec; silent here since; ordered the same dish elsewhere those evenings (3x)",
+   "facts": {
+    "dish": "Burger Max",
+    "branch": "SIM-03 Yunusobod",
+    "misses": 3,
+    "dates": "20 Nov, 27 Nov, 04 Dec",
+    "same_evening_elsewhere": 3,
+    "orders_elsewhere_since": 1,
+    "weekday": "Friday",
+    "usual_hour": 19,
+    "dates_iso": [
+     "2026-11-20",
+     "2026-11-27",
+     "2026-12-04"
+    ],
+    "rival_price": 38000,
+    "home_price": 38000,
+    "rival_dearer": false
+   },
+   "offer": {
+    "kind": "its_back",
+    "level": 0.0,
+    "product": "Burger Max",
+    "product_price": 38000,
+    "ladder": [
+     {
+      "step": 1,
+      "when": "next Friday 11:00",
+      "action": "it's back (no code)",
+      "level": 0.0
+     },
+     {
+      "step": 2,
+      "when": "if no order in 7 days",
+      "action": "10% on that dish",
+      "level": 0.1
+     },
+     {
+      "step": 3,
+      "when": "if still no order",
+      "action": "stop"
+     }
+    ]
+   }
+  },
+  {
+   "guest_ref": "dlv_0fbc306c7aacf968",
+   "net_ref": "net_ba9e76ab13854437",
+   "sender": "Demo Burger (simulated)",
+   "group": "silent",
+   "reach": null,
+   "money_30d": 418480,
+   "reason": "orders Burger Max at SIM-03 Yunusobod on Friday evenings; it was on the stop list then on 20 Nov, 27 Nov, 04 Dec; silent here since",
+   "facts": {
+    "dish": "Burger Max",
+    "branch": "SIM-03 Yunusobod",
+    "misses": 3,
+    "dates": "20 Nov, 27 Nov, 04 Dec",
+    "same_evening_elsewhere": 0,
+    "orders_elsewhere_since": 0,
+    "weekday": "Friday",
+    "usual_hour": 19,
+    "dates_iso": [
+     "2026-11-20",
+     "2026-11-27",
+     "2026-12-04"
+    ],
+    "rival_price": null,
+    "home_price": 38000,
+    "rival_dearer": false
+   },
+   "offer": {
+    "kind": "its_back",
+    "level": 0.0,
+    "product": "Burger Max",
+    "product_price": 38000,
+    "ladder": [
+     {
+      "step": 1,
+      "when": "next Friday 11:00",
+      "action": "it's back (no code)",
+      "level": 0.0
+     },
+     {
+      "step": 2,
+      "when": "if no order in 7 days",
+      "action": "10% on that dish",
+      "level": 0.1
+     },
+     {
+      "step": 3,
+      "when": "if still no order",
+      "action": "stop"
+     }
+    ]
+   }
+  },
+  {
+   "guest_ref": "dlv_6f0e3c71ebea1b01",
+   "net_ref": "net_227d4a88a098a237",
+   "sender": "Demo Burger (simulated)",
+   "group": "to_rival",
+   "reach": "telegram",
+   "money_30d": 404806,
+   "reason": "orders Burger Max at SIM-03 Yunusobod on Friday evenings; it was on the stop list then on 20 Nov, 27 Nov, 04 Dec; silent here since; ordered the same dish elsewhere those evenings (3x)",
+   "facts": {
+    "dish": "Burger Max",
+    "branch": "SIM-03 Yunusobod",
+    "misses": 3,
+    "dates": "20 Nov, 27 Nov, 04 Dec",
+    "same_evening_elsewhere": 3,
+    "orders_elsewhere_since": 3,
+    "weekday": "Friday",
+    "usual_hour": 19,
+    "dates_iso": [
+     "2026-11-20",
+     "2026-11-27",
+     "2026-12-04"
+    ],
+    "rival_price": 38000,
+    "home_price": 38000,
+    "rival_dearer": false
+   },
+   "offer": {
+    "kind": "its_back",
+    "level": 0.0,
+    "product": "Burger Max",
+    "product_price": 38000,
+    "ladder": [
+     {
+      "step": 1,
+      "when": "next Friday 11:00",
+      "action": "it's back (no code)",
+      "level": 0.0
+     },
+     {
+      "step": 2,
+      "when": "if no order in 7 days",
+      "action": "10% on that dish",
+      "level": 0.1
+     },
+     {
+      "step": 3,
+      "when": "if still no order",
+      "action": "stop"
+     }
+    ]
+   }
+  },
+  {
+   "guest_ref": "dlv_188fbb613f9e4bd4",
+   "net_ref": "net_47048026cc5e367d",
+   "sender": "Demo Burger (simulated)",
+   "group": "silent",
+   "reach": "telegram",
+   "money_30d": 404038,
+   "reason": "orders Burger Max at SIM-03 Yunusobod on Friday evenings; it was on the stop list then on 20 Nov, 27 Nov, 04 Dec; silent here since",
+   "facts": {
+    "dish": "Burger Max",
+    "branch": "SIM-03 Yunusobod",
+    "misses": 3,
+    "dates": "20 Nov, 27 Nov, 04 Dec",
+    "same_evening_elsewhere": 0,
+    "orders_elsewhere_since": 0,
+    "weekday": "Friday",
+    "usual_hour": 19,
+    "dates_iso": [
+     "2026-11-20",
+     "2026-11-27",
+     "2026-12-04"
+    ],
+    "rival_price": null,
+    "home_price": 38000,
+    "rival_dearer": false
+   },
+   "offer": {
+    "kind": "its_back",
+    "level": 0.0,
+    "product": "Burger Max",
+    "product_price": 38000,
+    "ladder": [
+     {
+      "step": 1,
+      "when": "next Friday 11:00",
+      "action": "it's back (no code)",
+      "level": 0.0
+     },
+     {
+      "step": 2,
+      "when": "if no order in 7 days",
+      "action": "10% on that dish",
+      "level": 0.1
+     },
+     {
+      "step": 3,
+      "when": "if still no order",
+      "action": "stop"
+     }
+    ]
+   }
+  },
+  {
+   "guest_ref": "dlv_1466db1b632686df",
+   "net_ref": "net_ab994fc17519baf9",
+   "sender": "Demo Burger (simulated)",
+   "group": "to_rival",
+   "reach": "telegram",
+   "money_30d": 403912,
+   "reason": "orders Burger Max at SIM-03 Yunusobod on Friday evenings; it was on the stop list then on 20 Nov, 27 Nov, 04 Dec; silent here since; ordered the same dish elsewhere those evenings (3x)",
+   "facts": {
+    "dish": "Burger Max",
+    "branch": "SIM-03 Yunusobod",
+    "misses": 3,
+    "dates": "20 Nov, 27 Nov, 04 Dec",
+    "same_evening_elsewhere": 3,
+    "orders_elsewhere_since": 2,
+    "weekday": "Friday",
+    "usual_hour": 19,
+    "dates_iso": [
+     "2026-11-20",
+     "2026-11-27",
+     "2026-12-04"
+    ],
+    "rival_price": 43000,
+    "home_price": 38000,
+    "rival_dearer": true
+   },
+   "offer": {
+    "kind": "its_back",
+    "level": 0.0,
+    "product": "Burger Max",
+    "product_price": 38000,
+    "ladder": [
+     {
+      "step": 1,
+      "when": "next Friday 11:00",
+      "action": "it's back (no code)",
+      "level": 0.0
+     },
+     {
+      "step": 2,
+      "when": "if no order in 7 days",
+      "action": "stop: they pay more there, a code is wasted",
+      "level": 0.0
+     }
+    ]
+   }
+  },
+  {
+   "guest_ref": "dlv_1d2134d6792a3249",
+   "net_ref": "net_72272df3f4dad0a5",
+   "sender": "Demo Burger (simulated)",
+   "group": "to_rival",
+   "reach": "telegram",
+   "money_30d": 403119,
+   "reason": "orders Burger Max at SIM-03 Yunusobod on Friday evenings; it was on the stop list then on 20 Nov, 27 Nov, 04 Dec; silent here since; ordered the same dish elsewhere those evenings (3x)",
+   "facts": {
+    "dish": "Burger Max",
+    "branch": "SIM-03 Yunusobod",
+    "misses": 3,
+    "dates": "20 Nov, 27 Nov, 04 Dec",
+    "same_evening_elsewhere": 3,
+    "orders_elsewhere_since": 2,
+    "weekday": "Friday",
+    "usual_hour": 19,
+    "dates_iso": [
+     "2026-11-20",
+     "2026-11-27",
+     "2026-12-04"
+    ],
+    "rival_price": 43000,
+    "home_price": 38000,
+    "rival_dearer": true
+   },
+   "offer": {
+    "kind": "its_back",
+    "level": 0.0,
+    "product": "Burger Max",
+    "product_price": 38000,
+    "ladder": [
+     {
+      "step": 1,
+      "when": "next Friday 11:00",
+      "action": "it's back (no code)",
+      "level": 0.0
+     },
+     {
+      "step": 2,
+      "when": "if no order in 7 days",
+      "action": "stop: they pay more there, a code is wasted",
+      "level": 0.0
+     }
+    ]
+   }
+  },
+  {
+   "guest_ref": "dlv_4ec1d0bdeaa4f65a",
+   "net_ref": "net_2a0a65059cc07791",
+   "sender": "Demo Burger (simulated)",
+   "group": "silent",
+   "reach": null,
+   "money_30d": 402080,
+   "reason": "orders Burger Max at SIM-03 Yunusobod on Friday evenings; it was on the stop list then on 20 Nov, 27 Nov, 04 Dec; silent here since",
+   "facts": {
+    "dish": "Burger Max",
+    "branch": "SIM-03 Yunusobod",
+    "misses": 3,
+    "dates": "20 Nov, 27 Nov, 04 Dec",
+    "same_evening_elsewhere": 0,
+    "orders_elsewhere_since": 0,
+    "weekday": "Friday",
+    "usual_hour": 19,
+    "dates_iso": [
+     "2026-11-20",
+     "2026-11-27",
+     "2026-12-04"
+    ],
+    "rival_price": null,
+    "home_price": 38000,
+    "rival_dearer": false
+   },
+   "offer": {
+    "kind": "its_back",
+    "level": 0.0,
+    "product": "Burger Max",
+    "product_price": 38000,
+    "ladder": [
+     {
+      "step": 1,
+      "when": "next Friday 11:00",
+      "action": "it's back (no code)",
+      "level": 0.0
+     },
+     {
+      "step": 2,
+      "when": "if no order in 7 days",
+      "action": "10% on that dish",
+      "level": 0.1
+     },
+     {
+      "step": 3,
+      "when": "if still no order",
+      "action": "stop"
+     }
+    ]
+   }
+  },
+  {
+   "guest_ref": "dlv_c6300f28cea8f192",
+   "net_ref": "net_5d1ac77dfded686e",
+   "sender": "Demo Burger (simulated)",
+   "group": "silent",
+   "reach": null,
+   "money_30d": 401795,
+   "reason": "orders Burger Max at SIM-03 Yunusobod on Friday evenings; it was on the stop list then on 20 Nov, 27 Nov, 04 Dec; silent here since",
+   "facts": {
+    "dish": "Burger Max",
+    "branch": "SIM-03 Yunusobod",
+    "misses": 3,
+    "dates": "20 Nov, 27 Nov, 04 Dec",
+    "same_evening_elsewhere": 0,
+    "orders_elsewhere_since": 0,
+    "weekday": "Friday",
+    "usual_hour": 19,
+    "dates_iso": [
+     "2026-11-20",
+     "2026-11-27",
+     "2026-12-04"
+    ],
+    "rival_price": null,
+    "home_price": 38000,
+    "rival_dearer": false
+   },
+   "offer": {
+    "kind": "its_back",
+    "level": 0.0,
+    "product": "Burger Max",
+    "product_price": 38000,
+    "ladder": [
+     {
+      "step": 1,
+      "when": "next Friday 11:00",
+      "action": "it's back (no code)",
+      "level": 0.0
+     },
+     {
+      "step": 2,
+      "when": "if no order in 7 days",
+      "action": "10% on that dish",
+      "level": 0.1
+     },
+     {
+      "step": 3,
+      "when": "if still no order",
+      "action": "stop"
+     }
+    ]
+   }
+  },
+  {
+   "guest_ref": "dlv_e9785e906991580e",
+   "net_ref": "net_8a5ebd9ef8c70aab",
+   "sender": "Demo Burger (simulated)",
+   "group": "to_rival",
+   "reach": "telegram",
+   "money_30d": 400300,
+   "reason": "orders Burger Max at SIM-03 Yunusobod on Friday evenings; it was on the stop list then on 20 Nov, 27 Nov, 04 Dec; silent here since; ordered the same dish elsewhere those evenings (3x)",
+   "facts": {
+    "dish": "Burger Max",
+    "branch": "SIM-03 Yunusobod",
+    "misses": 3,
+    "dates": "20 Nov, 27 Nov, 04 Dec",
+    "same_evening_elsewhere": 3,
+    "orders_elsewhere_since": 2,
+    "weekday": "Friday",
+    "usual_hour": 19,
+    "dates_iso": [
+     "2026-11-20",
+     "2026-11-27",
+     "2026-12-04"
+    ],
+    "rival_price": 38000,
+    "home_price": 38000,
+    "rival_dearer": false
+   },
+   "offer": {
+    "kind": "its_back",
+    "level": 0.0,
+    "product": "Burger Max",
+    "product_price": 38000,
+    "ladder": [
+     {
+      "step": 1,
+      "when": "next Friday 11:00",
+      "action": "it's back (no code)",
+      "level": 0.0
+     },
+     {
+      "step": 2,
+      "when": "if no order in 7 days",
+      "action": "10% on that dish",
+      "level": 0.1
+     },
+     {
+      "step": 3,
+      "when": "if still no order",
+      "action": "stop"
+     }
+    ]
+   }
+  },
+  {
+   "guest_ref": "dlv_c670a6880e63bcbc",
+   "net_ref": "net_486a47ae4fb1b780",
+   "sender": "Demo Burger (simulated)",
+   "group": "silent",
+   "reach": null,
+   "money_30d": 400070,
+   "reason": "orders Burger Max at SIM-03 Yunusobod on Friday evenings; it was on the stop list then on 20 Nov, 27 Nov, 04 Dec; silent here since",
+   "facts": {
+    "dish": "Burger Max",
+    "branch": "SIM-03 Yunusobod",
+    "misses": 3,
+    "dates": "20 Nov, 27 Nov, 04 Dec",
+    "same_evening_elsewhere": 0,
+    "orders_elsewhere_since": 0,
+    "weekday": "Friday",
+    "usual_hour": 19,
+    "dates_iso": [
+     "2026-11-20",
+     "2026-11-27",
+     "2026-12-04"
+    ],
+    "rival_price": null,
+    "home_price": 38000,
+    "rival_dearer": false
+   },
+   "offer": {
+    "kind": "its_back",
+    "level": 0.0,
+    "product": "Burger Max",
+    "product_price": 38000,
+    "ladder": [
+     {
+      "step": 1,
+      "when": "next Friday 11:00",
+      "action": "it's back (no code)",
+      "level": 0.0
+     },
+     {
+      "step": 2,
+      "when": "if no order in 7 days",
+      "action": "10% on that dish",
+      "level": 0.1
+     },
+     {
+      "step": 3,
+      "when": "if still no order",
+      "action": "stop"
+     }
+    ]
+   }
+  },
+  {
+   "guest_ref": "dlv_e0aa5fe102ddf776",
+   "net_ref": "net_fba916f9bbda90a5",
+   "sender": "Demo Burger (simulated)",
+   "group": "to_rival",
+   "reach": "app",
+   "money_30d": 398560,
+   "reason": "orders Burger Max at SIM-03 Yunusobod on Friday evenings; it was on the stop list then on 20 Nov, 27 Nov, 04 Dec; silent here since; ordered the same dish elsewhere those evenings (3x)",
+   "facts": {
+    "dish": "Burger Max",
+    "branch": "SIM-03 Yunusobod",
+    "misses": 3,
+    "dates": "20 Nov, 27 Nov, 04 Dec",
+    "same_evening_elsewhere": 3,
+    "orders_elsewhere_since": 2,
+    "weekday": "Friday",
+    "usual_hour": 19,
+    "dates_iso": [
+     "2026-11-20",
+     "2026-11-27",
+     "2026-12-04"
+    ],
+    "rival_price": 38000,
+    "home_price": 38000,
+    "rival_dearer": false
+   },
+   "offer": {
+    "kind": "its_back",
+    "level": 0.0,
+    "product": "Burger Max",
+    "product_price": 38000,
+    "ladder": [
+     {
+      "step": 1,
+      "when": "next Friday 11:00",
+      "action": "it's back (no code)",
+      "level": 0.0
+     },
+     {
+      "step": 2,
+      "when": "if no order in 7 days",
+      "action": "10% on that dish",
+      "level": 0.1
+     },
+     {
+      "step": 3,
+      "when": "if still no order",
+      "action": "stop"
+     }
+    ]
+   }
+  },
+  {
+   "guest_ref": "dlv_c9a77b921370184f",
+   "net_ref": "net_b0b85e85ec1bf084",
+   "sender": "Demo Burger (simulated)",
+   "group": "silent",
+   "reach": "telegram",
+   "money_30d": 392525,
+   "reason": "orders Burger Max at SIM-03 Yunusobod on Friday evenings; it was on the stop list then on 20 Nov, 27 Nov, 04 Dec; silent here since",
+   "facts": {
+    "dish": "Burger Max",
+    "branch": "SIM-03 Yunusobod",
+    "misses": 3,
+    "dates": "20 Nov, 27 Nov, 04 Dec",
+    "same_evening_elsewhere": 0,
+    "orders_elsewhere_since": 0,
+    "weekday": "Friday",
+    "usual_hour": 19,
+    "dates_iso": [
+     "2026-11-20",
+     "2026-11-27",
+     "2026-12-04"
+    ],
+    "rival_price": null,
+    "home_price": 38000,
+    "rival_dearer": false
+   },
+   "offer": {
+    "kind": "its_back",
+    "level": 0.0,
+    "product": "Burger Max",
+    "product_price": 38000,
+    "ladder": [
+     {
+      "step": 1,
+      "when": "next Friday 11:00",
+      "action": "it's back (no code)",
+      "level": 0.0
+     },
+     {
+      "step": 2,
+      "when": "if no order in 7 days",
+      "action": "10% on that dish",
+      "level": 0.1
+     },
+     {
+      "step": 3,
+      "when": "if still no order",
+      "action": "stop"
+     }
+    ]
+   }
+  },
+  {
+   "guest_ref": "dlv_6b43885c09406feb",
+   "net_ref": "net_75cb8a3f6718eba2",
+   "sender": "Demo Burger (simulated)",
+   "group": "to_rival",
+   "reach": "app",
+   "money_30d": 391168,
+   "reason": "orders Burger Max at SIM-03 Yunusobod on Friday evenings; it was on the stop list then on 20 Nov, 27 Nov, 04 Dec; silent here since; ordered the same dish elsewhere those evenings (3x)",
+   "facts": {
+    "dish": "Burger Max",
+    "branch": "SIM-03 Yunusobod",
+    "misses": 3,
+    "dates": "20 Nov, 27 Nov, 04 Dec",
+    "same_evening_elsewhere": 3,
+    "orders_elsewhere_since": 2,
+    "weekday": "Friday",
+    "usual_hour": 19,
+    "dates_iso": [
+     "2026-11-20",
+     "2026-11-27",
+     "2026-12-04"
+    ],
+    "rival_price": 38000,
+    "home_price": 38000,
+    "rival_dearer": false
+   },
+   "offer": {
+    "kind": "its_back",
+    "level": 0.0,
+    "product": "Burger Max",
+    "product_price": 38000,
+    "ladder": [
+     {
+      "step": 1,
+      "when": "next Friday 11:00",
+      "action": "it's back (no code)",
+      "level": 0.0
+     },
+     {
+      "step": 2,
+      "when": "if no order in 7 days",
+      "action": "10% on that dish",
+      "level": 0.1
+     },
+     {
+      "step": 3,
+      "when": "if still no order",
+      "action": "stop"
+     }
+    ]
+   }
+  },
+  {
+   "guest_ref": "dlv_51daf446237cfc65",
+   "net_ref": "net_a1925561abacfaa7",
+   "sender": "Demo Burger (simulated)",
+   "group": "silent",
+   "reach": "app",
+   "money_30d": 388699,
+   "reason": "orders Burger Max at SIM-03 Yunusobod on Friday evenings; it was on the stop list then on 20 Nov, 27 Nov, 04 Dec; silent here since",
+   "facts": {
+    "dish": "Burger Max",
+    "branch": "SIM-03 Yunusobod",
+    "misses": 3,
+    "dates": "20 Nov, 27 Nov, 04 Dec",
+    "same_evening_elsewhere": 0,
+    "orders_elsewhere_since": 0,
+    "weekday": "Friday",
+    "usual_hour": 19,
+    "dates_iso": [
+     "2026-11-20",
+     "2026-11-27",
+     "2026-12-04"
+    ],
+    "rival_price": null,
+    "home_price": 38000,
+    "rival_dearer": false
+   },
+   "offer": {
+    "kind": "its_back",
+    "level": 0.0,
+    "product": "Burger Max",
+    "product_price": 38000,
+    "ladder": [
+     {
+      "step": 1,
+      "when": "next Friday 11:00",
+      "action": "it's back (no code)",
+      "level": 0.0
+     },
+     {
+      "step": 2,
+      "when": "if no order in 7 days",
+      "action": "10% on that dish",
+      "level": 0.1
+     },
+     {
+      "step": 3,
+      "when": "if still no order",
+      "action": "stop"
+     }
+    ]
+   }
+  },
+  {
+   "guest_ref": "dlv_932ea141b99618ae",
+   "net_ref": "net_f5ac49b4e1ef9e1a",
+   "sender": "Demo Burger (simulated)",
+   "group": "silent",
+   "reach": "telegram",
+   "money_30d": 387772,
+   "reason": "orders Burger Max at SIM-03 Yunusobod on Friday evenings; it was on the stop list then on 20 Nov, 27 Nov, 04 Dec; silent here since",
+   "facts": {
+    "dish": "Burger Max",
+    "branch": "SIM-03 Yunusobod",
+    "misses": 3,
+    "dates": "20 Nov, 27 Nov, 04 Dec",
+    "same_evening_elsewhere": 0,
+    "orders_elsewhere_since": 0,
+    "weekday": "Friday",
+    "usual_hour": 19,
+    "dates_iso": [
+     "2026-11-20",
+     "2026-11-27",
+     "2026-12-04"
+    ],
+    "rival_price": null,
+    "home_price": 38000,
+    "rival_dearer": false
+   },
+   "offer": {
+    "kind": "its_back",
+    "level": 0.0,
+    "product": "Burger Max",
+    "product_price": 38000,
+    "ladder": [
+     {
+      "step": 1,
+      "when": "next Friday 11:00",
+      "action": "it's back (no code)",
+      "level": 0.0
+     },
+     {
+      "step": 2,
+      "when": "if no order in 7 days",
+      "action": "10% on that dish",
+      "level": 0.1
+     },
+     {
+      "step": 3,
+      "when": "if still no order",
+      "action": "stop"
+     }
+    ]
+   }
+  },
+  {
+   "guest_ref": "dlv_a0aca1ecb3cc1375",
+   "net_ref": "net_52f8fd4c24769f5f",
+   "sender": "Demo Burger (simulated)",
+   "group": "to_rival",
+   "reach": "telegram",
+   "money_30d": 385225,
+   "reason": "orders Burger Max at SIM-03 Yunusobod on Friday evenings; it was on the stop list then on 20 Nov, 27 Nov, 04 Dec; silent here since; ordered the same dish elsewhere those evenings (3x)",
+   "facts": {
+    "dish": "Burger Max",
+    "branch": "SIM-03 Yunusobod",
+    "misses": 3,
+    "dates": "20 Nov, 27 Nov, 04 Dec",
+    "same_evening_elsewhere": 3,
+    "orders_elsewhere_since": 2,
+    "weekday": "Friday",
+    "usual_hour": 19,
+    "dates_iso": [
+     "2026-11-20",
+     "2026-11-27",
+     "2026-12-04"
+    ],
+    "rival_price": 43000,
+    "home_price": 38000,
+    "rival_dearer": true
+   },
+   "offer": {
+    "kind": "its_back",
+    "level": 0.0,
+    "product": "Burger Max",
+    "product_price": 38000,
+    "ladder": [
+     {
+      "step": 1,
+      "when": "next Friday 11:00",
+      "action": "it's back (no code)",
+      "level": 0.0
+     },
+     {
+      "step": 2,
+      "when": "if no order in 7 days",
+      "action": "stop: they pay more there, a code is wasted",
+      "level": 0.0
+     }
+    ]
+   }
+  }
+ ]
+}

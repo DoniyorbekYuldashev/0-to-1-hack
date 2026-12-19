@@ -1,0 +1,68 @@
+{
+ "simulated": true,
+ "restaurant": "Demo Burger (simulated)",
+ "as_of": "2026-12-21 03:49:00",
+ "kpis": [
+  {
+   "id": "at_stake",
+   "label": "Your money at stake per month",
+   "value": 1208012000,
+   "unit": "UZS"
+  },
+  {
+   "id": "guests",
+   "label": "Guests to win back",
+   "value": 4916,
+   "unit": "guests"
+  },
+  {
+   "id": "kept",
+   "label": "Kept so far (measured)",
+   "value": 11722000.0,
+   "unit": "UZS"
+  },
+  {
+   "id": "campaigns",
+   "label": "Campaigns approved",
+   "value": 0,
+   "unit": ""
+  }
+ ],
+ "on_hold": 716,
+ "actions": [
+  {
+   "scenario": 14,
+   "title": "The big table",
+   "question": "Did his life change?",
+   "why": "Host a big order about once a month; the next one is due",
+   "guests": 1611,
+   "reachable": 1498,
+   "money_30d": 428374000,
+   "offer": "15,000 off a pre-order of 150,000+, before the next big order is due",
+   "suggested_budget_uzs": 2000000
+  },
+  {
+   "scenario": 1,
+   "title": "Price switch",
+   "question": "Did he go to a rival?",
+   "why": "Stopped here; orders the same dish at a rival for less",
+   "guests": 1112,
+   "reachable": 1012,
+   "money_30d": 281032000,
+   "offer": "Their dish at the rival's price minus 1,000, a second step after 7 silent days",
+   "suggested_budget_uzs": 2000000
+  },
+  {
+   "scenario": 16,
+   "title": "The dish that vanished",
+   "question": "Did the restaurant change something?",
+   "why": "Their usual dish was on the stop list at their usual time",
+   "guests": 719,
+   "reachable": 510,
+   "money_30d": 190275000,
+   "offer": "\"It's back\" first; a code only as a second step",
+   "suggested_budget_uzs": 2000000
+  }
+ ],
+ "brief": "**Demo Burger (simulated)**: 4 916 regular guests went quiet, **1,21 mlrd** so'm a month at stake. Biggest reason: **The big table** (1 611 guests, 428 mln a month). 716 students are away for the break: we send them nothing now.\n\nNext: plan a campaign for \"The big table\", with a control group."
+}

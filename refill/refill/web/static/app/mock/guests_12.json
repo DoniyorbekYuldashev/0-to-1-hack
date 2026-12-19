@@ -1,0 +1,567 @@
+{
+ "scenario": 12,
+ "title": "Moved, not left",
+ "guests": 787,
+ "rows": [
+  {
+   "guest_ref": "dlv_4e7955bc4bcf5e6f",
+   "net_ref": "net_8ce96de9967b402f",
+   "sender": "Demo Burger (simulated)",
+   "group": "near_branch",
+   "reach": "telegram",
+   "money_30d": 512853,
+   "reason": "ordered every 4 days from SIM-02 Chilonzor about 2 km away; now orders 3 times near Mirzo Ulugbek, 0.5 km from your SIM-05 Mirzo Ulugbek",
+   "facts": {
+    "old_branch": "SIM-02 Chilonzor",
+    "usual_km": 2.0,
+    "last_km": 2.2,
+    "distance_jump": false,
+    "new_area_near": "SIM-F4 Mirzo Ulugbek",
+    "nearest_branch": "SIM-05 Mirzo Ulugbek",
+    "nearest_km": 0.5,
+    "class": "near_branch"
+   },
+   "offer": {
+    "kind": "free_delivery",
+    "level": 0.0,
+    "gift_uzs": 10000,
+    "branch": "SIM-05 Mirzo Ulugbek",
+    "product": "Burger Max",
+    "product_price": 38000,
+    "note": "no dish discount"
+   }
+  },
+  {
+   "guest_ref": "dlv_ddd1166377fa0465",
+   "net_ref": "net_000cde9155e4e41f",
+   "sender": "Demo Burger (simulated)",
+   "group": "near_branch",
+   "reach": "app",
+   "money_30d": 503996,
+   "reason": "ordered every 4 days from SIM-02 Chilonzor about 2 km away; now orders 5 times near Mirzo Ulugbek, 0.9 km from your SIM-05 Mirzo Ulugbek",
+   "facts": {
+    "old_branch": "SIM-02 Chilonzor",
+    "usual_km": 1.8,
+    "last_km": 1.9,
+    "distance_jump": false,
+    "new_area_near": "SIM-B3 Mirzo Ulugbek",
+    "nearest_branch": "SIM-05 Mirzo Ulugbek",
+    "nearest_km": 0.9,
+    "class": "near_branch"
+   },
+   "offer": {
+    "kind": "free_delivery",
+    "level": 0.0,
+    "gift_uzs": 10000,
+    "branch": "SIM-05 Mirzo Ulugbek",
+    "product": "Burger Max",
+    "product_price": 38000,
+    "note": "no dish discount"
+   }
+  },
+  {
+   "guest_ref": "dlv_e2687ddf217cf275",
+   "net_ref": "net_f3401aa7ed7b1b2a",
+   "sender": "Demo Burger (simulated)",
+   "group": "near_branch",
+   "reach": "telegram",
+   "money_30d": 496948,
+   "reason": "ordered every 4 days from SIM-02 Chilonzor about 2 km away; now orders 5 times near Mirzo Ulugbek, 0.9 km from your SIM-05 Mirzo Ulugbek",
+   "facts": {
+    "old_branch": "SIM-02 Chilonzor",
+    "usual_km": 1.8,
+    "last_km": 2.0,
+    "distance_jump": false,
+    "new_area_near": "SIM-B3 Mirzo Ulugbek",
+    "nearest_branch": "SIM-05 Mirzo Ulugbek",
+    "nearest_km": 0.9,
+    "class": "near_branch"
+   },
+   "offer": {
+    "kind": "free_delivery",
+    "level": 0.0,
+    "gift_uzs": 10000,
+    "branch": "SIM-05 Mirzo Ulugbek",
+    "product": "Burger Max",
+    "product_price": 38000,
+    "note": "no dish discount"
+   }
+  },
+  {
+   "guest_ref": "dlv_6fe2ae242ffafed1",
+   "net_ref": "net_75bb652b6c75565d",
+   "sender": "Demo Burger (simulated)",
+   "group": "near_branch",
+   "reach": null,
+   "money_30d": 486783,
+   "reason": "ordered every 4 days from SIM-02 Chilonzor about 1 km away; the last order travelled 17 km; now orders 5 times near Mirzo Ulugbek, 0.9 km from your SIM-05 Mirzo Ulugbek",
+   "facts": {
+    "old_branch": "SIM-02 Chilonzor",
+    "usual_km": 1.4,
+    "last_km": 17,
+    "distance_jump": true,
+    "new_area_near": "SIM-B3 Mirzo Ulugbek",
+    "nearest_branch": "SIM-05 Mirzo Ulugbek",
+    "nearest_km": 0.9,
+    "class": "near_branch"
+   },
+   "offer": {
+    "kind": "free_delivery",
+    "level": 0.0,
+    "gift_uzs": 10000,
+    "branch": "SIM-05 Mirzo Ulugbek",
+    "product": "Burger Max",
+    "product_price": 38000,
+    "note": "no dish discount"
+   }
+  },
+  {
+   "guest_ref": "dlv_cbd6c07b4d83ea28",
+   "net_ref": "net_61cd510157902c78",
+   "sender": "Demo Burger (simulated)",
+   "group": "near_branch",
+   "reach": null,
+   "money_30d": 474306,
+   "reason": "ordered every 4 days from SIM-02 Chilonzor about 2 km away; the last order travelled 17 km; now orders 4 times near Mirzo Ulugbek, 0.9 km from your SIM-05 Mirzo Ulugbek",
+   "facts": {
+    "old_branch": "SIM-02 Chilonzor",
+    "usual_km": 1.9,
+    "last_km": 17,
+    "distance_jump": true,
+    "new_area_near": "SIM-B3 Mirzo Ulugbek",
+    "nearest_branch": "SIM-05 Mirzo Ulugbek",
+    "nearest_km": 0.9,
+    "class": "near_branch"
+   },
+   "offer": {
+    "kind": "free_delivery",
+    "level": 0.0,
+    "gift_uzs": 10000,
+    "branch": "SIM-05 Mirzo Ulugbek",
+    "product": "Burger Max",
+    "product_price": 38000,
+    "note": "no dish discount"
+   }
+  },
+  {
+   "guest_ref": "dlv_d97c6d0f27e58b2a",
+   "net_ref": "net_50c31f2d2c2bb264",
+   "sender": "Demo Burger (simulated)",
+   "group": "near_branch",
+   "reach": "telegram",
+   "money_30d": 469142,
+   "reason": "ordered every 3 days from SIM-02 Chilonzor about 3 km away; now orders 4 times near Mirzo Ulugbek, 0.9 km from your SIM-05 Mirzo Ulugbek",
+   "facts": {
+    "old_branch": "SIM-02 Chilonzor",
+    "usual_km": 3.2,
+    "last_km": 3.0,
+    "distance_jump": false,
+    "new_area_near": "SIM-B3 Mirzo Ulugbek",
+    "nearest_branch": "SIM-05 Mirzo Ulugbek",
+    "nearest_km": 0.9,
+    "class": "near_branch"
+   },
+   "offer": {
+    "kind": "free_delivery",
+    "level": 0.0,
+    "gift_uzs": 10000,
+    "branch": "SIM-05 Mirzo Ulugbek",
+    "product": "Burger Max",
+    "product_price": 38000,
+    "note": "no dish discount"
+   }
+  },
+  {
+   "guest_ref": "dlv_327e97715fd9051b",
+   "net_ref": "net_0067a76a1d063ed5",
+   "sender": "Demo Burger (simulated)",
+   "group": "near_branch",
+   "reach": null,
+   "money_30d": 455135,
+   "reason": "ordered every 4 days from SIM-02 Chilonzor about 2 km away; now orders 4 times near Mirzo Ulugbek, 0.9 km from your SIM-05 Mirzo Ulugbek",
+   "facts": {
+    "old_branch": "SIM-02 Chilonzor",
+    "usual_km": 2.4,
+    "last_km": 2.4,
+    "distance_jump": false,
+    "new_area_near": "SIM-B3 Mirzo Ulugbek",
+    "nearest_branch": "SIM-05 Mirzo Ulugbek",
+    "nearest_km": 0.9,
+    "class": "near_branch"
+   },
+   "offer": {
+    "kind": "free_delivery",
+    "level": 0.0,
+    "gift_uzs": 10000,
+    "branch": "SIM-05 Mirzo Ulugbek",
+    "product": "Burger Max",
+    "product_price": 38000,
+    "note": "no dish discount"
+   }
+  },
+  {
+   "guest_ref": "dlv_bde817c79bf35b58",
+   "net_ref": "net_d90fb3c66b243617",
+   "sender": "Demo Burger (simulated)",
+   "group": "near_branch",
+   "reach": "telegram",
+   "money_30d": 440523,
+   "reason": "ordered every 4 days from SIM-02 Chilonzor about 2 km away; the last order travelled 17 km; now orders 4 times near Mirzo Ulugbek, 0.9 km from your SIM-05 Mirzo Ulugbek",
+   "facts": {
+    "old_branch": "SIM-02 Chilonzor",
+    "usual_km": 2.2,
+    "last_km": 17,
+    "distance_jump": true,
+    "new_area_near": "SIM-B3 Mirzo Ulugbek",
+    "nearest_branch": "SIM-05 Mirzo Ulugbek",
+    "nearest_km": 0.9,
+    "class": "near_branch"
+   },
+   "offer": {
+    "kind": "free_delivery",
+    "level": 0.0,
+    "gift_uzs": 10000,
+    "branch": "SIM-05 Mirzo Ulugbek",
+    "product": "Burger Max",
+    "product_price": 38000,
+    "note": "no dish discount"
+   }
+  },
+  {
+   "guest_ref": "dlv_757e4d0d2e5331d2",
+   "net_ref": "net_b069935570d5d287",
+   "sender": "Demo Burger (simulated)",
+   "group": "near_branch",
+   "reach": null,
+   "money_30d": 438239,
+   "reason": "ordered every 4 days from SIM-02 Chilonzor about 2 km away; the last order travelled 16 km; now orders 4 times near Mirzo Ulugbek, 0.9 km from your SIM-05 Mirzo Ulugbek",
+   "facts": {
+    "old_branch": "SIM-02 Chilonzor",
+    "usual_km": 2.2,
+    "last_km": 16,
+    "distance_jump": true,
+    "new_area_near": "SIM-B3 Mirzo Ulugbek",
+    "nearest_branch": "SIM-05 Mirzo Ulugbek",
+    "nearest_km": 0.9,
+    "class": "near_branch"
+   },
+   "offer": {
+    "kind": "free_delivery",
+    "level": 0.0,
+    "gift_uzs": 10000,
+    "branch": "SIM-05 Mirzo Ulugbek",
+    "product": "Burger Max",
+    "product_price": 38000,
+    "note": "no dish discount"
+   }
+  },
+  {
+   "guest_ref": "dlv_2d987e5eaae2cdf7",
+   "net_ref": "net_d705544fda9c2641",
+   "sender": "Demo Burger (simulated)",
+   "group": "near_branch",
+   "reach": "telegram",
+   "money_30d": 433679,
+   "reason": "ordered every 4 days from SIM-02 Chilonzor about 3 km away; the last order travelled 18 km; now orders 4 times near Mirzo Ulugbek, 0.5 km from your SIM-05 Mirzo Ulugbek",
+   "facts": {
+    "old_branch": "SIM-02 Chilonzor",
+    "usual_km": 3.0,
+    "last_km": 18,
+    "distance_jump": true,
+    "new_area_near": "SIM-F4 Mirzo Ulugbek",
+    "nearest_branch": "SIM-05 Mirzo Ulugbek",
+    "nearest_km": 0.5,
+    "class": "near_branch"
+   },
+   "offer": {
+    "kind": "free_delivery",
+    "level": 0.0,
+    "gift_uzs": 10000,
+    "branch": "SIM-05 Mirzo Ulugbek",
+    "product": "Burger Max",
+    "product_price": 38000,
+    "note": "no dish discount"
+   }
+  },
+  {
+   "guest_ref": "dlv_23505b0557dadb4f",
+   "net_ref": "net_2d131d4d15542f28",
+   "sender": "Demo Burger (simulated)",
+   "group": "near_branch",
+   "reach": "telegram",
+   "money_30d": 433613,
+   "reason": "ordered every 4 days from SIM-02 Chilonzor about 3 km away; the last order travelled 17 km; now orders 4 times near Mirzo Ulugbek, 0.9 km from your SIM-05 Mirzo Ulugbek",
+   "facts": {
+    "old_branch": "SIM-02 Chilonzor",
+    "usual_km": 3.1,
+    "last_km": 17,
+    "distance_jump": true,
+    "new_area_near": "SIM-B3 Mirzo Ulugbek",
+    "nearest_branch": "SIM-05 Mirzo Ulugbek",
+    "nearest_km": 0.9,
+    "class": "near_branch"
+   },
+   "offer": {
+    "kind": "free_delivery",
+    "level": 0.0,
+    "gift_uzs": 10000,
+    "branch": "SIM-05 Mirzo Ulugbek",
+    "product": "Burger Max",
+    "product_price": 38000,
+    "note": "no dish discount"
+   }
+  },
+  {
+   "guest_ref": "dlv_b9ef6e3e4d0889b8",
+   "net_ref": "net_258f9d412ffe5b45",
+   "sender": "Demo Burger (simulated)",
+   "group": "near_branch",
+   "reach": "telegram",
+   "money_30d": 430254,
+   "reason": "ordered every 4 days from SIM-02 Chilonzor about 3 km away; the last order travelled 16 km; now orders 2 times near Mirzo Ulugbek, 0.9 km from your SIM-05 Mirzo Ulugbek",
+   "facts": {
+    "old_branch": "SIM-02 Chilonzor",
+    "usual_km": 3.0,
+    "last_km": 16,
+    "distance_jump": true,
+    "new_area_near": "SIM-B3 Mirzo Ulugbek",
+    "nearest_branch": "SIM-05 Mirzo Ulugbek",
+    "nearest_km": 0.9,
+    "class": "near_branch"
+   },
+   "offer": {
+    "kind": "free_delivery",
+    "level": 0.0,
+    "gift_uzs": 10000,
+    "branch": "SIM-05 Mirzo Ulugbek",
+    "product": "Burger Max",
+    "product_price": 38000,
+    "note": "no dish discount"
+   }
+  },
+  {
+   "guest_ref": "dlv_69ae3c54c64fd18e",
+   "net_ref": "net_2719be48f2783ce3",
+   "sender": "Demo Burger (simulated)",
+   "group": "near_branch",
+   "reach": "telegram",
+   "money_30d": 427271,
+   "reason": "ordered every 5 days from SIM-02 Chilonzor about 2 km away; the last order travelled 16 km; now orders 2 times near Mirzo Ulugbek, 0.9 km from your SIM-05 Mirzo Ulugbek",
+   "facts": {
+    "old_branch": "SIM-02 Chilonzor",
+    "usual_km": 2.4,
+    "last_km": 16,
+    "distance_jump": true,
+    "new_area_near": "SIM-B3 Mirzo Ulugbek",
+    "nearest_branch": "SIM-05 Mirzo Ulugbek",
+    "nearest_km": 0.9,
+    "class": "near_branch"
+   },
+   "offer": {
+    "kind": "free_delivery",
+    "level": 0.0,
+    "gift_uzs": 10000,
+    "branch": "SIM-05 Mirzo Ulugbek",
+    "product": "Burger Max",
+    "product_price": 38000,
+    "note": "no dish discount"
+   }
+  },
+  {
+   "guest_ref": "dlv_2f5355ab10c336f1",
+   "net_ref": "net_0862c7757f96707b",
+   "sender": "Demo Burger (simulated)",
+   "group": "near_branch",
+   "reach": "app",
+   "money_30d": 427112,
+   "reason": "ordered every 4 days from SIM-02 Chilonzor about 3 km away; the last order travelled 17 km; now orders 3 times near Mirzo Ulugbek, 0.5 km from your SIM-05 Mirzo Ulugbek",
+   "facts": {
+    "old_branch": "SIM-02 Chilonzor",
+    "usual_km": 3.1,
+    "last_km": 17,
+    "distance_jump": true,
+    "new_area_near": "SIM-F4 Mirzo Ulugbek",
+    "nearest_branch": "SIM-05 Mirzo Ulugbek",
+    "nearest_km": 0.5,
+    "class": "near_branch"
+   },
+   "offer": {
+    "kind": "free_delivery",
+    "level": 0.0,
+    "gift_uzs": 10000,
+    "branch": "SIM-05 Mirzo Ulugbek",
+    "product": "Burger Max",
+    "product_price": 38000,
+    "note": "no dish discount"
+   }
+  },
+  {
+   "guest_ref": "dlv_c49bf241fe0e8186",
+   "net_ref": "net_0200966681984d0c",
+   "sender": "Demo Burger (simulated)",
+   "group": "near_branch",
+   "reach": "app",
+   "money_30d": 424366,
+   "reason": "ordered every 4 days from SIM-02 Chilonzor about 3 km away; now orders 5 times near Mirzo Ulugbek, 0.9 km from your SIM-05 Mirzo Ulugbek",
+   "facts": {
+    "old_branch": "SIM-02 Chilonzor",
+    "usual_km": 2.8,
+    "last_km": 2.9,
+    "distance_jump": false,
+    "new_area_near": "SIM-B3 Mirzo Ulugbek",
+    "nearest_branch": "SIM-05 Mirzo Ulugbek",
+    "nearest_km": 0.9,
+    "class": "near_branch"
+   },
+   "offer": {
+    "kind": "free_delivery",
+    "level": 0.0,
+    "gift_uzs": 10000,
+    "branch": "SIM-05 Mirzo Ulugbek",
+    "product": "Burger Max",
+    "product_price": 38000,
+    "note": "no dish discount"
+   }
+  },
+  {
+   "guest_ref": "dlv_8f83b844db69284d",
+   "net_ref": "net_4d28f4b7cc5e8993",
+   "sender": "Demo Burger (simulated)",
+   "group": "near_branch",
+   "reach": "app",
+   "money_30d": 423032,
+   "reason": "ordered every 4 days from SIM-02 Chilonzor about 1 km away; the last order travelled 17 km; now orders 4 times near Mirzo Ulugbek, 0.9 km from your SIM-05 Mirzo Ulugbek",
+   "facts": {
+    "old_branch": "SIM-02 Chilonzor",
+    "usual_km": 1.4,
+    "last_km": 17,
+    "distance_jump": true,
+    "new_area_near": "SIM-B3 Mirzo Ulugbek",
+    "nearest_branch": "SIM-05 Mirzo Ulugbek",
+    "nearest_km": 0.9,
+    "class": "near_branch"
+   },
+   "offer": {
+    "kind": "free_delivery",
+    "level": 0.0,
+    "gift_uzs": 10000,
+    "branch": "SIM-05 Mirzo Ulugbek",
+    "product": "Burger Max",
+    "product_price": 38000,
+    "note": "no dish discount"
+   }
+  },
+  {
+   "guest_ref": "dlv_abb8a0754e599367",
+   "net_ref": "net_1964ffefac9b34c5",
+   "sender": "Demo Burger (simulated)",
+   "group": "near_branch",
+   "reach": "telegram",
+   "money_30d": 422037,
+   "reason": "ordered every 4 days from SIM-02 Chilonzor about 2 km away; the last order travelled 15 km; now orders 4 times near Mirzo Ulugbek, 0.9 km from your SIM-05 Mirzo Ulugbek",
+   "facts": {
+    "old_branch": "SIM-02 Chilonzor",
+    "usual_km": 1.9,
+    "last_km": 15,
+    "distance_jump": true,
+    "new_area_near": "SIM-B3 Mirzo Ulugbek",
+    "nearest_branch": "SIM-05 Mirzo Ulugbek",
+    "nearest_km": 0.9,
+    "class": "near_branch"
+   },
+   "offer": {
+    "kind": "free_delivery",
+    "level": 0.0,
+    "gift_uzs": 10000,
+    "branch": "SIM-05 Mirzo Ulugbek",
+    "product": "Burger Max",
+    "product_price": 38000,
+    "note": "no dish discount"
+   }
+  },
+  {
+   "guest_ref": "dlv_6cc630c0d45b98da",
+   "net_ref": "net_2bfc3b3bab2c2f42",
+   "sender": "Demo Burger (simulated)",
+   "group": "near_branch",
+   "reach": "telegram",
+   "money_30d": 421701,
+   "reason": "ordered every 4 days from SIM-02 Chilonzor about 3 km away; the last order travelled 15 km; now orders 3 times near Mirzo Ulugbek, 0.9 km from your SIM-05 Mirzo Ulugbek",
+   "facts": {
+    "old_branch": "SIM-02 Chilonzor",
+    "usual_km": 2.9,
+    "last_km": 15,
+    "distance_jump": true,
+    "new_area_near": "SIM-B3 Mirzo Ulugbek",
+    "nearest_branch": "SIM-05 Mirzo Ulugbek",
+    "nearest_km": 0.9,
+    "class": "near_branch"
+   },
+   "offer": {
+    "kind": "free_delivery",
+    "level": 0.0,
+    "gift_uzs": 10000,
+    "branch": "SIM-05 Mirzo Ulugbek",
+    "product": "Burger Max",
+    "product_price": 38000,
+    "note": "no dish discount"
+   }
+  },
+  {
+   "guest_ref": "dlv_2dcd3cc01437bae1",
+   "net_ref": "net_0aba57a0bd98f32c",
+   "sender": "Demo Burger (simulated)",
+   "group": "near_branch",
+   "reach": "app",
+   "money_30d": 421311,
+   "reason": "ordered every 5 days from SIM-02 Chilonzor about 3 km away; the last order travelled 14 km; now orders 3 times near Mirzo Ulugbek, 0.9 km from your SIM-05 Mirzo Ulugbek",
+   "facts": {
+    "old_branch": "SIM-02 Chilonzor",
+    "usual_km": 3.1,
+    "last_km": 14,
+    "distance_jump": true,
+    "new_area_near": "SIM-B3 Mirzo Ulugbek",
+    "nearest_branch": "SIM-05 Mirzo Ulugbek",
+    "nearest_km": 0.9,
+    "class": "near_branch"
+   },
+   "offer": {
+    "kind": "free_delivery",
+    "level": 0.0,
+    "gift_uzs": 10000,
+    "branch": "SIM-05 Mirzo Ulugbek",
+    "product": "Burger Max",
+    "product_price": 38000,
+    "note": "no dish discount"
+   }
+  },
+  {
+   "guest_ref": "dlv_35edeb32a187c794",
+   "net_ref": "net_b4a1100d43c42b0e",
+   "sender": "Demo Burger (simulated)",
+   "group": "near_branch",
+   "reach": "app",
+   "money_30d": 412074,
+   "reason": "ordered every 4 days from SIM-02 Chilonzor about 2 km away; the last order travelled 15 km; now orders 5 times near Mirzo Ulugbek, 0.5 km from your SIM-05 Mirzo Ulugbek",
+   "facts": {
+    "old_branch": "SIM-02 Chilonzor",
+    "usual_km": 1.8,
+    "last_km": 15,
+    "distance_jump": true,
+    "new_area_near": "SIM-F4 Mirzo Ulugbek",
+    "nearest_branch": "SIM-05 Mirzo Ulugbek",
+    "nearest_km": 0.5,
+    "class": "near_branch"
+   },
+   "offer": {
+    "kind": "free_delivery",
+    "level": 0.0,
+    "gift_uzs": 10000,
+    "branch": "SIM-05 Mirzo Ulugbek",
+    "product": "Burger Max",
+    "product_price": 38000,
+    "note": "no dish discount"
+   }
+  }
+ ]
+}

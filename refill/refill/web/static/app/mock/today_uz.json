@@ -1,0 +1,68 @@
+{
+ "simulated": true,
+ "restaurant": "Demo Burger (simulated)",
+ "as_of": "2026-12-21 03:49:00",
+ "kpis": [
+  {
+   "id": "at_stake",
+   "label": "Your money at stake per month",
+   "value": 1208012000,
+   "unit": "UZS"
+  },
+  {
+   "id": "guests",
+   "label": "Guests to win back",
+   "value": 4916,
+   "unit": "guests"
+  },
+  {
+   "id": "kept",
+   "label": "Kept so far (measured)",
+   "value": 11722000.0,
+   "unit": "UZS"
+  },
+  {
+   "id": "campaigns",
+   "label": "Campaigns approved",
+   "value": 0,
+   "unit": ""
+  }
+ ],
+ "on_hold": 716,
+ "actions": [
+  {
+   "scenario": 14,
+   "title": "Katta dasturxon",
+   "question": "Hayoti o'zgardimi?",
+   "why": "Oyiga bir marta katta buyurtma beradi; navbatdagisi yaqin",
+   "guests": 1611,
+   "reachable": 1498,
+   "money_30d": 428374000,
+   "offer": "150 000+ oldindan buyurtmaga 15 000 chegirma, katta buyurtmasidan oldin",
+   "suggested_budget_uzs": 2000000
+  },
+  {
+   "scenario": 1,
+   "title": "Narx sababli ketgan",
+   "question": "Raqobatchiga o'tdimi?",
+   "why": "Bu yerda to'xtadi; xuddi shu taomni raqobatchida arzonroq olyapti",
+   "guests": 1112,
+   "reachable": 1012,
+   "money_30d": 281032000,
+   "offer": "Taomi raqobatchi narxidan 1 000 arzon, 7 kun jim bo'lsa ikkinchi qadam",
+   "suggested_budget_uzs": 2000000
+  },
+  {
+   "scenario": 16,
+   "title": "Yo'qolgan taom",
+   "question": "Restoran nimanidir o'zgartirdimi?",
+   "why": "Odatdagi taomi odatdagi vaqtida stop-listda edi",
+   "guests": 719,
+   "reachable": 510,
+   "money_30d": 190275000,
+   "offer": "Avval \"Yana bor\" xabari; kod faqat ikkinchi qadamda",
+   "suggested_budget_uzs": 2000000
+  }
+ ],
+ "brief": "**Demo Burger (simulated)**: 4 916 ta doimiy mehmon jim bo'lib qoldi, oyiga **1,21 mlrd** so'm xavf ostida. Eng katta sabab: **Katta dasturxon** (1 611 mehmon, oyiga 428 mln). 716 talaba ta'tilda: ularga hozir hech narsa yubormaymiz.\n\nTavsiya: \"Katta dasturxon\" uchun kampaniya rejalang, nazorat guruhi bilan."
+}

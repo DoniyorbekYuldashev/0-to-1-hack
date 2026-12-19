@@ -1018,7 +1018,7 @@ def recently_contacted(days: int = 7, sent: set | None = None) -> set:
 
 def plan(budget: int = 2_000_000, goal: str = "scenarios", d: dict | None = None, save: bool = True,
          max_level: float = 0.20, commission: float | None = None, now: datetime | None = None,
-         respect_cap: bool = True, only: list[int] | None = None) -> dict:
+         respect_cap: bool = True, only: list[int] | None = None, sender: str | None = None) -> dict:
     """Scenario offers within the manager's budget (each sending restaurant has its own), with controls."""
     from . import offers as OF
     from . import outreach as O
@@ -1026,6 +1026,8 @@ def plan(budget: int = 2_000_000, goal: str = "scenarios", d: dict | None = None
     d = d or P.load()
     a = OF.assumptions(d, aggregator_commission=commission)
     c = candidates(d, a, goal, max_level, only)
+    if sender and not c.empty:   # one manager plans only his own restaurant's guests
+        c = c[c["sender"] == sender]
     if c.empty:
         return {"error": "no guests for this scenario", "goal": goal}
     now = now or datetime.now()

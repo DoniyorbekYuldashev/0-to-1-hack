@@ -1,0 +1,487 @@
+{
+ "scenario": 2,
+ "title": "Taste match",
+ "guests": 874,
+ "rows": [
+  {
+   "guest_ref": null,
+   "net_ref": "net_f12df82b04ce134d",
+   "sender": "Chain E (simulated)",
+   "group": "match",
+   "reach": "network",
+   "money_30d": 508000,
+   "reason": "orders plov at 2 other places (22 times in 90 days), never here; lives 1.7 km from a branch; agreed to partner offers",
+   "facts": {
+    "places": 2,
+    "orders": 22,
+    "km_to_branch": 1.7,
+    "consent": true,
+    "donors_named": false
+   },
+   "offer": {
+    "kind": "first_order",
+    "level": 0.15,
+    "product": "Toshkent oshi",
+    "product_price": 36000,
+    "offer_price": 30600,
+    "note": "first order only; donors never named"
+   }
+  },
+  {
+   "guest_ref": null,
+   "net_ref": "net_2bdb093cea9975cb",
+   "sender": "Chain E (simulated)",
+   "group": "match",
+   "reach": "network",
+   "money_30d": 505333,
+   "reason": "orders plov at 2 other places (22 times in 90 days), never here; lives 2.0 km from a branch; agreed to partner offers",
+   "facts": {
+    "places": 2,
+    "orders": 22,
+    "km_to_branch": 2.0,
+    "consent": true,
+    "donors_named": false
+   },
+   "offer": {
+    "kind": "first_order",
+    "level": 0.15,
+    "product": "Toshkent oshi",
+    "product_price": 36000,
+    "offer_price": 30600,
+    "note": "first order only; donors never named"
+   }
+  },
+  {
+   "guest_ref": null,
+   "net_ref": "net_03ed1f6e779d063d",
+   "sender": "Chain E (simulated)",
+   "group": "match",
+   "reach": "network",
+   "money_30d": 495333,
+   "reason": "orders plov at 2 other places (21 times in 90 days), never here; lives 1.7 km from a branch; agreed to partner offers",
+   "facts": {
+    "places": 2,
+    "orders": 21,
+    "km_to_branch": 1.7,
+    "consent": true,
+    "donors_named": false
+   },
+   "offer": {
+    "kind": "first_order",
+    "level": 0.15,
+    "product": "Toshkent oshi",
+    "product_price": 36000,
+    "offer_price": 30600,
+    "note": "first order only; donors never named"
+   }
+  },
+  {
+   "guest_ref": null,
+   "net_ref": "net_38ba69dd288cfe39",
+   "sender": "Chain E (simulated)",
+   "group": "match",
+   "reach": "network",
+   "money_30d": 492000,
+   "reason": "orders plov at 2 other places (22 times in 90 days), never here; lives 2.1 km from a branch; agreed to partner offers",
+   "facts": {
+    "places": 2,
+    "orders": 22,
+    "km_to_branch": 2.1,
+    "consent": true,
+    "donors_named": false
+   },
+   "offer": {
+    "kind": "first_order",
+    "level": 0.15,
+    "product": "Toshkent oshi",
+    "product_price": 36000,
+    "offer_price": 30600,
+    "note": "first order only; donors never named"
+   }
+  },
+  {
+   "guest_ref": null,
+   "net_ref": "net_695bbab8fef21fb1",
+   "sender": "Chain E (simulated)",
+   "group": "match",
+   "reach": "network",
+   "money_30d": 472000,
+   "reason": "orders plov at 2 other places (21 times in 90 days), never here; lives 1.9 km from a branch; agreed to partner offers",
+   "facts": {
+    "places": 2,
+    "orders": 21,
+    "km_to_branch": 1.9,
+    "consent": true,
+    "donors_named": false
+   },
+   "offer": {
+    "kind": "first_order",
+    "level": 0.15,
+    "product": "Toshkent oshi",
+    "product_price": 36000,
+    "offer_price": 30600,
+    "note": "first order only; donors never named"
+   }
+  },
+  {
+   "guest_ref": null,
+   "net_ref": "net_828d2255d19757c5",
+   "sender": "Chain E (simulated)",
+   "group": "match",
+   "reach": "network",
+   "money_30d": 469333,
+   "reason": "orders plov at 2 other places (20 times in 90 days), never here; lives 1.4 km from a branch; agreed to partner offers",
+   "facts": {
+    "places": 2,
+    "orders": 20,
+    "km_to_branch": 1.4,
+    "consent": true,
+    "donors_named": false
+   },
+   "offer": {
+    "kind": "first_order",
+    "level": 0.15,
+    "product": "Toshkent oshi",
+    "product_price": 36000,
+    "offer_price": 30600,
+    "note": "first order only; donors never named"
+   }
+  },
+  {
+   "guest_ref": null,
+   "net_ref": "net_8a71d0f2e7c746ff",
+   "sender": "Chain E (simulated)",
+   "group": "match",
+   "reach": "network",
+   "money_30d": 466000,
+   "reason": "orders plov at 2 other places (23 times in 90 days), never here; lives 2.1 km from a branch; agreed to partner offers",
+   "facts": {
+    "places": 2,
+    "orders": 23,
+    "km_to_branch": 2.1,
+    "consent": true,
+    "donors_named": false
+   },
+   "offer": {
+    "kind": "first_order",
+    "level": 0.15,
+    "product": "Toshkent oshi",
+    "product_price": 36000,
+    "offer_price": 30600,
+    "note": "first order only; donors never named"
+   }
+  },
+  {
+   "guest_ref": null,
+   "net_ref": "net_e2a81943396815fb",
+   "sender": "Chain E (simulated)",
+   "group": "match",
+   "reach": "network",
+   "money_30d": 465333,
+   "reason": "orders plov at 2 other places (20 times in 90 days), never here; lives 2.0 km from a branch; agreed to partner offers",
+   "facts": {
+    "places": 2,
+    "orders": 20,
+    "km_to_branch": 2.0,
+    "consent": true,
+    "donors_named": false
+   },
+   "offer": {
+    "kind": "first_order",
+    "level": 0.15,
+    "product": "Toshkent oshi",
+    "product_price": 36000,
+    "offer_price": 30600,
+    "note": "first order only; donors never named"
+   }
+  },
+  {
+   "guest_ref": null,
+   "net_ref": "net_117074f692140814",
+   "sender": "Chain E (simulated)",
+   "group": "match",
+   "reach": "network",
+   "money_30d": 453333,
+   "reason": "orders plov at 2 other places (22 times in 90 days), never here; lives 2.1 km from a branch; agreed to partner offers",
+   "facts": {
+    "places": 2,
+    "orders": 22,
+    "km_to_branch": 2.1,
+    "consent": true,
+    "donors_named": false
+   },
+   "offer": {
+    "kind": "first_order",
+    "level": 0.15,
+    "product": "Toshkent oshi",
+    "product_price": 36000,
+    "offer_price": 30600,
+    "note": "first order only; donors never named"
+   }
+  },
+  {
+   "guest_ref": null,
+   "net_ref": "net_a8855533f77588e8",
+   "sender": "Chain E (simulated)",
+   "group": "match",
+   "reach": "network",
+   "money_30d": 452000,
+   "reason": "orders plov at 2 other places (20 times in 90 days), never here; lives 1.9 km from a branch; agreed to partner offers",
+   "facts": {
+    "places": 2,
+    "orders": 20,
+    "km_to_branch": 1.9,
+    "consent": true,
+    "donors_named": false
+   },
+   "offer": {
+    "kind": "first_order",
+    "level": 0.15,
+    "product": "Toshkent oshi",
+    "product_price": 36000,
+    "offer_price": 30600,
+    "note": "first order only; donors never named"
+   }
+  },
+  {
+   "guest_ref": null,
+   "net_ref": "net_47b93d5b57b03b1c",
+   "sender": "Chain E (simulated)",
+   "group": "match",
+   "reach": "network",
+   "money_30d": 450000,
+   "reason": "orders plov at 2 other places (21 times in 90 days), never here; lives 1.4 km from a branch; agreed to partner offers",
+   "facts": {
+    "places": 2,
+    "orders": 21,
+    "km_to_branch": 1.4,
+    "consent": true,
+    "donors_named": false
+   },
+   "offer": {
+    "kind": "first_order",
+    "level": 0.15,
+    "product": "Toshkent oshi",
+    "product_price": 36000,
+    "offer_price": 30600,
+    "note": "first order only; donors never named"
+   }
+  },
+  {
+   "guest_ref": null,
+   "net_ref": "net_d60a70045274c28f",
+   "sender": "Chain E (simulated)",
+   "group": "match",
+   "reach": "network",
+   "money_30d": 446667,
+   "reason": "orders plov at 2 other places (20 times in 90 days), never here; lives 1.7 km from a branch; agreed to partner offers",
+   "facts": {
+    "places": 2,
+    "orders": 20,
+    "km_to_branch": 1.7,
+    "consent": true,
+    "donors_named": false
+   },
+   "offer": {
+    "kind": "first_order",
+    "level": 0.15,
+    "product": "Toshkent oshi",
+    "product_price": 36000,
+    "offer_price": 30600,
+    "note": "first order only; donors never named"
+   }
+  },
+  {
+   "guest_ref": null,
+   "net_ref": "net_cc8f14fd971d2c3f",
+   "sender": "Chain E (simulated)",
+   "group": "match",
+   "reach": "network",
+   "money_30d": 446000,
+   "reason": "orders plov at 2 other places (20 times in 90 days), never here; lives 1.7 km from a branch; agreed to partner offers",
+   "facts": {
+    "places": 2,
+    "orders": 20,
+    "km_to_branch": 1.7,
+    "consent": true,
+    "donors_named": false
+   },
+   "offer": {
+    "kind": "first_order",
+    "level": 0.15,
+    "product": "Toshkent oshi",
+    "product_price": 36000,
+    "offer_price": 30600,
+    "note": "first order only; donors never named"
+   }
+  },
+  {
+   "guest_ref": null,
+   "net_ref": "net_397ffb540f81b82b",
+   "sender": "Chain E (simulated)",
+   "group": "match",
+   "reach": "network",
+   "money_30d": 445333,
+   "reason": "orders plov at 2 other places (20 times in 90 days), never here; lives 1.4 km from a branch; agreed to partner offers",
+   "facts": {
+    "places": 2,
+    "orders": 20,
+    "km_to_branch": 1.4,
+    "consent": true,
+    "donors_named": false
+   },
+   "offer": {
+    "kind": "first_order",
+    "level": 0.15,
+    "product": "Toshkent oshi",
+    "product_price": 36000,
+    "offer_price": 30600,
+    "note": "first order only; donors never named"
+   }
+  },
+  {
+   "guest_ref": null,
+   "net_ref": "net_620e9153f7b8823c",
+   "sender": "Chain E (simulated)",
+   "group": "match",
+   "reach": "network",
+   "money_30d": 444000,
+   "reason": "orders plov at 2 other places (21 times in 90 days), never here; lives 2.0 km from a branch; agreed to partner offers",
+   "facts": {
+    "places": 2,
+    "orders": 21,
+    "km_to_branch": 2.0,
+    "consent": true,
+    "donors_named": false
+   },
+   "offer": {
+    "kind": "first_order",
+    "level": 0.15,
+    "product": "Toshkent oshi",
+    "product_price": 36000,
+    "offer_price": 30600,
+    "note": "first order only; donors never named"
+   }
+  },
+  {
+   "guest_ref": null,
+   "net_ref": "net_c6a71f468b55150e",
+   "sender": "Chain E (simulated)",
+   "group": "match",
+   "reach": "network",
+   "money_30d": 444000,
+   "reason": "orders plov at 2 other places (22 times in 90 days), never here; lives 1.8 km from a branch; agreed to partner offers",
+   "facts": {
+    "places": 2,
+    "orders": 22,
+    "km_to_branch": 1.8,
+    "consent": true,
+    "donors_named": false
+   },
+   "offer": {
+    "kind": "first_order",
+    "level": 0.15,
+    "product": "Toshkent oshi",
+    "product_price": 36000,
+    "offer_price": 30600,
+    "note": "first order only; donors never named"
+   }
+  },
+  {
+   "guest_ref": null,
+   "net_ref": "net_ecc31c6ab21a430b",
+   "sender": "Chain E (simulated)",
+   "group": "match",
+   "reach": "network",
+   "money_30d": 444000,
+   "reason": "orders plov at 2 other places (21 times in 90 days), never here; lives 1.7 km from a branch; agreed to partner offers",
+   "facts": {
+    "places": 2,
+    "orders": 21,
+    "km_to_branch": 1.7,
+    "consent": true,
+    "donors_named": false
+   },
+   "offer": {
+    "kind": "first_order",
+    "level": 0.15,
+    "product": "Toshkent oshi",
+    "product_price": 36000,
+    "offer_price": 30600,
+    "note": "first order only; donors never named"
+   }
+  },
+  {
+   "guest_ref": null,
+   "net_ref": "net_4c677d3f5026c62b",
+   "sender": "Chain E (simulated)",
+   "group": "match",
+   "reach": "network",
+   "money_30d": 443333,
+   "reason": "orders plov at 2 other places (21 times in 90 days), never here; lives 1.5 km from a branch; agreed to partner offers",
+   "facts": {
+    "places": 2,
+    "orders": 21,
+    "km_to_branch": 1.5,
+    "consent": true,
+    "donors_named": false
+   },
+   "offer": {
+    "kind": "first_order",
+    "level": 0.15,
+    "product": "Toshkent oshi",
+    "product_price": 36000,
+    "offer_price": 30600,
+    "note": "first order only; donors never named"
+   }
+  },
+  {
+   "guest_ref": null,
+   "net_ref": "net_1a3f79c2a212f1bb",
+   "sender": "Chain E (simulated)",
+   "group": "match",
+   "reach": "network",
+   "money_30d": 443333,
+   "reason": "orders plov at 2 other places (20 times in 90 days), never here; lives 1.6 km from a branch; agreed to partner offers",
+   "facts": {
+    "places": 2,
+    "orders": 20,
+    "km_to_branch": 1.6,
+    "consent": true,
+    "donors_named": false
+   },
+   "offer": {
+    "kind": "first_order",
+    "level": 0.15,
+    "product": "Toshkent oshi",
+    "product_price": 36000,
+    "offer_price": 30600,
+    "note": "first order only; donors never named"
+   }
+  },
+  {
+   "guest_ref": null,
+   "net_ref": "net_86142545f8dbbef5",
+   "sender": "Chain E (simulated)",
+   "group": "match",
+   "reach": "network",
+   "money_30d": 442667,
+   "reason": "orders plov at 2 other places (22 times in 90 days), never here; lives 1.8 km from a branch; agreed to partner offers",
+   "facts": {
+    "places": 2,
+    "orders": 22,
+    "km_to_branch": 1.8,
+    "consent": true,
+    "donors_named": false
+   },
+   "offer": {
+    "kind": "first_order",
+    "level": 0.15,
+    "product": "Toshkent oshi",
+    "product_price": 36000,
+    "offer_price": 30600,
+    "note": "first order only; donors never named"
+   }
+  }
+ ]
+}

@@ -1,0 +1,427 @@
+{
+ "scenario": 3,
+ "title": "Quiet here, active elsewhere",
+ "guests": 1217,
+ "rows": [
+  {
+   "guest_ref": null,
+   "net_ref": "net_397ffb540f81b82b",
+   "sender": "Chain C (simulated)",
+   "reach": "telegram",
+   "money_30d": 487508,
+   "reason": "ordered here every 4 days; now 21 days; still orders at 1 other place on rhythm",
+   "facts": {
+    "usual_every_d": 4.5,
+    "days_since": 21,
+    "active_elsewhere": 1,
+    "elsewhere_dearer": false
+   },
+   "offer": {
+    "kind": "usual_dish",
+    "level": 0.1,
+    "note": "usual dish, an hour before usual time",
+    "product": "Osh choyxona",
+    "product_price": 38000
+   }
+  },
+  {
+   "guest_ref": null,
+   "net_ref": "net_0f476b50ba1bd0a1",
+   "sender": "Chain D (simulated)",
+   "reach": "telegram",
+   "money_30d": 473439,
+   "reason": "ordered here every 4 days; now 46 days; still orders at 1 other place on rhythm",
+   "facts": {
+    "usual_every_d": 3.9,
+    "days_since": 46,
+    "active_elsewhere": 1,
+    "elsewhere_dearer": false
+   },
+   "offer": {
+    "kind": "usual_dish",
+    "level": 0.1,
+    "note": "usual dish, an hour before usual time",
+    "product": "Plov to'y oshi",
+    "product_price": 34000
+   }
+  },
+  {
+   "guest_ref": "dlv_cfa465f28139ac89",
+   "net_ref": "net_092428929739119a",
+   "sender": "Demo Burger (simulated)",
+   "reach": "app",
+   "money_30d": 458775,
+   "reason": "ordered here every 5 days; now 31 days; still orders at 2 other places on rhythm",
+   "facts": {
+    "usual_every_d": 5.2,
+    "days_since": 31,
+    "active_elsewhere": 2,
+    "elsewhere_dearer": false
+   },
+   "offer": {
+    "kind": "usual_dish",
+    "level": 0.1,
+    "note": "usual dish, an hour before usual time",
+    "product": "Maxi Box",
+    "product_price": 58000
+   }
+  },
+  {
+   "guest_ref": "dlv_be97f1b39d15d88a",
+   "net_ref": "net_2ced66abd8d0bf20",
+   "sender": "Demo Burger (simulated)",
+   "reach": "telegram",
+   "money_30d": 457838,
+   "reason": "ordered here every 5 days; now 29 days; still orders at 2 other places on rhythm",
+   "facts": {
+    "usual_every_d": 5.0,
+    "days_since": 29,
+    "active_elsewhere": 2,
+    "elsewhere_dearer": false
+   },
+   "offer": {
+    "kind": "usual_dish",
+    "level": 0.1,
+    "note": "usual dish, an hour before usual time",
+    "product": "Maxi Box",
+    "product_price": 58000
+   }
+  },
+  {
+   "guest_ref": null,
+   "net_ref": "net_d4fd2e6598ffc1cd",
+   "sender": "Chain C (simulated)",
+   "reach": "telegram",
+   "money_30d": 448426,
+   "reason": "ordered here every 5 days; now 37 days; still orders at 1 other place on rhythm",
+   "facts": {
+    "usual_every_d": 5.0,
+    "days_since": 37,
+    "active_elsewhere": 1,
+    "elsewhere_dearer": false
+   },
+   "offer": {
+    "kind": "usual_dish",
+    "level": 0.1,
+    "note": "usual dish, an hour before usual time",
+    "product": "Osh choyxona",
+    "product_price": 38000
+   }
+  },
+  {
+   "guest_ref": "dlv_9125549327875975",
+   "net_ref": "net_44c39c2cb823cc3f",
+   "sender": "Demo Burger (simulated)",
+   "reach": "telegram",
+   "money_30d": 446315,
+   "reason": "ordered here every 4 days; now 41 days; still orders at 1 other place on rhythm",
+   "facts": {
+    "usual_every_d": 3.7,
+    "days_since": 40,
+    "active_elsewhere": 1,
+    "elsewhere_dearer": false
+   },
+   "offer": {
+    "kind": "usual_dish",
+    "level": 0.1,
+    "note": "usual dish, an hour before usual time",
+    "product": "Lavash classic",
+    "product_price": 36000
+   }
+  },
+  {
+   "guest_ref": null,
+   "net_ref": "net_828d2255d19757c5",
+   "sender": "Chain C (simulated)",
+   "reach": "telegram",
+   "money_30d": 445290,
+   "reason": "ordered here every 5 days; now 24 days; still orders at 1 other place on rhythm",
+   "facts": {
+    "usual_every_d": 5.0,
+    "days_since": 24,
+    "active_elsewhere": 1,
+    "elsewhere_dearer": false
+   },
+   "offer": {
+    "kind": "usual_dish",
+    "level": 0.1,
+    "note": "usual dish, an hour before usual time",
+    "product": "Osh choyxona",
+    "product_price": 38000
+   }
+  },
+  {
+   "guest_ref": null,
+   "net_ref": "net_78d10ec11ac976e0",
+   "sender": "Chain C (simulated)",
+   "reach": "telegram",
+   "money_30d": 444613,
+   "reason": "ordered here every 5 days; now 22 days; still orders at 1 other place on rhythm",
+   "facts": {
+    "usual_every_d": 4.8,
+    "days_since": 22,
+    "active_elsewhere": 1,
+    "elsewhere_dearer": false
+   },
+   "offer": {
+    "kind": "usual_dish",
+    "level": 0.1,
+    "note": "usual dish, an hour before usual time",
+    "product": "Osh choyxona",
+    "product_price": 38000
+   }
+  },
+  {
+   "guest_ref": "dlv_b7c64ea5fcd974c8",
+   "net_ref": "net_99d46c067b0120dd",
+   "sender": "Demo Burger (simulated)",
+   "reach": "app",
+   "money_30d": 438743,
+   "reason": "ordered here every 5 days; now 39 days; still orders at 2 other places on rhythm",
+   "facts": {
+    "usual_every_d": 5.3,
+    "days_since": 39,
+    "active_elsewhere": 2,
+    "elsewhere_dearer": false
+   },
+   "offer": {
+    "kind": "usual_dish",
+    "level": 0.1,
+    "note": "usual dish, an hour before usual time",
+    "product": "Maxi Box",
+    "product_price": 58000
+   }
+  },
+  {
+   "guest_ref": "dlv_3058029d3735fed7",
+   "net_ref": "net_3d764ae8b50704b1",
+   "sender": "Demo Burger (simulated)",
+   "reach": null,
+   "money_30d": 438384,
+   "reason": "ordered here every 5 days; now 40 days; still orders at 2 other places on rhythm",
+   "facts": {
+    "usual_every_d": 4.9,
+    "days_since": 40,
+    "active_elsewhere": 2,
+    "elsewhere_dearer": false
+   },
+   "offer": {
+    "kind": "usual_dish",
+    "level": 0.1,
+    "note": "usual dish, an hour before usual time",
+    "product": "Maxi Box",
+    "product_price": 58000
+   }
+  },
+  {
+   "guest_ref": null,
+   "net_ref": "net_b5f8b41d9ca5b011",
+   "sender": "Chain D (simulated)",
+   "reach": "telegram",
+   "money_30d": 438217,
+   "reason": "ordered here every 4 days; now 12 days; still orders at 1 other place on rhythm",
+   "facts": {
+    "usual_every_d": 4.0,
+    "days_since": 12,
+    "active_elsewhere": 1,
+    "elsewhere_dearer": false
+   },
+   "offer": {
+    "kind": "usual_dish",
+    "level": 0.1,
+    "note": "usual dish, an hour before usual time",
+    "product": "Plov to'y oshi",
+    "product_price": 34000
+   }
+  },
+  {
+   "guest_ref": "dlv_54c41679d2118420",
+   "net_ref": "net_6e7f17c8c4b7d957",
+   "sender": "Demo Burger (simulated)",
+   "reach": "app",
+   "money_30d": 436102,
+   "reason": "ordered here every 5 days; now 30 days; still orders at 2 other places on rhythm",
+   "facts": {
+    "usual_every_d": 4.9,
+    "days_since": 30,
+    "active_elsewhere": 2,
+    "elsewhere_dearer": false
+   },
+   "offer": {
+    "kind": "usual_dish",
+    "level": 0.1,
+    "note": "usual dish, an hour before usual time",
+    "product": "Maxi Box",
+    "product_price": 58000
+   }
+  },
+  {
+   "guest_ref": "dlv_05f3d23b07985595",
+   "net_ref": "net_d7284c0bd97f2faa",
+   "sender": "Demo Burger (simulated)",
+   "reach": null,
+   "money_30d": 432631,
+   "reason": "ordered here every 5 days; now 37 days; still orders at 1 other place on rhythm",
+   "facts": {
+    "usual_every_d": 4.6,
+    "days_since": 36,
+    "active_elsewhere": 1,
+    "elsewhere_dearer": false
+   },
+   "offer": {
+    "kind": "usual_dish",
+    "level": 0.1,
+    "note": "usual dish, an hour before usual time",
+    "product": "Maxi Box",
+    "product_price": 58000
+   }
+  },
+  {
+   "guest_ref": "dlv_d5cb8ecb8dcf30b5",
+   "net_ref": "net_29146e2711661aa3",
+   "sender": "Demo Burger (simulated)",
+   "reach": "app",
+   "money_30d": 418560,
+   "reason": "ordered here every 4 days; now 34 days; still orders at 2 other places on rhythm",
+   "facts": {
+    "usual_every_d": 3.9,
+    "days_since": 34,
+    "active_elsewhere": 2,
+    "elsewhere_dearer": false
+   },
+   "offer": {
+    "kind": "usual_dish",
+    "level": 0.1,
+    "note": "usual dish, an hour before usual time",
+    "product": "Burger Max",
+    "product_price": 38000
+   }
+  },
+  {
+   "guest_ref": "dlv_5100882e289cfc1b",
+   "net_ref": "net_f1110b8beadc2f78",
+   "sender": "Demo Burger (simulated)",
+   "reach": "telegram",
+   "money_30d": 417940,
+   "reason": "ordered here every 6 days; now 28 days; still orders at 2 other places on rhythm",
+   "facts": {
+    "usual_every_d": 5.6,
+    "days_since": 28,
+    "active_elsewhere": 2,
+    "elsewhere_dearer": false
+   },
+   "offer": {
+    "kind": "usual_dish",
+    "level": 0.1,
+    "note": "usual dish, an hour before usual time",
+    "product": "Maxi Box",
+    "product_price": 58000
+   }
+  },
+  {
+   "guest_ref": "dlv_7795328934a68a64",
+   "net_ref": "net_10b107b909d078de",
+   "sender": "Demo Burger (simulated)",
+   "reach": "app",
+   "money_30d": 417315,
+   "reason": "ordered here every 4 days; now 36 days; still orders at 1 other place on rhythm",
+   "facts": {
+    "usual_every_d": 3.8,
+    "days_since": 36,
+    "active_elsewhere": 1,
+    "elsewhere_dearer": false
+   },
+   "offer": {
+    "kind": "usual_dish",
+    "level": 0.1,
+    "note": "usual dish, an hour before usual time",
+    "product": "Shaurma",
+    "product_price": 30000
+   }
+  },
+  {
+   "guest_ref": "dlv_aa5ef798fb9e6a6b",
+   "net_ref": "net_5407df7095c62cce",
+   "sender": "Demo Burger (simulated)",
+   "reach": "app",
+   "money_30d": 416964,
+   "reason": "ordered here every 6 days; now 28 days; still orders at 2 other places on rhythm",
+   "facts": {
+    "usual_every_d": 5.6,
+    "days_since": 28,
+    "active_elsewhere": 2,
+    "elsewhere_dearer": false
+   },
+   "offer": {
+    "kind": "usual_dish",
+    "level": 0.1,
+    "note": "usual dish, an hour before usual time",
+    "product": "Maxi Box",
+    "product_price": 58000
+   }
+  },
+  {
+   "guest_ref": "dlv_07bd9e22c2bd20eb",
+   "net_ref": "net_caf7b9d723af4b9e",
+   "sender": "Demo Burger (simulated)",
+   "reach": "telegram",
+   "money_30d": 416209,
+   "reason": "ordered here every 5 days; now 36 days; still orders at 1 other place on rhythm",
+   "facts": {
+    "usual_every_d": 5.3,
+    "days_since": 36,
+    "active_elsewhere": 1,
+    "elsewhere_dearer": false
+   },
+   "offer": {
+    "kind": "usual_dish",
+    "level": 0.1,
+    "note": "usual dish, an hour before usual time",
+    "product": "Maxi Box",
+    "product_price": 58000
+   }
+  },
+  {
+   "guest_ref": null,
+   "net_ref": "net_0785db950ca09de1",
+   "sender": "Chain C (simulated)",
+   "reach": "telegram",
+   "money_30d": 415994,
+   "reason": "ordered here every 5 days; now 17 days; still orders at 1 other place on rhythm",
+   "facts": {
+    "usual_every_d": 5.1,
+    "days_since": 17,
+    "active_elsewhere": 1,
+    "elsewhere_dearer": false
+   },
+   "offer": {
+    "kind": "usual_dish",
+    "level": 0.1,
+    "note": "usual dish, an hour before usual time",
+    "product": "Osh choyxona",
+    "product_price": 38000
+   }
+  },
+  {
+   "guest_ref": "dlv_c03d596cf718f950",
+   "net_ref": "net_a79bbae6d35aef68",
+   "sender": "Demo Burger (simulated)",
+   "reach": "telegram",
+   "money_30d": 412505,
+   "reason": "ordered here every 5 days; now 29 days; still orders at 2 other places on rhythm",
+   "facts": {
+    "usual_every_d": 5.5,
+    "days_since": 29,
+    "active_elsewhere": 2,
+    "elsewhere_dearer": false
+   },
+   "offer": {
+    "kind": "usual_dish",
+    "level": 0.1,
+    "note": "usual dish, an hour before usual time",
+    "product": "Maxi Box",
+    "product_price": 58000
+   }
+  }
+ ]
+}

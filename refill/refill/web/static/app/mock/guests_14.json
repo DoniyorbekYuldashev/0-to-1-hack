@@ -1,0 +1,507 @@
+{
+ "scenario": 14,
+ "title": "The big table",
+ "guests": 1611,
+ "rows": [
+  {
+   "guest_ref": "dlv_0a3a358f3ba06ed7",
+   "net_ref": "net_9f884d21b30856d3",
+   "sender": "Demo Burger (simulated)",
+   "group": "two_rhythms",
+   "reach": "telegram",
+   "money_30d": 340179,
+   "reason": "a big order (318k) every 28 days on a weekend, besides small ones; the next is due around 20 Dec; ordered a New Year table last year (313k)",
+   "facts": {
+    "big_every_d": 28,
+    "next_due": "2026-12-20",
+    "big_orders_where": "here",
+    "new_year_last_year": true,
+    "pre_order_by": "2026-12-29"
+   },
+   "offer": {
+    "kind": "pre_order",
+    "level": 0.0,
+    "gift_uzs": 15000,
+    "min_order": 150000,
+    "product": "Maxi Box",
+    "product_price": 58000,
+    "note": "15,000 off orders from 150,000, ordered two days ahead; New Year table: pre-order by 29 Dec"
+   }
+  },
+  {
+   "guest_ref": "dlv_199dd2cfbba1b4c0",
+   "net_ref": "net_3dfadf7f9f736fbd",
+   "sender": "Demo Burger (simulated)",
+   "group": "two_rhythms",
+   "reach": "telegram",
+   "money_30d": 340179,
+   "reason": "a big order (318k) every 28 days on a weekend, besides small ones; the next is due around 20 Dec",
+   "facts": {
+    "big_every_d": 28,
+    "next_due": "2026-12-20",
+    "big_orders_where": "here",
+    "new_year_last_year": false,
+    "pre_order_by": "2026-12-29"
+   },
+   "offer": {
+    "kind": "pre_order",
+    "level": 0.0,
+    "gift_uzs": 15000,
+    "min_order": 150000,
+    "product": "Maxi Box",
+    "product_price": 58000,
+    "note": "15,000 off orders from 150,000, ordered two days ahead; New Year table: pre-order by 29 Dec"
+   }
+  },
+  {
+   "guest_ref": "dlv_0658c13134cb1bee",
+   "net_ref": "net_fe5b3d162e2ec764",
+   "sender": "Demo Burger (simulated)",
+   "group": "two_rhythms",
+   "reach": "telegram",
+   "money_30d": 335357,
+   "reason": "a big order (313k) every 28 days on a weekend, besides small ones; the next is due around 20 Dec; ordered a New Year table last year (304k)",
+   "facts": {
+    "big_every_d": 28,
+    "next_due": "2026-12-20",
+    "big_orders_where": "here",
+    "new_year_last_year": true,
+    "pre_order_by": "2026-12-29"
+   },
+   "offer": {
+    "kind": "pre_order",
+    "level": 0.0,
+    "gift_uzs": 15000,
+    "min_order": 150000,
+    "product": "Maxi Box",
+    "product_price": 58000,
+    "note": "15,000 off orders from 150,000, ordered two days ahead; New Year table: pre-order by 29 Dec"
+   }
+  },
+  {
+   "guest_ref": "dlv_03f648dde9a542a0",
+   "net_ref": "net_50b586478b1b850f",
+   "sender": "Demo Burger (simulated)",
+   "group": "two_rhythms",
+   "reach": "telegram",
+   "money_30d": 335357,
+   "reason": "a big order (313k) every 28 days on a weekend, besides small ones; the next is due around 20 Dec; ordered a New Year table last year (239k)",
+   "facts": {
+    "big_every_d": 28,
+    "next_due": "2026-12-20",
+    "big_orders_where": "here",
+    "new_year_last_year": true,
+    "pre_order_by": "2026-12-29"
+   },
+   "offer": {
+    "kind": "pre_order",
+    "level": 0.0,
+    "gift_uzs": 15000,
+    "min_order": 150000,
+    "product": "Maxi Box",
+    "product_price": 58000,
+    "note": "15,000 off orders from 150,000, ordered two days ahead; New Year table: pre-order by 29 Dec"
+   }
+  },
+  {
+   "guest_ref": "dlv_7ac10a9ffbf8e1e6",
+   "net_ref": "net_7c9390f2537cc70f",
+   "sender": "Demo Burger (simulated)",
+   "group": "two_rhythms",
+   "reach": "telegram",
+   "money_30d": 323793,
+   "reason": "a big order (313k) every 29 days on a weekend, besides small ones; the next is due around 21 Dec; ordered a New Year table last year (239k)",
+   "facts": {
+    "big_every_d": 29,
+    "next_due": "2026-12-21",
+    "big_orders_where": "here",
+    "new_year_last_year": true,
+    "pre_order_by": "2026-12-29"
+   },
+   "offer": {
+    "kind": "pre_order",
+    "level": 0.0,
+    "gift_uzs": 15000,
+    "min_order": 150000,
+    "product": "Maxi Box",
+    "product_price": 58000,
+    "note": "15,000 off orders from 150,000, ordered two days ahead; New Year table: pre-order by 29 Dec"
+   }
+  },
+  {
+   "guest_ref": "dlv_6269e9dd8ea40cfc",
+   "net_ref": "net_3b5c691ffe497c74",
+   "sender": "Demo Burger (simulated)",
+   "group": "two_rhythms",
+   "reach": "telegram",
+   "money_30d": 322500,
+   "reason": "a big order (301k) every 28 days on a weekend, besides small ones; the next is due around 20 Dec; ordered a New Year table last year (275k)",
+   "facts": {
+    "big_every_d": 28,
+    "next_due": "2026-12-20",
+    "big_orders_where": "here",
+    "new_year_last_year": true,
+    "pre_order_by": "2026-12-29"
+   },
+   "offer": {
+    "kind": "pre_order",
+    "level": 0.0,
+    "gift_uzs": 15000,
+    "min_order": 150000,
+    "product": "Maxi Box",
+    "product_price": 58000,
+    "note": "15,000 off orders from 150,000, ordered two days ahead; New Year table: pre-order by 29 Dec"
+   }
+  },
+  {
+   "guest_ref": "dlv_e9109deea3321ab3",
+   "net_ref": "net_653e71f49379a390",
+   "sender": "Demo Burger (simulated)",
+   "group": "two_rhythms",
+   "reach": "telegram",
+   "money_30d": 321786,
+   "reason": "a big order (300k) every 28 days on a weekend, besides small ones; the next is due around 20 Dec; ordered a New Year table last year (277k)",
+   "facts": {
+    "big_every_d": 28,
+    "next_due": "2026-12-20",
+    "big_orders_where": "here",
+    "new_year_last_year": true,
+    "pre_order_by": "2026-12-29"
+   },
+   "offer": {
+    "kind": "pre_order",
+    "level": 0.0,
+    "gift_uzs": 15000,
+    "min_order": 150000,
+    "product": "Maxi Box",
+    "product_price": 58000,
+    "note": "15,000 off orders from 150,000, ordered two days ahead; New Year table: pre-order by 29 Dec"
+   }
+  },
+  {
+   "guest_ref": "dlv_c68cba1960e35c0a",
+   "net_ref": "net_3b25b06c427ee096",
+   "sender": "Demo Burger (simulated)",
+   "group": "two_rhythms",
+   "reach": "telegram",
+   "money_30d": 321786,
+   "reason": "a big order (300k) every 28 days on a weekend, besides small ones; the next is due around 20 Dec; ordered a New Year table last year (313k)",
+   "facts": {
+    "big_every_d": 28,
+    "next_due": "2026-12-20",
+    "big_orders_where": "here",
+    "new_year_last_year": true,
+    "pre_order_by": "2026-12-29"
+   },
+   "offer": {
+    "kind": "pre_order",
+    "level": 0.0,
+    "gift_uzs": 15000,
+    "min_order": 150000,
+    "product": "Maxi Box",
+    "product_price": 58000,
+    "note": "15,000 off orders from 150,000, ordered two days ahead; New Year table: pre-order by 29 Dec"
+   }
+  },
+  {
+   "guest_ref": "dlv_45be1dd1ab6814b7",
+   "net_ref": "net_b119246a467c68ca",
+   "sender": "Demo Burger (simulated)",
+   "group": "two_rhythms",
+   "reach": "telegram",
+   "money_30d": 321786,
+   "reason": "a big order (300k) every 28 days on a weekend, besides small ones; the next is due around 20 Dec; ordered a New Year table last year (230k)",
+   "facts": {
+    "big_every_d": 28,
+    "next_due": "2026-12-20",
+    "big_orders_where": "here",
+    "new_year_last_year": true,
+    "pre_order_by": "2026-12-29"
+   },
+   "offer": {
+    "kind": "pre_order",
+    "level": 0.0,
+    "gift_uzs": 15000,
+    "min_order": 150000,
+    "product": "Maxi Box",
+    "product_price": 58000,
+    "note": "15,000 off orders from 150,000, ordered two days ahead; New Year table: pre-order by 29 Dec"
+   }
+  },
+  {
+   "guest_ref": "dlv_278857eef3d4b6e9",
+   "net_ref": "net_1740ab566577c6bb",
+   "sender": "Demo Burger (simulated)",
+   "group": "two_rhythms",
+   "reach": "telegram",
+   "money_30d": 319821,
+   "reason": "a big order (298k) every 28 days on a weekend, besides small ones; the next is due around 20 Dec; ordered a New Year table last year (266k)",
+   "facts": {
+    "big_every_d": 28,
+    "next_due": "2026-12-20",
+    "big_orders_where": "here",
+    "new_year_last_year": true,
+    "pre_order_by": "2026-12-29"
+   },
+   "offer": {
+    "kind": "pre_order",
+    "level": 0.0,
+    "gift_uzs": 15000,
+    "min_order": 150000,
+    "product": "Maxi Box",
+    "product_price": 58000,
+    "note": "15,000 off orders from 150,000, ordered two days ahead; New Year table: pre-order by 29 Dec"
+   }
+  },
+  {
+   "guest_ref": "dlv_d66a0c549df1bc47",
+   "net_ref": "net_09574dfd80dfe3e6",
+   "sender": "Demo Burger (simulated)",
+   "group": "two_rhythms",
+   "reach": "telegram",
+   "money_30d": 318571,
+   "reason": "a big order (297k) every 28 days on a weekend, besides small ones; the next is due around 20 Dec; ordered a New Year table last year (277k)",
+   "facts": {
+    "big_every_d": 28,
+    "next_due": "2026-12-20",
+    "big_orders_where": "here",
+    "new_year_last_year": true,
+    "pre_order_by": "2026-12-29"
+   },
+   "offer": {
+    "kind": "pre_order",
+    "level": 0.0,
+    "gift_uzs": 15000,
+    "min_order": 150000,
+    "product": "Maxi Box",
+    "product_price": 58000,
+    "note": "15,000 off orders from 150,000, ordered two days ahead; New Year table: pre-order by 29 Dec"
+   }
+  },
+  {
+   "guest_ref": "dlv_20367c5750853e16",
+   "net_ref": "net_cb2f14812673e70b",
+   "sender": "Demo Burger (simulated)",
+   "group": "two_rhythms",
+   "reach": "telegram",
+   "money_30d": 318214,
+   "reason": "a big order (297k) every 28 days on a weekend, besides small ones; the next is due around 20 Dec; ordered a New Year table last year (275k)",
+   "facts": {
+    "big_every_d": 28,
+    "next_due": "2026-12-20",
+    "big_orders_where": "here",
+    "new_year_last_year": true,
+    "pre_order_by": "2026-12-29"
+   },
+   "offer": {
+    "kind": "pre_order",
+    "level": 0.0,
+    "gift_uzs": 15000,
+    "min_order": 150000,
+    "product": "Maxi Box",
+    "product_price": 58000,
+    "note": "15,000 off orders from 150,000, ordered two days ahead; New Year table: pre-order by 29 Dec"
+   }
+  },
+  {
+   "guest_ref": "dlv_e1f17ea462839ab7",
+   "net_ref": "net_00cd9731a3abf1bd",
+   "sender": "Demo Burger (simulated)",
+   "group": "two_rhythms",
+   "reach": "telegram",
+   "money_30d": 316071,
+   "reason": "a big order (295k) every 28 days on a weekend, besides small ones; the next is due around 20 Dec; ordered a New Year table last year (275k)",
+   "facts": {
+    "big_every_d": 28,
+    "next_due": "2026-12-20",
+    "big_orders_where": "here",
+    "new_year_last_year": true,
+    "pre_order_by": "2026-12-29"
+   },
+   "offer": {
+    "kind": "pre_order",
+    "level": 0.0,
+    "gift_uzs": 15000,
+    "min_order": 150000,
+    "product": "Maxi Box",
+    "product_price": 58000,
+    "note": "15,000 off orders from 150,000, ordered two days ahead; New Year table: pre-order by 29 Dec"
+   }
+  },
+  {
+   "guest_ref": "dlv_6eca06e180d14885",
+   "net_ref": "net_b4673429afe282c1",
+   "sender": "Demo Burger (simulated)",
+   "group": "two_rhythms",
+   "reach": "telegram",
+   "money_30d": 316071,
+   "reason": "a big order (295k) every 28 days on a weekend, besides small ones; the next is due around 20 Dec",
+   "facts": {
+    "big_every_d": 28,
+    "next_due": "2026-12-20",
+    "big_orders_where": "here",
+    "new_year_last_year": false,
+    "pre_order_by": "2026-12-29"
+   },
+   "offer": {
+    "kind": "pre_order",
+    "level": 0.0,
+    "gift_uzs": 15000,
+    "min_order": 150000,
+    "product": "Maxi Box",
+    "product_price": 58000,
+    "note": "15,000 off orders from 150,000, ordered two days ahead; New Year table: pre-order by 29 Dec"
+   }
+  },
+  {
+   "guest_ref": "dlv_767290b567f7e7fb",
+   "net_ref": "net_c1f05ec0aded91e7",
+   "sender": "Demo Burger (simulated)",
+   "group": "two_rhythms",
+   "reach": "telegram",
+   "money_30d": 316071,
+   "reason": "a big order (295k) every 28 days on a weekend, besides small ones; the next is due around 20 Dec; ordered a New Year table last year (277k)",
+   "facts": {
+    "big_every_d": 28,
+    "next_due": "2026-12-20",
+    "big_orders_where": "here",
+    "new_year_last_year": true,
+    "pre_order_by": "2026-12-29"
+   },
+   "offer": {
+    "kind": "pre_order",
+    "level": 0.0,
+    "gift_uzs": 15000,
+    "min_order": 150000,
+    "product": "Maxi Box",
+    "product_price": 58000,
+    "note": "15,000 off orders from 150,000, ordered two days ahead; New Year table: pre-order by 29 Dec"
+   }
+  },
+  {
+   "guest_ref": "dlv_96afd883d4b15ec2",
+   "net_ref": "net_044d7de903ae1696",
+   "sender": "Demo Burger (simulated)",
+   "group": "two_rhythms",
+   "reach": "telegram",
+   "money_30d": 315000,
+   "reason": "a big order (294k) every 28 days on a weekend, besides small ones; the next is due around 20 Dec",
+   "facts": {
+    "big_every_d": 28,
+    "next_due": "2026-12-20",
+    "big_orders_where": "here",
+    "new_year_last_year": false,
+    "pre_order_by": "2026-12-29"
+   },
+   "offer": {
+    "kind": "pre_order",
+    "level": 0.0,
+    "gift_uzs": 15000,
+    "min_order": 150000,
+    "product": "Maxi Box",
+    "product_price": 58000,
+    "note": "15,000 off orders from 150,000, ordered two days ahead; New Year table: pre-order by 29 Dec"
+   }
+  },
+  {
+   "guest_ref": "dlv_97068400ddbc2442",
+   "net_ref": "net_acb5cbf1d8315ed0",
+   "sender": "Demo Burger (simulated)",
+   "group": "two_rhythms",
+   "reach": "telegram",
+   "money_30d": 314464,
+   "reason": "a big order (294k) every 28 days on a weekend, besides small ones; the next is due around 20 Dec",
+   "facts": {
+    "big_every_d": 28,
+    "next_due": "2026-12-20",
+    "big_orders_where": "here",
+    "new_year_last_year": false,
+    "pre_order_by": "2026-12-29"
+   },
+   "offer": {
+    "kind": "pre_order",
+    "level": 0.0,
+    "gift_uzs": 15000,
+    "min_order": 150000,
+    "product": "Maxi Box",
+    "product_price": 58000,
+    "note": "15,000 off orders from 150,000, ordered two days ahead; New Year table: pre-order by 29 Dec"
+   }
+  },
+  {
+   "guest_ref": "dlv_476d935b6d5d2ec3",
+   "net_ref": "net_f08fb0dc47d24872",
+   "sender": "Demo Burger (simulated)",
+   "group": "two_rhythms",
+   "reach": "telegram",
+   "money_30d": 314464,
+   "reason": "a big order (294k) every 28 days on a weekend, besides small ones; the next is due around 20 Dec",
+   "facts": {
+    "big_every_d": 28,
+    "next_due": "2026-12-20",
+    "big_orders_where": "here",
+    "new_year_last_year": false,
+    "pre_order_by": "2026-12-29"
+   },
+   "offer": {
+    "kind": "pre_order",
+    "level": 0.0,
+    "gift_uzs": 15000,
+    "min_order": 150000,
+    "product": "Maxi Box",
+    "product_price": 58000,
+    "note": "15,000 off orders from 150,000, ordered two days ahead; New Year table: pre-order by 29 Dec"
+   }
+  },
+  {
+   "guest_ref": "dlv_6d2b17943ad8a05b",
+   "net_ref": "net_355bc66d31e9d7ce",
+   "sender": "Demo Burger (simulated)",
+   "group": "two_rhythms",
+   "reach": "telegram",
+   "money_30d": 314464,
+   "reason": "a big order (294k) every 28 days on a weekend, besides small ones; the next is due around 20 Dec; ordered a New Year table last year (266k)",
+   "facts": {
+    "big_every_d": 28,
+    "next_due": "2026-12-20",
+    "big_orders_where": "here",
+    "new_year_last_year": true,
+    "pre_order_by": "2026-12-29"
+   },
+   "offer": {
+    "kind": "pre_order",
+    "level": 0.0,
+    "gift_uzs": 15000,
+    "min_order": 150000,
+    "product": "Maxi Box",
+    "product_price": 58000,
+    "note": "15,000 off orders from 150,000, ordered two days ahead; New Year table: pre-order by 29 Dec"
+   }
+  },
+  {
+   "guest_ref": "dlv_ac59ca5e9f8d942d",
+   "net_ref": "net_60b5f72b5b4d6816",
+   "sender": "Demo Burger (simulated)",
+   "group": "big_elsewhere",
+   "reach": "telegram",
+   "money_30d": 313200,
+   "reason": "a big order (261k) every 25 days on a weekend, besides small ones; the next is due around 17 Dec; the big ones go to another restaurant",
+   "facts": {
+    "big_every_d": 25,
+    "next_due": "2026-12-17",
+    "big_orders_where": "elsewhere",
+    "new_year_last_year": false,
+    "pre_order_by": "2026-12-29"
+   },
+   "offer": {
+    "kind": "pre_order",
+    "level": 0.0,
+    "gift_uzs": 15000,
+    "min_order": 150000,
+    "product": "Maxi Box",
+    "product_price": 58000,
+    "note": "15,000 off orders from 150,000, ordered two days ahead; New Year table: pre-order by 29 Dec"
+   }
+  }
+ ]
+}

@@ -44,7 +44,9 @@ async def lifespan(app: FastAPI):
                 from ..delever import scenarios as S
 
                 if P.status().get("network"):
-                    S.summary_cached()
+                    sm = S.summary_cached()
+                    S.plan(save=False, sender=sm.get("restaurant"))   # warms detection and offers: the first
+                                                                      # "Plan campaign" click is then quick
             except Exception:
                 pass
 

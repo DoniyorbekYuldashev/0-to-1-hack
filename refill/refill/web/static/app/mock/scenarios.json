@@ -1,0 +1,1844 @@
+{
+ "network": true,
+ "simulated": true,
+ "restaurant": "Demo Burger (simulated)",
+ "as_of": "2026-12-21 03:49:00",
+ "scenarios": [
+  {
+   "id": 1,
+   "goal": "price_switch",
+   "title": "Price switch",
+   "question": "Did he go to a rival?",
+   "guests": 1112,
+   "reachable": 1012,
+   "money_30d": 281032000,
+   "home": {
+    "guests": 1112,
+    "reachable": 1012,
+    "money_30d": 281032000
+   },
+   "groups": {
+    "price_ladder": 794,
+    "rival_dearer_reminder": 318
+   },
+   "coverage": {
+    "quiet_regulars": 7871,
+    "seen_elsewhere": 1112,
+    "explained_any": 3320,
+    "unexplained": 4551,
+    "unlinkable": 2144,
+    "note": "a guest who orders only via aggregators stays invisible: no phone, no link"
+   },
+   "example": {
+    "scenario": 1,
+    "sender": "Demo Burger (simulated)",
+    "guest_ref": "dlv_19bec625610e5a2c",
+    "net_ref": "net_0887378b82c55529",
+    "money_30d": 335406,
+    "gap_d": 4.767,
+    "rec_d": 35,
+    "check": 53300,
+    "reason": "ordered Lavash classic here every 5 days; stopped 35 days ago after your price went 36,000 -> 39,000 (2026-11-01); since then orders lavash elsewhere at 36,000",
+    "facts": {
+     "dish": "Lavash classic",
+     "family": "lavash",
+     "home_price": 39000,
+     "home_price_before": 36000,
+     "price_changed": "2026-11-01",
+     "rival_price_then": 36000,
+     "rival_price_now": 36000,
+     "gap_uzs": 3000,
+     "orders_elsewhere": 5
+    },
+    "offer": {
+     "kind": "price_ladder",
+     "level": 0.103,
+     "product": "Lavash classic",
+     "product_price": 39000,
+     "offer_price": 35000,
+     "ladder": [
+      {
+       "step": 1,
+       "when": "now",
+       "price": 35000,
+       "level": 0.103
+      },
+      {
+       "step": 2,
+       "when": "if no order in 7 days",
+       "price": 33000,
+       "level": 0.154
+      },
+      {
+       "step": 3,
+       "when": "if still no order",
+       "action": "stop: no further offers"
+      }
+     ]
+    },
+    "reach": "telegram",
+    "text_uz": "Demo Burger: Lavash classic siz uchun 35 000 so'm. Promokod: RFB7BR36, 27.12 gacha. Rad etish: /stop",
+    "text_ru": "Demo Burger: Lavash classic для вас за 35 000 сум. Промокод: RFB7BR36, до 27.12. Отписаться: /stop",
+    "send_at": "2026-12-20 13:00",
+    "code": "RFB7BR36",
+    "offer_label": "Lavash classic at 35,000 (then 33,000 after 7 silent days, then stop)",
+    "timeline": [
+     {
+      "t": "2026-09-22T18:49",
+      "where": "here",
+      "uzs": 59000,
+      "dish": "Lavash classic",
+      "period": "recent",
+      "big": false
+     },
+     {
+      "t": "2026-09-25T23:02",
+      "where": "here",
+      "uzs": 37000,
+      "dish": "Lavash classic",
+      "period": "recent",
+      "big": false
+     },
+     {
+      "t": "2026-10-05T00:23",
+      "where": "here",
+      "uzs": 47000,
+      "dish": "Nuggets 9",
+      "period": "recent",
+      "big": false
+     },
+     {
+      "t": "2026-10-08T13:51",
+      "where": "here",
+      "uzs": 37000,
+      "dish": "Lavash classic",
+      "period": "recent",
+      "big": false
+     },
+     {
+      "t": "2026-10-19T14:28",
+      "where": "here",
+      "uzs": 68000,
+      "dish": "Lavash classic",
+      "period": "recent",
+      "big": false
+     },
+     {
+      "t": "2026-10-26T14:24",
+      "where": "here",
+      "uzs": 56000,
+      "dish": "Lavash classic",
+      "period": "recent",
+      "big": false
+     },
+     {
+      "t": "2026-10-29T12:45",
+      "where": "here",
+      "uzs": 68000,
+      "dish": "Cheeseburger",
+      "period": "recent",
+      "big": false
+     },
+     {
+      "t": "2026-11-07T01:05",
+      "where": "here",
+      "uzs": 59000,
+      "dish": "Lavash classic",
+      "period": "recent",
+      "big": false
+     },
+     {
+      "t": "2026-11-11T17:09",
+      "where": "here",
+      "uzs": 50000,
+      "dish": "Lavash classic",
+      "period": "recent",
+      "big": false
+     },
+     {
+      "t": "2026-11-16T11:34",
+      "where": "here",
+      "uzs": 52000,
+      "dish": "Cheeseburger",
+      "period": "recent",
+      "big": false
+     },
+     {
+      "t": "2026-11-22T18:18",
+      "where": "elsewhere",
+      "uzs": 37000,
+      "dish": "lavash",
+      "period": "recent",
+      "big": false
+     },
+     {
+      "t": "2026-11-30T01:16",
+      "where": "elsewhere",
+      "uzs": 56000,
+      "dish": "lavash",
+      "period": "recent",
+      "big": false
+     },
+     {
+      "t": "2026-12-06T01:14",
+      "where": "elsewhere",
+      "uzs": 56000,
+      "dish": "lavash",
+      "period": "recent",
+      "big": false
+     },
+     {
+      "t": "2026-12-10T13:33",
+      "where": "elsewhere",
+      "uzs": 56000,
+      "dish": "lavash",
+      "period": "recent",
+      "big": false
+     },
+     {
+      "t": "2026-12-16T23:29",
+      "where": "elsewhere",
+      "uzs": 56000,
+      "dish": "lavash",
+      "period": "recent",
+      "big": false
+     }
+    ]
+   },
+   "result": {
+    "treated": 957,
+    "control": 105,
+    "ordered_treated": 0.134,
+    "ordered_control": 0.067,
+    "lift_pp": 6.7,
+    "lift_ci95_pp": [
+     1.5,
+     12
+    ],
+    "extra_orders": 64,
+    "proven": true,
+    "title": "Price switch",
+    "net_kept_uzs": 2314000
+   }
+  },
+  {
+   "id": 2,
+   "goal": "taste_match",
+   "title": "Taste match",
+   "question": "Did he go to a rival?",
+   "guests": 874,
+   "reachable": 874,
+   "money_30d": 265494000,
+   "home": {
+    "guests": 0,
+    "reachable": 0,
+    "money_30d": 0.0
+   },
+   "groups": {
+    "match": 874
+   },
+   "eligible": 874,
+   "blocked_no_consent": 560,
+   "outside_area": 2240,
+   "loyal_to_one_place": 999,
+   "target": "Chain E (simulated)",
+   "dish": "Toshkent oshi",
+   "sender": "Chain E (simulated)",
+   "example": {
+    "scenario": 2,
+    "sender": "Chain E (simulated)",
+    "guest_ref": null,
+    "net_ref": "net_dffe5c31d4a51c19",
+    "money_30d": 381333,
+    "gap_d": 5.294,
+    "rec_d": 0.0,
+    "check": 67294,
+    "group": "match",
+    "reason": "orders plov at 2 other places (17 times in 90 days), never here; lives 1.7 km from a branch; agreed to partner offers",
+    "facts": {
+     "places": 2,
+     "orders": 17,
+     "km_to_branch": 1.7,
+     "consent": true,
+     "donors_named": false
+    },
+    "offer": {
+     "kind": "first_order",
+     "level": 0.15,
+     "product": "Toshkent oshi",
+     "product_price": 36000,
+     "offer_price": 30600,
+     "note": "first order only; donors never named"
+    },
+    "reach": "network",
+    "text_uz": "Chain E: yaqiningizda Toshkent oshi. Birinchi buyurtmangiz 30 600 so'm. Promokod: RF4KQUPY, 27.12 gacha. Rad etish: /stop",
+    "text_ru": "Chain E: Toshkent oshi рядом с вами. Первый заказ за 30 600 сум. Промокод: RF4KQUPY, до 27.12. Отписаться: /stop",
+    "send_at": "2026-12-20 12:00",
+    "code": "RF4KQUPY",
+    "offer_label": "first order Toshkent oshi at 30,600",
+    "timeline": [
+     {
+      "t": "2026-09-22T12:45",
+      "where": "elsewhere",
+      "uzs": 54000,
+      "dish": "plov",
+      "period": "recent",
+      "big": false
+     },
+     {
+      "t": "2026-09-30T13:15",
+      "where": "elsewhere",
+      "uzs": 50000,
+      "dish": "plov",
+      "period": "recent",
+      "big": false
+     },
+     {
+      "t": "2026-10-09T12:41",
+      "where": "elsewhere",
+      "uzs": 50000,
+      "dish": "plov",
+      "period": "recent",
+      "big": false
+     },
+     {
+      "t": "2026-10-15T12:20",
+      "where": "elsewhere",
+      "uzs": 92000,
+      "dish": "plov",
+      "period": "recent",
+      "big": false
+     },
+     {
+      "t": "2026-10-19T13:21",
+      "where": "elsewhere",
+      "uzs": 50000,
+      "dish": "plov",
+      "period": "recent",
+      "big": false
+     },
+     {
+      "t": "2026-10-23T12:54",
+      "where": "elsewhere",
+      "uzs": 92000,
+      "dish": "plov",
+      "period": "recent",
+      "big": false
+     },
+     {
+      "t": "2026-10-28T13:29",
+      "where": "elsewhere",
+      "uzs": 92000,
+      "dish": "plov",
+      "period": "recent",
+      "big": false
+     },
+     {
+      "t": "2026-11-01T13:38",
+      "where": "elsewhere",
+      "uzs": 92000,
+      "dish": "plov",
+      "period": "recent",
+      "big": false
+     },
+     {
+      "t": "2026-11-09T12:05",
+      "where": "elsewhere",
+      "uzs": 44000,
+      "dish": "plov",
+      "period": "recent",
+      "big": false
+     },
+     {
+      "t": "2026-11-16T19:09",
+      "where": "elsewhere",
+      "uzs": 50000,
+      "dish": "plov",
+      "period": "recent",
+      "big": false
+     },
+     {
+      "t": "2026-11-20T13:19",
+      "where": "elsewhere",
+      "uzs": 74000,
+      "dish": "plov",
+      "period": "recent",
+      "big": false
+     },
+     {
+      "t": "2026-11-25T19:16",
+      "where": "elsewhere",
+      "uzs": 84000,
+      "dish": "plov",
+      "period": "recent",
+      "big": false
+     },
+     {
+      "t": "2026-11-28T12:42",
+      "where": "elsewhere",
+      "uzs": 84000,
+      "dish": "plov",
+      "period": "recent",
+      "big": false
+     },
+     {
+      "t": "2026-12-06T13:07",
+      "where": "elsewhere",
+      "uzs": 92000,
+      "dish": "plov",
+      "period": "recent",
+      "big": false
+     },
+     {
+      "t": "2026-12-09T12:23",
+      "where": "elsewhere",
+      "uzs": 40000,
+      "dish": "plov",
+      "period": "recent",
+      "big": false
+     },
+     {
+      "t": "2026-12-15T13:16",
+      "where": "elsewhere",
+      "uzs": 54000,
+      "dish": "plov",
+      "period": "recent",
+      "big": false
+     },
+     {
+      "t": "2026-12-18T13:31",
+      "where": "elsewhere",
+      "uzs": 50000,
+      "dish": "plov",
+      "period": "recent",
+      "big": false
+     }
+    ]
+   },
+   "result": {
+    "treated": 727,
+    "control": 91,
+    "ordered_treated": 0.095,
+    "ordered_control": 0.033,
+    "lift_pp": 6.2,
+    "lift_ci95_pp": [
+     2.0,
+     10
+    ],
+    "extra_orders": 45,
+    "proven": true,
+    "title": "Taste match"
+   }
+  },
+  {
+   "id": 3,
+   "goal": "network_gap",
+   "title": "Quiet here, active elsewhere",
+   "question": "Did he go to a rival?",
+   "guests": 1217,
+   "reachable": 1146,
+   "money_30d": 256020000,
+   "home": {
+    "guests": 687,
+    "reachable": 616,
+    "money_30d": 169111000
+   },
+   "rival_dearer": 5,
+   "by_restaurant": {
+    "Demo Burger (simulated)": 687,
+    "Chain D (simulated)": 455,
+    "Chain C (simulated)": 71,
+    "Chain B (simulated)": 2,
+    "Chain E (simulated)": 1,
+    "Chain F (simulated)": 1
+   },
+   "example": {
+    "scenario": 3,
+    "sender": "Demo Burger (simulated)",
+    "net_ref": "net_6b7fe6f2f9a83ba7",
+    "money_30d": 316757,
+    "gap_d": 6.44,
+    "rec_d": 27,
+    "check": 68000,
+    "reason": "ordered here every 6 days; now 27 days; still orders at 2 other places on rhythm",
+    "facts": {
+     "usual_every_d": 6.4,
+     "days_since": 27,
+     "active_elsewhere": 2,
+     "elsewhere_dearer": false
+    },
+    "offer": {
+     "kind": "usual_dish",
+     "level": 0.1,
+     "note": "usual dish, an hour before usual time",
+     "product": "Burger Max",
+     "product_price": 38000
+    },
+    "guest_ref": "dlv_20568111947984a7",
+    "reach": "telegram",
+    "text_uz": "Demo Burger: Burger Max -10%, faqat siz uchun. Promokod: RFB8DTDV, 27.12 gacha. Rad etish: /stop",
+    "text_ru": "Demo Burger: Burger Max −10%, только для вас. Промокод: RFB8DTDV, до 27.12. Отписаться: /stop",
+    "send_at": "2026-12-20 12:00",
+    "code": "RFB8DTDV",
+    "offer_label": "-10% on Burger Max",
+    "timeline": [
+     {
+      "t": "2026-09-24T12:20",
+      "where": "elsewhere",
+      "uzs": 50000,
+      "dish": "plov",
+      "period": "recent",
+      "big": false
+     },
+     {
+      "t": "2026-09-25T15:31",
+      "where": "here",
+      "uzs": 58000,
+      "dish": "Burger Max",
+      "period": "recent",
+      "big": false
+     },
+     {
+      "t": "2026-09-30T13:53",
+      "where": "elsewhere",
+      "uzs": 31000,
+      "dish": null,
+      "period": "recent",
+      "big": false
+     },
+     {
+      "t": "2026-10-01T21:27",
+      "where": "here",
+      "uzs": 58000,
+      "dish": "Burger Max",
+      "period": "recent",
+      "big": false
+     },
+     {
+      "t": "2026-10-07T11:03",
+      "where": "here",
+      "uzs": 74000,
+      "dish": "Burger Max",
+      "period": "recent",
+      "big": false
+     },
+     {
+      "t": "2026-10-10T19:28",
+      "where": "elsewhere",
+      "uzs": 60000,
+      "dish": "plov",
+      "period": "recent",
+      "big": false
+     },
+     {
+      "t": "2026-10-13T13:29",
+      "where": "here",
+      "uzs": 49000,
+      "dish": "Burger Max",
+      "period": "recent",
+      "big": false
+     },
+     {
+      "t": "2026-10-14T15:16",
+      "where": "elsewhere",
+      "uzs": 61000,
+      "dish": "plov",
+      "period": "recent",
+      "big": false
+     },
+     {
+      "t": "2026-10-21T14:39",
+      "where": "elsewhere",
+      "uzs": 48000,
+      "dish": "plov",
+      "period": "recent",
+      "big": false
+     },
+     {
+      "t": "2026-10-24T18:33",
+      "where": "elsewhere",
+      "uzs": 55000,
+      "dish": "plov",
+      "period": "recent",
+      "big": false
+     },
+     {
+      "t": "2026-10-27T13:38",
+      "where": "here",
+      "uzs": 103000,
+      "dish": "Maxi Box",
+      "period": "recent",
+      "big": false
+     },
+     {
+      "t": "2026-11-01T11:48",
+      "where": "elsewhere",
+      "uzs": 50000,
+      "dish": "plov",
+      "period": "recent",
+      "big": false
+     },
+     {
+      "t": "2026-11-03T00:12",
+      "where": "here",
+      "uzs": 70000,
+      "dish": "Burger Max",
+      "period": "recent",
+      "big": false
+     },
+     {
+      "t": "2026-11-03T17:15",
+      "where": "elsewhere",
+      "uzs": 44000,
+      "dish": "plov",
+      "period": "recent",
+      "big": false
+     },
+     {
+      "t": "2026-11-04T13:30",
+      "where": "elsewhere",
+      "uzs": 31000,
+      "dish": null,
+      "period": "recent",
+      "big": false
+     },
+     {
+      "t": "2026-11-10T16:45",
+      "where": "here",
+      "uzs": 59000,
+      "dish": "Lavash classic",
+      "period": "recent",
+      "big": false
+     },
+     {
+      "t": "2026-11-13T17:51",
+      "where": "elsewhere",
+      "uzs": 54000,
+      "dish": "plov",
+      "period": "recent",
+      "big": false
+     },
+     {
+      "t": "2026-11-15T14:45",
+      "where": "elsewhere",
+      "uzs": 61000,
+      "dish": "plov",
+      "period": "recent",
+      "big": false
+     },
+     {
+      "t": "2026-11-18T20:44",
+      "where": "elsewhere",
+      "uzs": 44000,
+      "dish": "plov",
+      "period": "recent",
+      "big": false
+     },
+     {
+      "t": "2026-11-23T22:34",
+      "where": "here",
+      "uzs": 73000,
+      "dish": "Lavash cheese",
+      "period": "recent",
+      "big": false
+     },
+     {
+      "t": "2026-11-24T11:42",
+      "where": "elsewhere",
+      "uzs": 44000,
+      "dish": "plov",
+      "period": "recent",
+      "big": false
+     },
+     {
+      "t": "2026-11-30T20:02",
+      "where": "elsewhere",
+      "uzs": 44000,
+      "dish": "plov",
+      "period": "recent",
+      "big": false
+     },
+     {
+      "t": "2026-12-12T20:22",
+      "where": "elsewhere",
+      "uzs": 66000,
+      "dish": "plov",
+      "period": "recent",
+      "big": false
+     },
+     {
+      "t": "2026-12-13T12:21",
+      "where": "elsewhere",
+      "uzs": 61000,
+      "dish": "plov",
+      "period": "recent",
+      "big": false
+     }
+    ]
+   },
+   "result": {
+    "treated": 946,
+    "control": 136,
+    "ordered_treated": 0.196,
+    "ordered_control": 0.074,
+    "lift_pp": 12,
+    "lift_ci95_pp": [
+     7.1,
+     17
+    ],
+    "extra_orders": 115,
+    "proven": true,
+    "title": "Quiet here, active elsewhere",
+    "net_kept_uzs": 2587000
+   }
+  },
+  {
+   "id": 12,
+   "goal": "moved",
+   "title": "Moved, not left",
+   "question": "Did his life change?",
+   "guests": 787,
+   "reachable": 697,
+   "money_30d": 139220000,
+   "home": {
+    "guests": 787,
+    "reachable": 697,
+    "money_30d": 139220000
+   },
+   "groups": {
+    "near_branch": 504,
+    "out_of_reach": 176,
+    "other_city": 107
+   },
+   "money_lost_30d": 215974000,
+   "example": {
+    "scenario": 12,
+    "sender": "Demo Burger (simulated)",
+    "guest_ref": "dlv_9bfcfb45cd41b736",
+    "net_ref": "net_51055126a9bdda68",
+    "money_30d": 344163,
+    "money_lost_30d": 344163,
+    "gap_d": 4.831,
+    "rec_d": 36,
+    "check": 55417,
+    "reason": "ordered every 5 days from SIM-02 Chilonzor about 1 km away; now orders 3 times near Mirzo Ulugbek, 0.5 km from your SIM-05 Mirzo Ulugbek",
+    "group": "near_branch",
+    "facts": {
+     "old_branch": "SIM-02 Chilonzor",
+     "usual_km": 1.4,
+     "last_km": 1.4,
+     "distance_jump": false,
+     "new_area_near": "SIM-F4 Mirzo Ulugbek",
+     "nearest_branch": "SIM-05 Mirzo Ulugbek",
+     "nearest_km": 0.5,
+     "class": "near_branch"
+    },
+    "offer": {
+     "kind": "free_delivery",
+     "level": 0.0,
+     "gift_uzs": 10000,
+     "branch": "SIM-05 Mirzo Ulugbek",
+     "product": "Burger Max",
+     "product_price": 38000,
+     "note": "no dish discount"
+    },
+    "reach": "telegram",
+    "text_uz": "Demo Burger: yangi manzilingizga Mirzo Ulugbek filialimizdan yetkazamiz. Birinchi yetkazib berish bepul. Promokod: RF7MZQVB, 28.12 gacha. Rad etish: /stop",
+    "text_ru": "Demo Burger: доставляем на ваш новый адрес из филиала Mirzo Ulugbek. Первая доставка бесплатно. Промокод: RF7MZQVB, до 28.12. Отписаться: /stop",
+    "send_at": "2026-12-21 09:00",
+    "code": "RF7MZQVB",
+    "offer_label": "free delivery from SIM-05 Mirzo Ulugbek",
+    "timeline": [
+     {
+      "t": "2026-09-28T02:57",
+      "where": "here",
+      "uzs": 49000,
+      "dish": "Burger Max",
+      "period": "recent",
+      "big": false
+     },
+     {
+      "t": "2026-09-28T14:29",
+      "where": "here",
+      "uzs": 69000,
+      "dish": "Burger Max",
+      "period": "recent",
+      "big": false
+     },
+     {
+      "t": "2026-10-02T00:20",
+      "where": "here",
+      "uzs": 49000,
+      "dish": "Burger Max",
+      "period": "recent",
+      "big": false
+     },
+     {
+      "t": "2026-10-07T22:09",
+      "where": "here",
+      "uzs": 49000,
+      "dish": "Burger Max",
+      "period": "recent",
+      "big": false
+     },
+     {
+      "t": "2026-10-09T12:28",
+      "where": "here",
+      "uzs": 69000,
+      "dish": "Burger Max",
+      "period": "recent",
+      "big": false
+     },
+     {
+      "t": "2026-10-15T12:08",
+      "where": "here",
+      "uzs": 78000,
+      "dish": "Maxi Box",
+      "period": "recent",
+      "big": false
+     },
+     {
+      "t": "2026-10-20T17:37",
+      "where": "here",
+      "uzs": 49000,
+      "dish": "Burger Max",
+      "period": "recent",
+      "big": false
+     },
+     {
+      "t": "2026-10-24T22:23",
+      "where": "here",
+      "uzs": 49000,
+      "dish": "Burger Max",
+      "period": "recent",
+      "big": false
+     },
+     {
+      "t": "2026-10-28T23:29",
+      "where": "here",
+      "uzs": 49000,
+      "dish": "Burger Max",
+      "period": "recent",
+      "big": false
+     },
+     {
+      "t": "2026-11-03T14:56",
+      "where": "here",
+      "uzs": 49000,
+      "dish": "Burger Max",
+      "period": "recent",
+      "big": false
+     },
+     {
+      "t": "2026-11-10T00:34",
+      "where": "here",
+      "uzs": 58000,
+      "dish": "Burger Max",
+      "period": "recent",
+      "big": false
+     },
+     {
+      "t": "2026-11-14T20:30",
+      "where": "here",
+      "uzs": 48000,
+      "dish": "Burger Max",
+      "period": "recent",
+      "big": false
+     },
+     {
+      "t": "2026-12-06T19:25",
+      "where": "elsewhere",
+      "uzs": 64000,
+      "dish": "burger",
+      "period": "recent",
+      "big": false
+     },
+     {
+      "t": "2026-12-13T10:13",
+      "where": "elsewhere",
+      "uzs": 64000,
+      "dish": "burger",
+      "period": "recent",
+      "big": false
+     },
+     {
+      "t": "2026-12-19T14:00",
+      "where": "elsewhere",
+      "uzs": 64000,
+      "dish": "burger",
+      "period": "recent",
+      "big": false
+     }
+    ]
+   },
+   "result": {
+    "treated": 412,
+    "control": 56,
+    "ordered_treated": 0.201,
+    "ordered_control": 0.036,
+    "lift_pp": 17,
+    "lift_ci95_pp": [
+     10,
+     23
+    ],
+    "extra_orders": 68,
+    "proven": true,
+    "title": "Moved, not left",
+    "net_kept_uzs": 1796000
+   }
+  },
+  {
+   "id": 16,
+   "goal": "dish_back",
+   "title": "The dish that vanished",
+   "question": "Did the restaurant change something?",
+   "guests": 719,
+   "reachable": 510,
+   "money_30d": 190275000,
+   "home": {
+    "guests": 719,
+    "reachable": 510,
+    "money_30d": 190275000
+   },
+   "groups": {
+    "silent": 381,
+    "to_rival": 338
+   },
+   "rival_dearer": 152,
+   "branch_losses": [
+    {
+     "branch": "SIM-03 Yunusobod",
+     "dish": "Burger Max",
+     "evenings": 3,
+     "hours_off": 17,
+     "guests_lost": 719,
+     "now_at_rival": 338,
+     "money_lost_30d": 190275000,
+     "text": "Burger Max at SIM-03 Yunusobod: on the stop list 3 Friday evenings; 719 regulars stopped ordering, 338 now order it elsewhere: 190.3 mln so'm a month"
+    }
+   ],
+   "example": {
+    "scenario": 16,
+    "sender": "Demo Burger (simulated)",
+    "guest_ref": "dlv_8aee2a50831e7bb5",
+    "net_ref": "net_bd481fae05770899",
+    "money_30d": 331548,
+    "gap_d": 4.598,
+    "rec_d": 37,
+    "check": 50818,
+    "group": "to_rival",
+    "reason": "orders Burger Max at SIM-03 Yunusobod on Friday evenings; it was on the stop list then on 20 Nov, 27 Nov, 04 Dec; silent here since; ordered the same dish elsewhere those evenings (3x)",
+    "facts": {
+     "dish": "Burger Max",
+     "branch": "SIM-03 Yunusobod",
+     "misses": 3,
+     "dates": "20 Nov, 27 Nov, 04 Dec",
+     "same_evening_elsewhere": 3,
+     "orders_elsewhere_since": 2,
+     "weekday": "Friday",
+     "usual_hour": 19,
+     "dates_iso": [
+      "2026-11-20",
+      "2026-11-27",
+      "2026-12-04"
+     ],
+     "rival_price": 43000,
+     "home_price": 38000,
+     "rival_dearer": true
+    },
+    "offer": {
+     "kind": "its_back",
+     "level": 0.0,
+     "product": "Burger Max",
+     "product_price": 38000,
+     "ladder": [
+      {
+       "step": 1,
+       "when": "next Friday 11:00",
+       "action": "it's back (no code)",
+       "level": 0.0
+      },
+      {
+       "step": 2,
+       "when": "if no order in 7 days",
+       "action": "stop: they pay more there, a code is wasted",
+       "level": 0.0
+      }
+     ]
+    },
+    "reach": "telegram",
+    "text_uz": "Demo Burger: Burger Max yana bor. Juma kechqurun ham. Buyurtma botimizda. Rad etish: /stop",
+    "text_ru": "Demo Burger: Burger Max снова в меню, и в пятницу вечером тоже. Закажите в нашем боте. Отписаться: /stop",
+    "send_at": "2026-12-25 11:00",
+    "code": null,
+    "offer_label": "it's back (code only if no order in 7 days)",
+    "timeline": [
+     {
+      "t": "2026-09-25T19:27",
+      "where": "here",
+      "uzs": 61000,
+      "dish": "Burger Max",
+      "period": "recent",
+      "big": false
+     },
+     {
+      "t": "2026-10-02T20:48",
+      "where": "here",
+      "uzs": 51000,
+      "dish": "Burger Max",
+      "period": "recent",
+      "big": false
+     },
+     {
+      "t": "2026-10-04T15:39",
+      "where": "here",
+      "uzs": 49000,
+      "dish": "Burger Max",
+      "period": "recent",
+      "big": false
+     },
+     {
+      "t": "2026-10-09T20:22",
+      "where": "here",
+      "uzs": 61000,
+      "dish": "Burger Max",
+      "period": "recent",
+      "big": false
+     },
+     {
+      "t": "2026-10-13T20:07",
+      "where": "here",
+      "uzs": 38000,
+      "dish": "Nuggets 9",
+      "period": "recent",
+      "big": false
+     },
+     {
+      "t": "2026-10-16T19:23",
+      "where": "here",
+      "uzs": 49000,
+      "dish": "Burger Max",
+      "period": "recent",
+      "big": false
+     },
+     {
+      "t": "2026-10-23T20:37",
+      "where": "here",
+      "uzs": 61000,
+      "dish": "Burger Max",
+      "period": "recent",
+      "big": false
+     },
+     {
+      "t": "2026-10-30T20:19",
+      "where": "here",
+      "uzs": 51000,
+      "dish": "Burger Max",
+      "period": "recent",
+      "big": false
+     },
+     {
+      "t": "2026-11-06T19:06",
+      "where": "here",
+      "uzs": 49000,
+      "dish": "Burger Max",
+      "period": "recent",
+      "big": false
+     },
+     {
+      "t": "2026-11-10T19:06",
+      "where": "here",
+      "uzs": 28000,
+      "dish": "Nuggets 9",
+      "period": "recent",
+      "big": false
+     },
+     {
+      "t": "2026-11-13T19:26",
+      "where": "here",
+      "uzs": 61000,
+      "dish": "Burger Max",
+      "period": "recent",
+      "big": false
+     },
+     {
+      "t": "2026-11-20T20:32",
+      "where": "elsewhere",
+      "uzs": 64000,
+      "dish": "burger",
+      "period": "recent",
+      "big": false
+     },
+     {
+      "t": "2026-11-27T20:45",
+      "where": "elsewhere",
+      "uzs": 64000,
+      "dish": "burger",
+      "period": "recent",
+      "big": false
+     },
+     {
+      "t": "2026-12-04T20:40",
+      "where": "elsewhere",
+      "uzs": 64000,
+      "dish": "burger",
+      "period": "recent",
+      "big": false
+     },
+     {
+      "t": "2026-12-11T19:17",
+      "where": "elsewhere",
+      "uzs": 64000,
+      "dish": "burger",
+      "period": "recent",
+      "big": false
+     },
+     {
+      "t": "2026-12-18T19:34",
+      "where": "elsewhere",
+      "uzs": 64000,
+      "dish": "burger",
+      "period": "recent",
+      "big": false
+     }
+    ]
+   },
+   "result": {
+    "treated": 602,
+    "control": 82,
+    "ordered_treated": 0.163,
+    "ordered_control": 0.037,
+    "lift_pp": 13,
+    "lift_ci95_pp": [
+     7.6,
+     18
+    ],
+    "extra_orders": 76,
+    "proven": true,
+    "title": "The dish that vanished",
+    "net_kept_uzs": 3130000
+   }
+  },
+  {
+   "id": 14,
+   "goal": "big_table",
+   "title": "The big table",
+   "question": "Did his life change?",
+   "guests": 1611,
+   "reachable": 1498,
+   "money_30d": 428374000,
+   "home": {
+    "guests": 1611,
+    "reachable": 1498,
+    "money_30d": 428374000
+   },
+   "groups": {
+    "new_year": 931,
+    "two_rhythms": 433,
+    "big_elsewhere": 247
+   },
+   "example": {
+    "scenario": 14,
+    "sender": "Demo Burger (simulated)",
+    "guest_ref": "dlv_95adb61b13dc724c",
+    "net_ref": "net_5be46b74d084efeb",
+    "money_30d": 305714,
+    "gap_d": 4.919,
+    "rec_d": 5.651,
+    "check": 90158,
+    "group": "two_rhythms",
+    "reason": "a big order (285k) every 28 days on a weekend, besides small ones; the next is due around 20 Dec",
+    "facts": {
+     "big_every_d": 28,
+     "next_due": "2026-12-20",
+     "big_orders_where": "here",
+     "new_year_last_year": false,
+     "pre_order_by": "2026-12-29"
+    },
+    "offer": {
+     "kind": "pre_order",
+     "level": 0.0,
+     "gift_uzs": 15000,
+     "min_order": 150000,
+     "product": "Maxi Box",
+     "product_price": 58000,
+     "note": "15,000 off orders from 150,000, ordered two days ahead; New Year table: pre-order by 29 Dec"
+    },
+    "reach": "telegram",
+    "text_uz": "Demo Burger: katta dasturxon? 150 000 so'mdan buyurtmaga 15 000 so'm chegirma, ikki kun oldin buyurtma bering. Yangi yil dasturxoni: 29-dekabrgacha. Promokod: RFPEKUH2, 31.12 gacha. Rad etish: /stop",
+    "text_ru": "Demo Burger: большой стол? Скидка 15 000 сум на заказ от 150 000 при заказе за два дня. Новогодний стол: предзаказ до 29 декабря. Промокод: RFPEKUH2, до 31.12. Отписаться: /stop",
+    "send_at": "2026-12-24 11:00",
+    "code": "RFPEKUH2",
+    "offer_label": "15,000 off a big pre-order",
+    "timeline": [
+     {
+      "t": "2026-09-26T19:05",
+      "where": "here",
+      "uzs": 56000,
+      "dish": "Lavash classic",
+      "period": "recent",
+      "big": false
+     },
+     {
+      "t": "2026-09-27T18:44",
+      "where": "here",
+      "uzs": 313000,
+      "dish": "Maxi Box",
+      "period": "recent",
+      "big": true
+     },
+     {
+      "t": "2026-10-04T16:52",
+      "where": "here",
+      "uzs": 49000,
+      "dish": "Burger Max",
+      "period": "recent",
+      "big": false
+     },
+     {
+      "t": "2026-10-12T19:57",
+      "where": "here",
+      "uzs": 56000,
+      "dish": "Lavash classic",
+      "period": "recent",
+      "big": false
+     },
+     {
+      "t": "2026-10-17T18:18",
+      "where": "here",
+      "uzs": 56000,
+      "dish": "Lavash classic",
+      "period": "recent",
+      "big": false
+     },
+     {
+      "t": "2026-10-22T18:20",
+      "where": "here",
+      "uzs": 47000,
+      "dish": "Lavash classic",
+      "period": "recent",
+      "big": false
+     },
+     {
+      "t": "2026-10-25T18:24",
+      "where": "here",
+      "uzs": 268000,
+      "dish": "Maxi Box",
+      "period": "recent",
+      "big": true
+     },
+     {
+      "t": "2026-10-25T19:10",
+      "where": "here",
+      "uzs": 47000,
+      "dish": "Lavash classic",
+      "period": "recent",
+      "big": false
+     },
+     {
+      "t": "2026-10-29T00:33",
+      "where": "here",
+      "uzs": 56000,
+      "dish": "Lavash classic",
+      "period": "recent",
+      "big": false
+     },
+     {
+      "t": "2026-11-07T12:51",
+      "where": "here",
+      "uzs": 59000,
+      "dish": "Lavash classic",
+      "period": "recent",
+      "big": false
+     },
+     {
+      "t": "2026-11-11T01:30",
+      "where": "here",
+      "uzs": 75000,
+      "dish": "Lavash classic",
+      "period": "recent",
+      "big": false
+     },
+     {
+      "t": "2026-11-11T19:59",
+      "where": "here",
+      "uzs": 67000,
+      "dish": "Nuggets 9",
+      "period": "recent",
+      "big": false
+     },
+     {
+      "t": "2026-11-16T17:45",
+      "where": "here",
+      "uzs": 40000,
+      "dish": "Lavash classic",
+      "period": "recent",
+      "big": false
+     },
+     {
+      "t": "2026-11-22T12:32",
+      "where": "here",
+      "uzs": 50000,
+      "dish": "Lavash classic",
+      "period": "recent",
+      "big": false
+     },
+     {
+      "t": "2026-11-22T18:23",
+      "where": "here",
+      "uzs": 275000,
+      "dish": "Maxi Box",
+      "period": "recent",
+      "big": true
+     },
+     {
+      "t": "2026-11-27T11:24",
+      "where": "here",
+      "uzs": 52000,
+      "dish": "Lavash classic",
+      "period": "recent",
+      "big": false
+     },
+     {
+      "t": "2026-11-30T17:05",
+      "where": "here",
+      "uzs": 38000,
+      "dish": "Hot-dog",
+      "period": "recent",
+      "big": false
+     },
+     {
+      "t": "2026-12-08T00:37",
+      "where": "here",
+      "uzs": 50000,
+      "dish": "Lavash classic",
+      "period": "recent",
+      "big": false
+     },
+     {
+      "t": "2026-12-15T12:11",
+      "where": "here",
+      "uzs": 59000,
+      "dish": "Lavash classic",
+      "period": "recent",
+      "big": false
+     }
+    ]
+   },
+   "result": {
+    "treated": 86,
+    "control": 97,
+    "ordered_treated": 0.209,
+    "ordered_control": 0.072,
+    "lift_pp": 14,
+    "lift_ci95_pp": [
+     3.7,
+     24
+    ],
+    "extra_orders": 12,
+    "proven": true,
+    "title": "The big table",
+    "net_kept_uzs": 1895000
+   }
+  },
+  {
+   "id": 21,
+   "goal": "away",
+   "title": "Away, not gone",
+   "question": "Did his life change?",
+   "guests": 716,
+   "reachable": 650,
+   "money_30d": 262318000,
+   "home": {
+    "guests": 716,
+    "reachable": 650,
+    "money_30d": 262318000
+   },
+   "groups": {
+    "left_early": 393,
+    "still_here": 323
+   },
+   "spend_saved": 2770000,
+   "welcome_back": "2027-01-20",
+   "example": {
+    "scenario": 21,
+    "sender": "Demo Burger (simulated)",
+    "guest_ref": "dlv_2ed7f08a4736e232",
+    "net_ref": "net_f9513d386203e38f",
+    "money_30d": 486000,
+    "gap_d": 3.111,
+    "rec_d": 6.276,
+    "check": 50400,
+    "group": "left_early",
+    "reason": "orders every 3 days; last winter paused 16 Dec - 18 Jan (the school break), then came back; quiet 6 days now: away, not gone",
+    "facts": {
+     "paused_last_year": "2025-12-16 .. 2026-01-18",
+     "break_this_year": "2026-12-21 .. 2027-01-17",
+     "welcome_back": "2027-01-18",
+     "quiet_now": true
+    },
+    "offer": {
+     "kind": "hold",
+     "level": 0.0,
+     "hold": true,
+     "hold_until": "2027-01-17",
+     "welcome_back": "2027-01-18",
+     "product": "Shaurma",
+     "product_price": 30000,
+     "ladder": [
+      {
+       "step": 1,
+       "when": "2026-12-21 .. 2027-01-17",
+       "action": "hold: no spend while away"
+      },
+      {
+       "step": 2,
+       "when": "2027-01-18 10:00",
+       "action": "welcome back, free delivery",
+       "gift_uzs": 10000
+      }
+     ]
+    },
+    "reach": "telegram",
+    "text_uz": "Demo Burger: Toshkentga xush kelibsiz! Shaurma va bepul yetkazib berish. Rad etish: /stop",
+    "text_ru": "Demo Burger: с возвращением в Ташкент! Shaurma и бесплатная доставка. Отписаться: /stop",
+    "send_at": "2027-01-18 10:00",
+    "code": null,
+    "offer_label": "hold until 2027-01-17, welcome back 2027-01-18",
+    "timeline": [
+     {
+      "t": "2025-11-24T21:12",
+      "where": "here",
+      "uzs": 76000,
+      "dish": "Lavash classic",
+      "period": "year_ago",
+      "big": false
+     },
+     {
+      "t": "2025-11-26T22:59",
+      "where": "here",
+      "uzs": 47000,
+      "dish": "Lavash classic",
+      "period": "year_ago",
+      "big": false
+     },
+     {
+      "t": "2025-11-28T00:16",
+      "where": "here",
+      "uzs": 56000,
+      "dish": "Lavash classic",
+      "period": "year_ago",
+      "big": false
+     },
+     {
+      "t": "2025-11-30T21:30",
+      "where": "here",
+      "uzs": 43000,
+      "dish": "Cheeseburger",
+      "period": "year_ago",
+      "big": false
+     },
+     {
+      "t": "2025-12-04T00:27",
+      "where": "here",
+      "uzs": 47000,
+      "dish": "Lavash classic",
+      "period": "year_ago",
+      "big": false
+     },
+     {
+      "t": "2025-12-06T23:25",
+      "where": "here",
+      "uzs": 68000,
+      "dish": "Lavash classic",
+      "period": "year_ago",
+      "big": false
+     },
+     {
+      "t": "2025-12-10T23:54",
+      "where": "here",
+      "uzs": 47000,
+      "dish": "Lavash classic",
+      "period": "year_ago",
+      "big": false
+     },
+     {
+      "t": "2025-12-16T22:05",
+      "where": "here",
+      "uzs": 76000,
+      "dish": "Lavash classic",
+      "period": "year_ago",
+      "big": false
+     },
+     {
+      "t": "2026-01-18T21:17",
+      "where": "here",
+      "uzs": 68000,
+      "dish": "Lavash classic",
+      "period": "year_ago",
+      "big": false
+     },
+     {
+      "t": "2026-01-22T00:42",
+      "where": "here",
+      "uzs": 47000,
+      "dish": "Lavash classic",
+      "period": "year_ago",
+      "big": false
+     },
+     {
+      "t": "2026-01-26T23:13",
+      "where": "here",
+      "uzs": 47000,
+      "dish": "Lavash classic",
+      "period": "year_ago",
+      "big": false
+     },
+     {
+      "t": "2026-01-29T22:26",
+      "where": "here",
+      "uzs": 68000,
+      "dish": "Lavash classic",
+      "period": "year_ago",
+      "big": false
+     },
+     {
+      "t": "2026-09-23T20:16",
+      "where": "here",
+      "uzs": 38000,
+      "dish": "Hot-dog",
+      "period": "recent",
+      "big": false
+     },
+     {
+      "t": "2026-09-30T00:11",
+      "where": "here",
+      "uzs": 43000,
+      "dish": "Cheeseburger",
+      "period": "recent",
+      "big": false
+     },
+     {
+      "t": "2026-10-01T22:42",
+      "where": "here",
+      "uzs": 41000,
+      "dish": "Shaurma",
+      "period": "recent",
+      "big": false
+     },
+     {
+      "t": "2026-10-04T22:14",
+      "where": "here",
+      "uzs": 75000,
+      "dish": "Shaurma",
+      "period": "recent",
+      "big": false
+     },
+     {
+      "t": "2026-10-08T00:12",
+      "where": "here",
+      "uzs": 41000,
+      "dish": "Shaurma",
+      "period": "recent",
+      "big": false
+     },
+     {
+      "t": "2026-10-16T23:38",
+      "where": "here",
+      "uzs": 61000,
+      "dish": "Shaurma",
+      "period": "recent",
+      "big": false
+     },
+     {
+      "t": "2026-10-19T21:17",
+      "where": "here",
+      "uzs": 41000,
+      "dish": "Shaurma",
+      "period": "recent",
+      "big": false
+     },
+     {
+      "t": "2026-10-22T23:53",
+      "where": "here",
+      "uzs": 38000,
+      "dish": "Nuggets 9",
+      "period": "recent",
+      "big": false
+     },
+     {
+      "t": "2026-10-29T23:53",
+      "where": "here",
+      "uzs": 42000,
+      "dish": "Cheeseburger",
+      "period": "recent",
+      "big": false
+     },
+     {
+      "t": "2026-10-31T20:56",
+      "where": "here",
+      "uzs": 50000,
+      "dish": "Shaurma",
+      "period": "recent",
+      "big": false
+     },
+     {
+      "t": "2026-11-05T00:18",
+      "where": "here",
+      "uzs": 41000,
+      "dish": "Shaurma",
+      "period": "recent",
+      "big": false
+     },
+     {
+      "t": "2026-11-10T20:36",
+      "where": "here",
+      "uzs": 66000,
+      "dish": "Shaurma",
+      "period": "recent",
+      "big": false
+     },
+     {
+      "t": "2026-11-13T23:16",
+      "where": "here",
+      "uzs": 31000,
+      "dish": "Shaurma",
+      "period": "recent",
+      "big": false
+     },
+     {
+      "t": "2026-11-16T20:21",
+      "where": "here",
+      "uzs": 51000,
+      "dish": "Shaurma",
+      "period": "recent",
+      "big": false
+     },
+     {
+      "t": "2026-11-22T23:23",
+      "where": "here",
+      "uzs": 41000,
+      "dish": "Shaurma",
+      "period": "recent",
+      "big": false
+     },
+     {
+      "t": "2026-11-29T22:04",
+      "where": "here",
+      "uzs": 41000,
+      "dish": "Shaurma",
+      "period": "recent",
+      "big": false
+     },
+     {
+      "t": "2026-12-03T20:31",
+      "where": "here",
+      "uzs": 78000,
+      "dish": "Maxi Box",
+      "period": "recent",
+      "big": false
+     },
+     {
+      "t": "2026-12-08T23:22",
+      "where": "here",
+      "uzs": 74000,
+      "dish": "Lavash classic",
+      "period": "recent",
+      "big": false
+     },
+     {
+      "t": "2026-12-11T20:03",
+      "where": "here",
+      "uzs": 75000,
+      "dish": "Shaurma",
+      "period": "recent",
+      "big": false
+     },
+     {
+      "t": "2026-12-14T21:11",
+      "where": "here",
+      "uzs": 40000,
+      "dish": "Shaurma",
+      "period": "recent",
+      "big": false
+     }
+    ]
+   },
+   "result": {
+    "title": "Away, not gone",
+    "held": 679,
+    "ordered_while_held": 0.052,
+    "spend_avoided_uzs": 2835000,
+    "note": "held guests get nothing during the break; their orders show they are away"
+   }
+  }
+ ],
+ "restaurants": [
+  {
+   "restaurant": "Demo Burger (simulated)",
+   "home": true,
+   "type": "fast food",
+   "branches": 6,
+   "orders": 256164,
+   "guests": 29719,
+   "price_vs_home": 1.0
+  },
+  {
+   "restaurant": "Chain B (simulated)",
+   "home": false,
+   "type": "fast food",
+   "branches": 5,
+   "orders": 41650,
+   "guests": 8339,
+   "price_vs_home": 0.977
+  },
+  {
+   "restaurant": "Chain F (simulated)",
+   "home": false,
+   "type": "fast food",
+   "branches": 4,
+   "orders": 23922,
+   "guests": 4574,
+   "price_vs_home": 1.126
+  },
+  {
+   "restaurant": "Chain C (simulated)",
+   "home": false,
+   "type": "plov house",
+   "branches": 4,
+   "orders": 55352,
+   "guests": 6798,
+   "price_vs_home": null
+  },
+  {
+   "restaurant": "Chain D (simulated)",
+   "home": false,
+   "type": "plov house",
+   "branches": 3,
+   "orders": 34496,
+   "guests": 5567,
+   "price_vs_home": null
+  },
+  {
+   "restaurant": "Chain E (simulated)",
+   "home": false,
+   "type": "plov house",
+   "branches": 2,
+   "orders": 9129,
+   "guests": 1711,
+   "price_vs_home": null
+  }
+ ],
+ "plan": {
+  "plan_id": "dlv_20261220_090000_sc",
+  "sent": "2026-12-20T09:00:00"
+ },
+ "banner": "Simulated network: invented restaurants, guests and numbers.",
+ "i18n": {
+  "title": {
+   "en": {
+    "1": "Price switch",
+    "2": "Taste match",
+    "3": "Quiet here, active elsewhere",
+    "12": "Moved, not left",
+    "16": "The dish that vanished",
+    "14": "The big table",
+    "21": "Away, not gone"
+   },
+   "uz": {
+    "1": "Narx sababli ketgan",
+    "2": "Ta'mi mos mehmon",
+    "3": "Bu yerda jim, boshqa joyda faol",
+    "12": "Ko'chgan, ketmagan",
+    "16": "Yo'qolgan taom",
+    "14": "Katta dasturxon",
+    "21": "Ta'tilda, ketmagan"
+   },
+   "ru": {
+    "1": "Ушёл из-за цены",
+    "2": "Совпадение вкуса",
+    "3": "Здесь молчит, там заказывает",
+    "12": "Переехал, а не ушёл",
+    "16": "Пропавшее блюдо",
+    "14": "Большой стол",
+    "21": "Уехал, а не ушёл"
+   }
+  },
+  "question": {
+   "en": {},
+   "uz": {
+    "Did he go to a rival?": "Raqobatchiga o'tdimi?",
+    "Did his life change?": "Hayoti o'zgardimi?",
+    "Did we change something?": "Biz nimanidir o'zgartirdikmi?",
+    "Did the restaurant change something?": "Restoran nimanidir o'zgartirdimi?"
+   },
+   "ru": {
+    "Did he go to a rival?": "Ушёл к конкуренту?",
+    "Did his life change?": "Изменилась жизнь?",
+    "Did we change something?": "Мы что-то изменили?",
+    "Did the restaurant change something?": "Ресторан что-то изменил?"
+   }
+  },
+  "why": {
+   "en": {
+    "1": "Stopped here; orders the same dish at a rival for less",
+    "2": "Orders plov at two places, never at the third that delivers to them",
+    "3": "Overdue here by their own rhythm, still ordering elsewhere",
+    "12": "Moved home; another branch can reach the new address",
+    "16": "Their usual dish was on the stop list at their usual time",
+    "14": "Host a big order about once a month; the next one is due",
+    "21": "Students away for the winter break: hold, welcome back later"
+   },
+   "uz": {
+    "1": "Bu yerda to'xtadi; xuddi shu taomni raqobatchida arzonroq olyapti",
+    "2": "Oshni ikki joydan oladi, o'ziga yetkazadigan uchinchisidan hech qachon",
+    "3": "O'z ritmiga ko'ra kechikdi, boshqa joyda buyurtma berishda davom etyapti",
+    "12": "Uyi ko'chdi; yangi manzilga boshqa filial yetkazib bera oladi",
+    "16": "Odatdagi taomi odatdagi vaqtida stop-listda edi",
+    "14": "Oyiga bir marta katta buyurtma beradi; navbatdagisi yaqin",
+    "21": "Talabalar qishki ta'tilda: hozir yubormaymiz, keyin kutib olamiz"
+   },
+   "ru": {
+    "1": "Перестал заказывать; берёт то же блюдо у конкурента дешевле",
+    "2": "Берёт плов в двух местах, но не в третьем, которое к нему доставляет",
+    "3": "Просрочил свой ритм здесь, но заказывает в другом месте",
+    "12": "Переехал; новый адрес обслуживает другой филиал",
+    "16": "Его обычное блюдо было в стоп-листе в его обычное время",
+    "14": "Раз в месяц делает большой заказ; следующий скоро",
+    "21": "Студенты на зимних каникулах: сейчас не пишем, встретим позже"
+   }
+  },
+  "offer": {
+   "en": {
+    "price_ladder": "Their dish at the rival's price minus 1,000, a second step after 7 silent days",
+    "first_order": "A first-order code at the new restaurant (consent only)",
+    "usual_dish": "Their usual dish, an hour before their usual time",
+    "reminder": "A reminder, no discount",
+    "free_delivery": "Free delivery from the nearest branch, no dish discount",
+    "its_back": "\"It's back\" first; a code only as a second step",
+    "pre_order": "15,000 off a pre-order of 150,000+, before the next big order is due",
+    "hold": "Nothing now; welcome back on 18 January"
+   },
+   "uz": {
+    "price_ladder": "Taomi raqobatchi narxidan 1 000 arzon, 7 kun jim bo'lsa ikkinchi qadam",
+    "first_order": "Yangi restoranda birinchi buyurtma kodi (faqat roziligi bilan)",
+    "usual_dish": "Odatdagi taomi, odatdagi vaqtidan bir soat oldin",
+    "reminder": "Eslatma, chegirmasiz",
+    "free_delivery": "Eng yaqin filialdan bepul yetkazish, taomga chegirma yo'q",
+    "its_back": "Avval \"Yana bor\" xabari; kod faqat ikkinchi qadamda",
+    "pre_order": "150 000+ oldindan buyurtmaga 15 000 chegirma, katta buyurtmasidan oldin",
+    "hold": "Hozir hech narsa; 18-yanvarda kutib olamiz"
+   },
+   "ru": {
+    "price_ladder": "Его блюдо по цене конкурента минус 1 000, второй шаг через 7 дней тишины",
+    "first_order": "Код на первый заказ в новом ресторане (только с согласия)",
+    "usual_dish": "Его обычное блюдо, за час до обычного времени",
+    "reminder": "Напоминание без скидки",
+    "free_delivery": "Бесплатная доставка из ближайшего филиала, без скидки на блюдо",
+    "its_back": "Сначала «Снова в меню»; код только вторым шагом",
+    "pre_order": "15 000 скидки на предзаказ от 150 000, до следующего большого заказа",
+    "hold": "Сейчас ничего; встретим 18 января"
+   }
+  }
+ }
+}

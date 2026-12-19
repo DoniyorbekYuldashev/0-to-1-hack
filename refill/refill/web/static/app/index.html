@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f5f6f3">
+<title>Refill</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%232370cd'/%3E%3Cpath d='M21.5 11.5A7 7 0 1 0 23 17' fill='none' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3Cpath d='M19 8.5l3.2 3.2-3.6 2.6' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<script>
+  // relative paths need a trailing slash: /app -> /app/
+  if (!/\/$/.test(location.pathname) && !/\.[a-z0-9]+$/i.test(location.pathname)) location.replace(location.pathname + '/' + location.search + location.hash);
+</script>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="app" id="app">
+  <aside class="side" id="side" aria-label="Refill">
+    <a class="brand" href="#/today" aria-label="Refill">
+      <span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M17.2 7.6A7 7 0 1 0 19 13"/><path d="M14.6 4.6l3 3-3.4 2.4"/></svg></span>
+      <span>Refill</span>
+    </a>
+    <nav class="nav" id="nav"></nav>
+    <div class="side-foot">
+      <div class="seg" id="langs" role="group" aria-label="Language">
+        <button type="button" data-lang="uz">UZ</button><button type="button" data-lang="ru">RU</button><button type="button" data-lang="en">EN</button>
+      </div>
+      <div class="side-note" id="sidenote"></div>
+    </div>
+  </aside>
+  <div class="scrim" id="scrim"></div>
+  <div class="main">
+    <header class="top">
+      <button class="menu-btn" id="menuBtn" type="button" aria-label="Menu" aria-controls="side" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <span class="rest" id="rest">&nbsp;</span>
+      <span id="badges" style="display:flex;gap:6px"></span>
+      <span class="spacer"></span>
+      <span class="meta" id="period"></span>
+      <span class="dot-status" id="aistatus" hidden><i></i><span></span></span>
+    </header>
+    <div class="simbanner" id="simbanner" hidden></div>
+    <main class="view" id="view" tabindex="-1"></main>
+  </div>
+</div>
+<div class="drawer-scrim" id="drawerScrim" hidden></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle" hidden></aside>
+<div class="tip" id="tip" role="tooltip"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>

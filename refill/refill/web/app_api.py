@@ -261,7 +261,7 @@ OFFER = {
            "free_delivery": "Free delivery from the nearest branch, no dish discount",
            "its_back": "\"It's back\" first; a code only as a second step",
            "pre_order": "15,000 off a pre-order of 150,000+, before the next big order is due",
-           "hold": "Nothing now; welcome back on 18 January"},
+           "hold": "Nothing now; a welcome-back message after the break"},
     "uz": {"price_ladder": "Taomi raqobatchi narxidan 1 000 arzon, 7 kun jim bo'lsa ikkinchi qadam",
            "first_order": "Yangi restoranda birinchi buyurtma kodi (faqat roziligi bilan)",
            "usual_dish": "Odatdagi taomi, odatdagi vaqtidan bir soat oldin",
@@ -269,7 +269,7 @@ OFFER = {
            "free_delivery": "Eng yaqin filialdan bepul yetkazish, taomga chegirma yo'q",
            "its_back": "Avval \"Yana bor\" xabari; kod faqat ikkinchi qadamda",
            "pre_order": "150 000+ oldindan buyurtmaga 15 000 chegirma, katta buyurtmasidan oldin",
-           "hold": "Hozir hech narsa; 18-yanvarda kutib olamiz"},
+           "hold": "Hozir hech narsa; ta'tildan keyin \"Xush kelibsiz\" xabari"},
     "ru": {"price_ladder": "Его блюдо по цене конкурента минус 1 000, второй шаг через 7 дней тишины",
            "first_order": "Код на первый заказ в новом ресторане (только с согласия)",
            "usual_dish": "Его обычное блюдо, за час до обычного времени",
@@ -277,7 +277,7 @@ OFFER = {
            "free_delivery": "Бесплатная доставка из ближайшего филиала, без скидки на блюдо",
            "its_back": "Сначала «Снова в меню»; код только вторым шагом",
            "pre_order": "15 000 скидки на предзаказ от 150 000, до следующего большого заказа",
-           "hold": "Сейчас ничего; встретим 18 января"},
+           "hold": "Сейчас ничего; после каникул сообщение «С возвращением»"},
 }
 
 
@@ -365,8 +365,13 @@ def _result(p: dict) -> dict:
     c = sum(r.get("control", 0) for r in lifts)
     ot = sum(r.get("ordered_treated", 0) * r.get("treated", 0) for r in lifts) / t if t else None
     oc = sum(r.get("ordered_control", 0) * r.get("control", 0) for r in lifts) / c if c else None
+    ci = None
+    if ot is not None and oc is not None:   # pooled over the measured scenarios (each has its own control)
+        se = math.sqrt(ot * (1 - ot) / t + oc * (1 - oc) / c)
+        ci = [round((ot - oc - 1.96 * se) * 100, 1), round((ot - oc + 1.96 * se) * 100, 1)]
     return {"status": "measured", "treated": t, "control": c, "ordered_treated": ot, "ordered_control": oc,
             "lift_pp": round((ot - oc) * 100, 1) if ot is not None and oc is not None else None,
+            "lift_ci95_pp": ci, "ci_note": "pooled over scenarios",
             "kept_uzs": round(sum(float(r.get("net_kept_uzs") or 0) for r in lifts), -3),
             "proven": sum(bool(r.get("proven")) for r in lifts), "scenarios_measured": len(lifts),
             "by_scenario": by}
@@ -386,7 +391,8 @@ def _brief_plan(p: dict, appr: dict) -> dict:
             "budget_uzs": p.get("budget"), "treated": p.get("treated"), "control": p.get("local_control"),
             "held": p.get("hold"), "expected_net_uzs": exp.get("net_expected"),
             "approved_at": (appr.get(p["plan_id"]) or {}).get("approved_at"),
-            "result": {k: res.get(k) for k in ("status", "lift_pp", "kept_uzs", "proven", "scenarios_measured")}}
+            "result": {k: res.get(k) for k in ("status", "lift_pp", "lift_ci95_pp", "kept_uzs", "proven",
+                                              "scenarios_measured")}}
 
 
 def campaigns() -> dict:
@@ -442,7 +448,7 @@ def plan_campaign(body: dict) -> dict:
     ids = [int(x) for x in (body.get("scenarios") or []) if str(x).isdigit() and int(x) in S.SCENARIOS]
     md = float(body.get("max_discount") or s["max_discount"])
     md = max(0.0, min(md, float(s["max_discount"])))
-    p = S.plan(budget=budget, goal="scenarios", max_level=md, only=ids or None)
+    p = S.plan(budget=budget, goal="scenarios", max_level=md, only=ids or None, sender=_summary().get("restaurant"))
     if p.get("error"):
         return p
     return campaign(p["plan_id"])

@@ -68,6 +68,8 @@ def test_route_allows_read_only_pages():
     assert route("/winback").upstream == "qayt"
     assert route("/api/winback/report").ttl > 0
     assert route("/demo").upstream == "call"
+    assert route("/proof").path == "/proof"
+    assert route("/proof/chart.svg").upstream == "qayt"
     assert route("/demo/static/demo.js").upstream == "call"
 
 

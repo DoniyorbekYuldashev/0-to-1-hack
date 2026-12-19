@@ -78,25 +78,25 @@ The simulator knows each guest's true uplift. Models are trained on the Septembe
 on November, where discount and channel were fully randomized. The replay uses the exact logging
 propensities. It runs in a separate database (`var/validation/sim_seed7.duckdb`).
 
-- **Ranking:** production S-learner Spearman 0.61 against the true uplift, vs 0.36 for the T-learner.
-- **Policies, measured by true profit:**
+- **Ranking:** production S-learner Spearman about 0.6 against the true uplift, vs about 0.35 for the T-learner.
+- **Policies, measured by true profit** (LightGBM threads move these numbers by about 1% between runs):
 
   | Policy | True profit (so'm) | True extra returns |
   |---|---|---|
-  | Qayt | 10.0M | 374 |
+  | Qayt | ≈9.9–10.0M | ≈372 |
   | "silent ≥ 30 days → 15% SMS" trigger | 5.0M | 221 |
   | 15% SMS to everyone | 1.8M | 285 |
 
   The trigger is **our assumption** of a typical Delever default and still needs checking with Delever.
   On this seed, every policy's true value falls inside its DR 90% interval. One caveat: Qayt's own policy
   picks a discount and a channel per guest, so only about 1 in 9 log rows match it, and its interval is wide
-  (±240 returns). On a second simulator seed (11, the test database) its DR estimate came in low (122–219
+  (about ±180–240 returns across runs). On a second simulator seed (11, the test database) its DR estimate came in low (122–219
   against a true value of about 370) and missed the interval once in three runs. The single-action policies
   (trigger, everyone) were covered on both seeds. Treat the replay as a check on the ranking, not as a
   precise forecast of the gain.
 - **Personal-rhythm gate:** the true uplift of a 15% SMS is 7.8 pp for overdue guests, 5.2 pp for guests
   still on rhythm and 3.6 pp for likely-gone guests, which supports the thresholds. As a hard filter, though,
-  the gate cuts total profit (6.8M vs 10.0M) while raising per-send efficiency. Qayt therefore uses it for
+  the gate cuts total profit (≈6.8M vs ≈10M) while raising per-send efficiency. Qayt therefore uses it for
   **timing and ordering**, not to exclude guests.
 - **Order log (lapse detection):** days silent predicts "will not return" better than the own-rhythm ratio
   (AUC 0.71 vs 0.60). The rhythm earns its place in who *responds*, not in who is gone. The daily forecast
@@ -169,23 +169,23 @@ Cost curve AUCC (0.5 = random targeting; above 1 = the curve peaks before 100%, 
 
 | Learner | held-out Qini | Spearman vs true uplift | true uplift, top 30% (pp) | all (pp) |
 |---|---|---|---|---|
-| Qayt production S-learner (discount x channel) | +0.0580 | +0.613 | 6.14 | 4.05 |
-| Qayt production T-learner (discount x channel) | +0.0100 | +0.357 | 5.49 | 4.05 |
-| S-learner (Qayt) (offer vs control) | +0.0280 | +0.594 | 6.10 | 4.05 |
-| T-learner (offer vs control) | +0.0034 | +0.325 | 5.34 | 4.05 |
-| X-learner (offer vs control) | +0.0248 | +0.373 | 5.66 | 4.05 |
-| DR-learner (offer vs control) | -0.0021 | +0.295 | 5.42 | 4.05 |
-| S+DR blend (offer vs control) | +0.0007 | +0.417 | 5.69 | 4.05 |
+| Qayt production S-learner (discount x channel) | +0.0607 | +0.629 | 6.23 | 4.05 |
+| Qayt production T-learner (discount x channel) | +0.0199 | +0.334 | 5.43 | 4.05 |
+| S-learner (Qayt) (offer vs control) | +0.0252 | +0.582 | 6.04 | 4.05 |
+| T-learner (offer vs control) | +0.0103 | +0.287 | 5.17 | 4.05 |
+| X-learner (offer vs control) | +0.0211 | +0.361 | 5.71 | 4.05 |
+| DR-learner (offer vs control) | +0.0187 | +0.291 | 5.44 | 4.05 |
+| S+DR blend (offer vs control) | +0.0145 | +0.412 | 5.64 | 4.05 |
 
 | Policy | sends | extra returns: truth | DR estimate (90% CI) | truth in CI | per 1,000 sends (truth) | profit, truth (so'm) |
 |---|---|---|---|---|---|---|
-| Qayt (S-learner, planner rule) | 8,653 | 374 | 375 (145..617) | yes | 43.2 | 9,975,118 |
-| Qayt rule with T-learner | 6,975 | 298 | 187 (31..352) | yes | 42.7 | 8,240,710 |
-| Qayt targeting, SMS only | 4,408 | 204 | 160 (32..289) | yes | 46.4 | 5,454,712 |
-| Qayt + rhythm gate | 4,234 | 238 | 183 (41..329) | yes | 56.3 | 6,813,010 |
-| Trigger: silent >= 30 d -> 15% SMS (assumed) | 3,206 | 221 | 226 (135..324) | yes | 68.9 | 5,013,486 |
-| Everyone: 15% SMS | 4,745 | 285 | 371 (208..507) | yes | 60.0 | 1,844,001 |
-| Random 30%: 15% SMS | 1,404 | 82 | 59 (-16..145) | yes | 58.2 | 360,465 |
+| Qayt (S-learner, planner rule) | 8,528 | 372 | 384 (192..552) | yes | 43.6 | 9,864,611 |
+| Qayt rule with T-learner | 6,933 | 304 | 263 (90..432) | yes | 43.8 | 8,577,865 |
+| Qayt targeting, SMS only | 4,427 | 206 | 220 (81..346) | yes | 46.5 | 5,467,452 |
+| Qayt + rhythm gate | 4,172 | 238 | 188 (50..302) | yes | 57.1 | 6,831,193 |
+| Trigger: silent >= 30 d -> 15% SMS (assumed) | 3,206 | 221 | 224 (125..322) | yes | 68.9 | 5,013,486 |
+| Everyone: 15% SMS | 4,745 | 285 | 368 (232..529) | yes | 60.0 | 1,844,001 |
+| Random 30%: 15% SMS | 1,418 | 84 | 114 (30..194) | yes | 59.4 | 457,937 |
 | No offer | 0 | 0 | 0 (0..0) | yes | 0.0 | 0 |
 
 | Rhythm state at send time | guests | true uplift of a 15% SMS (pp) | true no-offer return |
@@ -194,7 +194,7 @@ Cost curve AUCC (0.5 = random targeting; above 1 = the curve peaks before 100%, 
 | overdue | 4,274 | 7.79 | 0.146 |
 | likely_gone | 2,377 | 3.6 | 0.037 |
 
-CUPAC: out-of-sample R² of the no-offer prediction on c_test_nov's control group = 0.1726.
+CUPAC: out-of-sample R² of the no-offer prediction on c_test_nov's control group = 0.1731.
 
 ### Order-log backtest (simulator (no public food-delivery log reachable without sign-in): 183,171 orders, 2025-12-19..2026-12-18)
 

@@ -1,6 +1,6 @@
 {
  "public": {
-  "generated_at": "2026-12-19T13:14:59",
+  "generated_at": "2026-12-19T13:45:45",
   "datasets": [
    {
     "dataset": "hillstrom",
@@ -132,7 +132,7 @@
        }
       ],
       "pred_mean_pp": 5.156,
-      "fit_seconds": 1.2
+      "fit_seconds": 1.5
      },
      "t": {
       "name": "T-learner",
@@ -145,7 +145,7 @@
       "auuc_test": 0.0665,
       "uplift_top30_pp": 5.334,
       "pred_mean_pp": 5.046,
-      "fit_seconds": 0.9
+      "fit_seconds": 1.0
      },
      "x": {
       "name": "X-learner",
@@ -158,7 +158,7 @@
       "auuc_test": 0.0758,
       "uplift_top30_pp": 5.55,
       "pred_mean_pp": 4.991,
-      "fit_seconds": 1.2
+      "fit_seconds": 1.3
      },
      "dr": {
       "name": "DR-learner",
@@ -171,7 +171,7 @@
       "auuc_test": 0.0763,
       "uplift_top30_pp": 5.83,
       "pred_mean_pp": 4.948,
-      "fit_seconds": 1.3
+      "fit_seconds": 1.4
      },
      "s_dr": {
       "name": "S+DR blend",
@@ -184,7 +184,7 @@
       "auuc_test": 0.0776,
       "uplift_top30_pp": 6.38,
       "pred_mean_pp": 5.052,
-      "fit_seconds": 1.0
+      "fit_seconds": 1.1
      }
     },
     "replay": {
@@ -410,7 +410,7 @@
        }
       ],
       "pred_mean_pp": 2.091,
-      "fit_seconds": 7.2
+      "fit_seconds": 8.6
      },
      "t": {
       "name": "T-learner",
@@ -423,7 +423,7 @@
       "auuc_test": 0.0378,
       "uplift_top30_pp": 8.423,
       "pred_mean_pp": 2.432,
-      "fit_seconds": 5.9
+      "fit_seconds": 6.3
      },
      "x": {
       "name": "X-learner",
@@ -436,7 +436,7 @@
       "auuc_test": 0.0387,
       "uplift_top30_pp": 8.537,
       "pred_mean_pp": 2.354,
-      "fit_seconds": 9.2
+      "fit_seconds": 7.9
      },
      "dr": {
       "name": "DR-learner",
@@ -449,7 +449,7 @@
       "auuc_test": 0.0392,
       "uplift_top30_pp": 8.775,
       "pred_mean_pp": 2.455,
-      "fit_seconds": 8.8
+      "fit_seconds": 8.5
      },
      "s_dr": {
       "name": "S+DR blend",
@@ -462,7 +462,7 @@
       "auuc_test": 0.0414,
       "uplift_top30_pp": 9.137,
       "pred_mean_pp": 2.273,
-      "fit_seconds": 5.3
+      "fit_seconds": 6.7
      }
     },
     "replay": {
@@ -689,7 +689,7 @@
        }
       ],
       "pred_mean_pp": 0.17,
-      "fit_seconds": 36.0
+      "fit_seconds": 48.0
      },
      "t": {
       "name": "T-learner",
@@ -702,7 +702,7 @@
       "auuc_test": 0.0012,
       "uplift_top30_pp": 1.165,
       "pred_mean_pp": 0.477,
-      "fit_seconds": 20.5
+      "fit_seconds": 32.6
      },
      "x": {
       "name": "X-learner",
@@ -715,7 +715,7 @@
       "auuc_test": 0.0097,
       "uplift_top30_pp": 1.299,
       "pred_mean_pp": 0.458,
-      "fit_seconds": 34.5
+      "fit_seconds": 46.2
      },
      "dr": {
       "name": "DR-learner",
@@ -728,7 +728,7 @@
       "auuc_test": 0.0046,
       "uplift_top30_pp": 1.274,
       "pred_mean_pp": 0.459,
-      "fit_seconds": 35.4
+      "fit_seconds": 49.6
      },
      "s_dr": {
       "name": "S+DR blend",
@@ -741,7 +741,7 @@
       "auuc_test": 0.0006,
       "uplift_top30_pp": 1.04,
       "pred_mean_pp": 0.314,
-      "fit_seconds": 11.5
+      "fit_seconds": 16.3
      }
     },
     "replay": {
@@ -967,7 +967,7 @@
        }
       ],
       "pred_mean_pp": 0.66,
-      "fit_seconds": 45.5
+      "fit_seconds": 44.0
      },
      "t": {
       "name": "T-learner",
@@ -980,7 +980,7 @@
       "auuc_test": 0.0765,
       "uplift_top30_pp": 2.537,
       "pred_mean_pp": 0.729,
-      "fit_seconds": 37.1
+      "fit_seconds": 34.7
      },
      "x": {
       "name": "X-learner",
@@ -993,7 +993,7 @@
       "auuc_test": 0.0842,
       "uplift_top30_pp": 2.568,
       "pred_mean_pp": 0.718,
-      "fit_seconds": 41.0
+      "fit_seconds": 31.6
      },
      "dr": {
       "name": "DR-learner",
@@ -1006,7 +1006,7 @@
       "auuc_test": 0.0727,
       "uplift_top30_pp": 2.382,
       "pred_mean_pp": 0.734,
-      "fit_seconds": 39.1
+      "fit_seconds": 27.2
      },
      "s_dr": {
       "name": "S+DR blend",
@@ -1019,7 +1019,7 @@
       "auuc_test": 0.0767,
       "uplift_top30_pp": 2.453,
       "pred_mean_pp": 0.697,
-      "fit_seconds": 31.7
+      "fit_seconds": 24.2
      }
     },
     "replay": {
@@ -1155,141 +1155,141 @@
   "ranking": {
    "prod_s": {
     "name": "Qayt production S-learner (discount x channel)",
-    "qini_test": 0.058,
-    "spearman_vs_truth": 0.613,
-    "top30_true_pp": 6.136,
+    "qini_test": 0.0607,
+    "spearman_vs_truth": 0.629,
+    "top30_true_pp": 6.232,
     "all_true_pp": 4.051
    },
    "prod_t": {
     "name": "Qayt production T-learner (discount x channel)",
-    "qini_test": 0.01,
-    "spearman_vs_truth": 0.357,
-    "top30_true_pp": 5.494,
+    "qini_test": 0.0199,
+    "spearman_vs_truth": 0.334,
+    "top30_true_pp": 5.428,
     "all_true_pp": 4.051
    },
    "s": {
     "name": "S-learner (Qayt) (offer vs control)",
-    "qini_test": 0.028,
-    "spearman_vs_truth": 0.594,
-    "top30_true_pp": 6.098,
+    "qini_test": 0.0252,
+    "spearman_vs_truth": 0.582,
+    "top30_true_pp": 6.041,
     "all_true_pp": 4.051
    },
    "t": {
     "name": "T-learner (offer vs control)",
-    "qini_test": 0.0034,
-    "spearman_vs_truth": 0.325,
-    "top30_true_pp": 5.34,
+    "qini_test": 0.0103,
+    "spearman_vs_truth": 0.287,
+    "top30_true_pp": 5.172,
     "all_true_pp": 4.051
    },
    "x": {
     "name": "X-learner (offer vs control)",
-    "qini_test": 0.0248,
-    "spearman_vs_truth": 0.373,
-    "top30_true_pp": 5.662,
+    "qini_test": 0.0211,
+    "spearman_vs_truth": 0.361,
+    "top30_true_pp": 5.712,
     "all_true_pp": 4.051
    },
    "dr": {
     "name": "DR-learner (offer vs control)",
-    "qini_test": -0.0021,
-    "spearman_vs_truth": 0.295,
-    "top30_true_pp": 5.42,
+    "qini_test": 0.0187,
+    "spearman_vs_truth": 0.291,
+    "top30_true_pp": 5.443,
     "all_true_pp": 4.051
    },
    "s_dr": {
     "name": "S+DR blend (offer vs control)",
-    "qini_test": 0.0007,
-    "spearman_vs_truth": 0.417,
-    "top30_true_pp": 5.687,
+    "qini_test": 0.0145,
+    "spearman_vs_truth": 0.412,
+    "top30_true_pp": 5.638,
     "all_true_pp": 4.051
    }
   },
   "policies": {
    "qayt": {
     "label": "Qayt (S-learner, planner rule)",
-    "sends": 8653,
-    "contact_cost_uzs": 1338900,
-    "extra_true": 373.7,
-    "extra_dr": 375.1,
+    "sends": 8528,
+    "contact_cost_uzs": 1265300,
+    "extra_true": 371.8,
+    "extra_dr": 383.9,
     "extra_dr_ci90": [
-     145.3,
-     616.6
+     192.3,
+     552.4
     ],
-    "extra_ips": 370.5,
-    "extra_snips": 344.0,
-    "extra_per_1000_true": 43.2,
-    "extra_per_1000_dr": 43.4,
+    "extra_ips": 449.4,
+    "extra_snips": 445.2,
+    "extra_per_1000_true": 43.6,
+    "extra_per_1000_dr": 45.0,
     "truth_inside_ci90": true,
-    "profit_true_uzs": 9975118,
-    "matched_log_rows": 1207
+    "profit_true_uzs": 9864611,
+    "matched_log_rows": 1181
    },
    "qayt_t_learner": {
     "label": "Qayt rule with T-learner",
-    "sends": 6975,
-    "contact_cost_uzs": 962250,
-    "extra_true": 298.0,
-    "extra_dr": 187.0,
+    "sends": 6933,
+    "contact_cost_uzs": 1012700,
+    "extra_true": 303.8,
+    "extra_dr": 262.9,
     "extra_dr_ci90": [
-     31.0,
-     352.4
+     90.3,
+     431.5
     ],
-    "extra_ips": 232.2,
-    "extra_snips": 177.4,
-    "extra_per_1000_true": 42.7,
-    "extra_per_1000_dr": 26.8,
+    "extra_ips": 366.1,
+    "extra_snips": 311.9,
+    "extra_per_1000_true": 43.8,
+    "extra_per_1000_dr": 37.9,
     "truth_inside_ci90": true,
-    "profit_true_uzs": 8240710,
-    "matched_log_rows": 1008
+    "profit_true_uzs": 8577865,
+    "matched_log_rows": 993
    },
    "qayt_sms_only": {
     "label": "Qayt targeting, SMS only",
-    "sends": 4408,
-    "contact_cost_uzs": 771400,
-    "extra_true": 204.3,
-    "extra_dr": 159.9,
+    "sends": 4427,
+    "contact_cost_uzs": 774725,
+    "extra_true": 205.7,
+    "extra_dr": 219.9,
     "extra_dr_ci90": [
-     32.1,
-     289.3
+     81.3,
+     346.5
     ],
-    "extra_ips": 114.4,
-    "extra_snips": 124.6,
-    "extra_per_1000_true": 46.4,
-    "extra_per_1000_dr": 36.3,
+    "extra_ips": 209.4,
+    "extra_snips": 206.8,
+    "extra_per_1000_true": 46.5,
+    "extra_per_1000_dr": 49.7,
     "truth_inside_ci90": true,
-    "profit_true_uzs": 5454712,
-    "matched_log_rows": 555
+    "profit_true_uzs": 5467452,
+    "matched_log_rows": 562
    },
    "qayt_plus_rhythm_gate": {
     "label": "Qayt + rhythm gate",
-    "sends": 4234,
-    "contact_cost_uzs": 775950,
-    "extra_true": 238.2,
-    "extra_dr": 183.3,
+    "sends": 4172,
+    "contact_cost_uzs": 726975,
+    "extra_true": 238.0,
+    "extra_dr": 187.6,
     "extra_dr_ci90": [
-     40.9,
-     329.0
+     49.6,
+     302.2
     ],
-    "extra_ips": 165.2,
-    "extra_snips": 165.7,
-    "extra_per_1000_true": 56.3,
-    "extra_per_1000_dr": 43.3,
+    "extra_ips": 192.3,
+    "extra_snips": 206.8,
+    "extra_per_1000_true": 57.1,
+    "extra_per_1000_dr": 45.0,
     "truth_inside_ci90": true,
-    "profit_true_uzs": 6813010,
-    "matched_log_rows": 562
+    "profit_true_uzs": 6831193,
+    "matched_log_rows": 546
    },
    "delever_trigger_30d_sms15": {
     "label": "Trigger: silent >= 30 d -> 15% SMS (assumed)",
     "sends": 3206,
     "contact_cost_uzs": 561050,
     "extra_true": 220.8,
-    "extra_dr": 225.9,
+    "extra_dr": 223.8,
     "extra_dr_ci90": [
-     135.3,
-     324.4
+     125.4,
+     321.8
     ],
     "extra_ips": 226.6,
     "extra_snips": 187.6,
     "extra_per_1000_true": 68.9,
-    "extra_per_1000_dr": 70.5,
+    "extra_per_1000_dr": 69.8,
     "truth_inside_ci90": true,
     "profit_true_uzs": 5013486,
     "matched_log_rows": 449
@@ -1299,36 +1299,36 @@
     "sends": 4745,
     "contact_cost_uzs": 830375,
     "extra_true": 284.6,
-    "extra_dr": 370.6,
+    "extra_dr": 368.5,
     "extra_dr_ci90": [
-     208.5,
-     507.4
+     231.5,
+     529.4
     ],
     "extra_ips": 398.0,
     "extra_snips": 354.4,
     "extra_per_1000_true": 60.0,
-    "extra_per_1000_dr": 78.1,
+    "extra_per_1000_dr": 77.7,
     "truth_inside_ci90": true,
     "profit_true_uzs": 1844001,
     "matched_log_rows": 652
    },
    "random30_sms15": {
     "label": "Random 30%: 15% SMS",
-    "sends": 1404,
-    "contact_cost_uzs": 245700,
-    "extra_true": 81.7,
-    "extra_dr": 59.0,
+    "sends": 1418,
+    "contact_cost_uzs": 248150,
+    "extra_true": 84.2,
+    "extra_dr": 113.7,
     "extra_dr_ci90": [
-     -16.2,
-     144.8
+     30.2,
+     193.8
     ],
-    "extra_ips": 74.5,
-    "extra_snips": 59.8,
-    "extra_per_1000_true": 58.2,
-    "extra_per_1000_dr": 42.0,
+    "extra_ips": 157.7,
+    "extra_snips": 134.8,
+    "extra_per_1000_true": 59.4,
+    "extra_per_1000_dr": 80.2,
     "truth_inside_ci90": true,
-    "profit_true_uzs": 360465,
-    "matched_log_rows": 185
+    "profit_true_uzs": 457937,
+    "matched_log_rows": 193
    },
    "nobody": {
     "label": "No offer",
@@ -1369,7 +1369,7 @@
     "p0_true": 0.037
    }
   ],
-  "cupac_r2_out_of_sample": 0.1726,
+  "cupac_r2_out_of_sample": 0.1731,
   "notes": [
    "The Delever trigger is an assumed setup (silent 30 days -> the same 15% SMS code); confirm Delever's real default.",
    "Profit uses the planner formula with the simulator's true uplift and true no-offer chance.",

@@ -33,6 +33,10 @@ def route(path: str) -> Target | None:
         return Target("qayt", "/", page="/dashboard")
     if path in ("/winback", "/winback/"):
         return Target("qayt", "/winback", page="/winback")
+    if path in ("/proof", "/proof/"):
+        return Target("qayt", "/proof", page="/proof")
+    if path == "/proof/chart.svg":
+        return Target("qayt", path)
     if QAYT_API.match(path) and ".." not in path:
         # the live report is polled every 2 s by every open page: one upstream call per second at most
         return Target("qayt", path, ttl=1.5 if path == "/api/winback/report" else 20.0)
@@ -48,7 +52,7 @@ def route(path: str) -> Target | None:
 def rewrite_html(html: str, upstream_path: str) -> str:
     """Make proxied pages work under the public address and add the public-demo bar (assets/embed.js)."""
     html = html.replace("http://localhost:8702/demo", "/demo").replace("http://127.0.0.1:8702/demo", "/demo")
-    if upstream_path == "/winback":
+    if upstream_path in ("/winback", "/proof"):
         html = html.replace('<a href="/">', '<a href="/dashboard">', 1)
     if "</body>" in html:
         return html.replace("</body>", EMBED_TAG + "\n</body>", 1)

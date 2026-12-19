@@ -111,6 +111,9 @@ Other reasons: `invalid_request`, `no_contact`, `contact_error`, `not_configured
 - A real send needs **both** `SMS_DRY_RUN=false` in `.env` and `"dry_run": false` in the request.
 - In a dry run, `cost_uzs` is what the send would cost, and the real resolver and provider are never called.
 - A dry run does not use up a `request_id` or the live frequency cap.
+- Contract v1.2: a dry-run request may carry `"simulate": {"now": "<ISO time>"}`, the clock for that request only
+  (Qayt's win-back funnel runs a simulated campaign at any hour; every rule is still applied on that clock). Ignored
+  for live sends. `POST /check` also honors `"now"` in the body (v1.1).
 - Phone numbers come from the resolver at send time, are not stored, and are logged as `+998 90 *** ** 67`.
 - State (results, queue, opt-outs) is in `data/sms.sqlite3`. Deleting it resets caps **and forgets opt-outs**.
 

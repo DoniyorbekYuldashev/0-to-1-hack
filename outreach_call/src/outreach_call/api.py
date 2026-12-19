@@ -48,7 +48,7 @@ async def _payload(request: Request) -> dict:
 
 
 def load_samples() -> dict[str, dict]:
-    order = {"uz": 0, "ru": 1, "cyrl": 2, "nooffer": 3}
+    order = {"uz": 0, "ru": 1, "cyrl": 2, "nooffer": 3, "interview": 4}
     paths = sorted(SAMPLES_DIR.glob("request_*.json"), key=lambda p: (order.get(p.stem[8:], 9), p.stem))
     return {path.stem.removeprefix("request_"): json.loads(path.read_text(encoding="utf-8")) for path in paths}
 
@@ -65,17 +65,18 @@ def warm_tts_cache(channel: CallChannel, tts) -> int:
     jobs: set[tuple[str, str]] = set()
     for sample in load_samples().values():
         req = demo_request(sample, language=None, reuse_guest=True)
-        lang = "ru" if req["language"] == "ru" else "uz"
-        facts = Facts.build(lang, channel.settings.restaurant_name(req["restaurant_id"]), req.get("offer"),
-                            parse_time(req["send_at"]))
-        for key in (RU if lang == "ru" else UZ):
-            if key.endswith("_nodeal"):
-                continue
-            try:
-                speech = render(lang, "latn", [key], facts)[1]
-            except KeyError:  # a deal-only line (e.g. offer_deal) for a no-discount call is never said
-                continue
-            jobs.update((s, lang) for s in split_sentences(speech))
+        # Interview calls are demoed in all three languages from one sample.
+        langs = ("uz", "ru") if req.get("purpose") == "interview" else ("ru" if req["language"] == "ru" else "uz",)
+        for lang in langs:
+            facts = Facts.build(lang, channel.restaurant_name(req), req.get("offer"), parse_time(req["send_at"]))
+            for key in (RU if lang == "ru" else UZ):
+                if key.endswith("_nodeal"):
+                    continue
+                try:
+                    speech = render(lang, "latn", [key], facts)[1]
+                except KeyError:  # a deal-only line (e.g. offer_deal) for a no-discount call is never said
+                    continue
+                jobs.update((s, lang) for s in split_sentences(speech))
 
     def one(job: tuple[str, str]) -> bool:
         try:
@@ -186,7 +187,7 @@ def create_app(channel: CallChannel | None = None, *, demo_ignore_hours: bool = 
 
     @app.get("/demo/config")
     def demo_config() -> dict:
-        names = {key: settings.restaurant_name(sample.get("restaurant_id", "")) for key, sample in load_samples().items()}
+        names = {key: channel.restaurant_name(sample) for key, sample in load_samples().items()}
         return {"samples": load_samples(), "restaurant_names": names, "ignore_hours": demo_ignore_hours,
                 "stt": stt.names, "tts": tts.names, "nlu": getattr(channel.nlu, "name", "?"),
                 "max_call_seconds": settings.max_call_seconds}
@@ -214,7 +215,8 @@ def create_app(channel: CallChannel | None = None, *, demo_ignore_hours: bool = 
                 if kind == "start":
                     samples = load_samples()
                     sample = samples.get(data.get("sample") or "uz") or next(iter(samples.values()))
-                    req = demo_request(sample, language=data.get("language"), reuse_guest=bool(data.get("reuse_guest")))
+                    req = demo_request(sample, language=data.get("language"), reuse_guest=bool(data.get("reuse_guest")),
+                                       now=channel.clock())
                     await session.start(req, ignore_hours=bool(data.get("ignore_hours")))
                 elif kind == "text":
                     await session.on_text(str(data.get("text") or ""), str(data.get("source") or "typed"))

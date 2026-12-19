@@ -175,6 +175,69 @@ async def resolve_contact_api(request: Request, body: dict = Body(...), x_qayt_t
     return {"phone": res["phone"]}
 
 
+# ---------------------------------------------------------------- win-back funnel ("why guests left")
+
+@app.get("/winback")
+async def winback_page():
+    return FileResponse(STATIC / "winback.html")
+
+
+@app.get("/api/winback/report")
+async def winback_report_api():
+    from ..winback import report
+
+    def work():
+        rep = report.build()
+        return {**rep, "text": report.text(rep)}
+
+    return JSONResponse(content=json.loads(json.dumps(await _run(work), ensure_ascii=False, default=str)))
+
+
+@app.post("/api/winback/run")
+async def winback_run_api(params: dict = Body(default_factory=dict), x_owner_token: str | None = Header(default=None)):
+    """Run the funnel inside this process (it owns the DuckDB file). Dry-run unless QAYT_DRY_RUN=0."""
+    _owner(x_owner_token)
+    from ..winback import report
+    from ..winback.funnel import FunnelParams, run
+
+    known = set(FunnelParams.__dataclass_fields__)
+    p = FunnelParams(**{k: v for k, v in params.items() if k in known})
+    p.dry_run = p.dry_run or env("QAYT_DRY_RUN", "1") != "0"
+
+    def work():
+        summary = run(p, log=lambda *_: None)
+        rep = report.build(summary.get("run_id"))
+        return {"summary": summary, "text": report.text(rep)}
+
+    return JSONResponse(content=json.loads(json.dumps(await _run(work), ensure_ascii=False, default=str)))
+
+
+@app.post("/internal/outreach_result")
+async def outreach_result_api(request: Request, body: dict = Body(...), x_qayt_token: str | None = Header(default=None)):
+    """Contract v1.2: a channel posts a finished Result (e.g. an interview call with its insight). Localhost only.
+
+    Stores the insight by guest_ref only (no transcript, no phone). Same token rule as the contact resolver.
+    """
+    if request.client and request.client.host not in ("127.0.0.1", "::1", "localhost"):
+        raise HTTPException(403, "local only")
+    expected = env("QAYT_INTERNAL_TOKEN")
+    given = x_qayt_token or request.query_params.get("token")
+    if expected and not (given and hmac.compare_digest(given, expected)):
+        raise HTTPException(401, "token required")
+    from ..winback import store
+
+    guest_ref = str(body.get("guest_ref") or "")
+    insight = body.get("insight")
+    if not guest_ref or not isinstance(insight, dict):
+        return {"ok": True, "stored": False}
+    run = store.latest_run()
+    in_run = bool(run and body.get("campaign_id") and body.get("campaign_id") == run["campaign_id"])
+    iid = await _run(store.add_insight, insight, guest_ref=guest_ref, origin="funnel" if in_run else "live",
+                     run_id=run["run_id"] if in_run else None, request_id=body.get("request_id"),
+                     campaign_id=body.get("campaign_id"))
+    return {"ok": True, "stored": True, "insight_id": iid}
+
+
 # MCP over streamable HTTP at /mcp (mounted last so it does not shadow the routes above)
 _mcp_app = _get_mcp().streamable_http_app(streamable_http_path="/mcp")
 app.mount("/", _mcp_app)

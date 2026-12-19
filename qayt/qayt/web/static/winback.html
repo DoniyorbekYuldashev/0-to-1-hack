@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Qayt — Nega mehmonlar ketdi?</title>
+<style>
+.viz-root {
+  color-scheme: light;
+  --surface-0: #f6f6f4; --surface-1: #ffffff; --surface-2: #efefef;
+  --text-primary: #191919; --text-secondary: #666666; --grid: #e6e6e6;
+  --series-1: #257de0; --series-2: #f47230; --series-3: #00b894;
+  --good: #0a7d24; --bad: #c8312f; --live: #c8312f;
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) .viz-root {
+    color-scheme: dark;
+    --surface-0: #111111; --surface-1: #191919; --surface-2: #262626;
+    --text-primary: #efefef; --text-secondary: #9c9c9c; --grid: #2e2e2e;
+    --series-1: #338ced; --series-2: #e76624; --series-3: #00a888;
+    --good: #3fbf5c; --bad: #eb6263; --live: #eb6263;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+.viz-root { background: var(--surface-0); color: var(--text-primary); min-height: 100vh; padding: 20px 24px 48px; }
+header { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+header h1 { font-size: 22px; margin: 0; letter-spacing: -0.01em; }
+header a { color: var(--text-secondary); font-size: 13px; }
+.badge { font-size: 12px; padding: 2px 8px; border-radius: 99px; background: var(--surface-2); color: var(--text-secondary); }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-bottom: 12px; }
+.tile, .card { background: var(--surface-1); border-radius: 12px; padding: 14px 16px; }
+.tile .label { color: var(--text-secondary); font-size: 13px; }
+.tile .value { font-size: 26px; font-weight: 600; margin-top: 2px; letter-spacing: -0.01em; }
+.tile .note { color: var(--text-secondary); font-size: 12px; margin-top: 2px; }
+.tile.proof .value { color: var(--good); }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(440px, 1fr)); gap: 12px; margin-bottom: 12px; }
+.card h2 { font-size: 15px; margin: 0 0 2px; }
+.card .desc { color: var(--text-secondary); font-size: 13px; margin: 0 0 10px; }
+.hbar { display: grid; grid-template-columns: minmax(150px, 34%) 1fr 64px; align-items: center; gap: 8px; margin: 5px 0; position: relative; }
+.hbar .name { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hbar .track { height: 14px; position: relative; }
+.hbar .fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 0 4px 4px 0; background: var(--series-1); min-width: 2px; }
+.hbar .fill.c { background: var(--text-secondary); opacity: .55; }
+.hbar .fill.t { background: var(--series-3); }
+.hbar .val { font-size: 13px; text-align: right; font-variant-numeric: tabular-nums; }
+.hbar:hover .fill { filter: brightness(1.1); }
+.pair { margin: 6px 0 12px; }
+.pair .seg { font-size: 13px; font-weight: 600; margin-bottom: 2px; }
+.pair .verdict { font-size: 12px; color: var(--text-secondary); }
+.legend { display: flex; gap: 14px; flex-wrap: wrap; color: var(--text-secondary); font-size: 12px; margin: 2px 0 6px; }
+.legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -2px; margin-right: 5px; }
+.quote { color: var(--text-secondary); font-size: 12.5px; font-style: italic; margin: 0 0 8px 0; padding-left: 10px; border-left: 2px solid var(--grid); }
+table { border-collapse: collapse; width: 100%; font-size: 12.5px; }
+th, td { text-align: left; padding: 4px 6px; border-bottom: 1px solid var(--grid); vertical-align: top; }
+th { color: var(--text-secondary); font-weight: 500; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.live-tag { color: var(--live); font-weight: 600; font-size: 11px; letter-spacing: .02em; }
+.livecard { border: 2px solid transparent; transition: border-color .4s; }
+.livecard.flash { border-color: var(--live); animation: pulse 1.2s ease-out 2; }
+@keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(200,49,47,.35); } 100% { box-shadow: 0 0 0 14px rgba(200,49,47,0); } }
+.insight { padding: 8px 0; border-bottom: 1px solid var(--grid); }
+.insight:last-child { border-bottom: 0; }
+.insight .top { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.insight .reason { font-weight: 600; }
+.insight .meta { color: var(--text-secondary); font-size: 12px; }
+.empty { color: var(--text-secondary); font-size: 13px; }
+pre.report { white-space: pre-wrap; font: 12.5px/1.5 ui-monospace, Consolas, monospace; background: var(--surface-2); padding: 10px 12px; border-radius: 10px; margin: 0; max-height: 420px; overflow: auto; }
+details summary { cursor: pointer; color: var(--text-secondary); font-size: 13px; }
+.tip { position: fixed; pointer-events: none; background: var(--surface-1); color: var(--text-primary); border: 1px solid var(--grid);
+  border-radius: 8px; padding: 6px 9px; font-size: 12px; box-shadow: 0 4px 14px rgba(0,0,0,.12); display: none; z-index: 5; max-width: 320px; }
+</style>
+</head>
+<body>
+<div class="viz-root">
+  <header>
+    <h1>Nega mehmonlar ketdi?</h1>
+    <span class="badge" id="mode">…</span>
+    <span class="badge" id="run">…</span>
+    <a href="/">← asosiy dashboard</a>
+  </header>
+
+  <div class="tiles" id="tiles"></div>
+
+  <div class="grid2">
+    <div class="card livecard" id="livecard">
+      <h2>Jonli intervyular <span class="live-tag" id="livecount"></span></h2>
+      <p class="desc">Ovozli demo yoki haqiqiy qo'ng'iroq tugashi bilan bu yerda paydo bo'ladi (har 2 soniyada yangilanadi).</p>
+      <div id="live"></div>
+    </div>
+    <div class="card">
+      <h2>Voronka</h2>
+      <p class="desc">Uxlab qolgan mehmonlardan sababgacha. SMS bosqichida qaytganlar ulushi nazorat guruhiga solishtiriladi.</p>
+      <div id="funnel"></div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h2>Asosiy sabablar</h2>
+      <p class="desc">SMS-kupondan keyin ham qaytmagan mehmonlar bilan AI intervyu natijasi (Claude yoki kalit so'zlar).</p>
+      <div id="reasons"></div>
+    </div>
+    <div class="card">
+      <h2>Kupon segmentlar bo'yicha</h2>
+      <p class="desc">Qaytish ulushi: SMS olganlar vs nazorat (hech narsa olmagan), 90% ishonch oralig'i bilan. O'lchangan, taxmin emas.</p>
+      <div class="legend"><span><i style="background:var(--series-1)"></i>SMS + kupon</span><span><i style="background:var(--text-secondary);opacity:.55"></i>Nazorat</span></div>
+      <div id="segments"></div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h2>📞 Menejer bog'lansin</h2>
+      <p class="desc">Mehmon "ha" degan. Delever'da guest_ref bo'yicha toping (telefon raqami Qayt'da saqlanmaydi).</p>
+      <div id="callbacks"></div>
+    </div>
+    <div class="card">
+      <h2>Filiallar va taomlar</h2>
+      <p class="desc">Intervyuda tilga olingan filial va taom bo'yicha sabablar.</p>
+      <div id="breakdowns"></div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h2>Isbot: simulyator haqiqati</h2>
+      <p class="desc">Har bir simulyatsiya mehmonining yashirin haqiqiy sababi bor. Intervyulardan tiklangan aralashma haqiqatga qanchalik mos?</p>
+      <div class="legend"><span><i style="background:var(--series-1)"></i>Intervyudan tiklangan</span><span><i style="background:var(--series-3)"></i>Yashirin haqiqat</span></div>
+      <div id="proof"></div>
+    </div>
+    <div class="card">
+      <h2>Telegram hisoboti</h2>
+      <p class="desc">Menejerga Telegram'da boradigan matn (token bo'lmasa konsolga).</p>
+      <pre class="report" id="text"></pre>
+    </div>
+  </div>
+  <div class="tip" id="tip"></div>
+</div>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+const n = (x) => x == null ? "—" : Math.round(x).toLocaleString("ru-RU").replace(/,/g, " ");
+const pct = (x) => x == null ? "—" : (100 * x).toFixed(1).replace(".", ",") + "%";
+const LABEL = {food_quality: "Taom sifati", wrong_or_missing_items: "Noto'g'ri / yetishmagan taom", late_delivery: "Kech yetkazish / sovuq keldi",
+  courier_behaviour: "Kuryer muomalasi", price: "Narx", moved_or_away: "Ko'chib ketgan / yo'q", switched_competitor: "Boshqa joy / agregator",
+  ordering_problem: "Buyurtma berishda muammo", health_diet: "Sog'liq / parhez", other: "Boshqa"};
+let seenLive = new Set(), first = true;
+
+const tip = $("tip");
+document.addEventListener("mousemove", (e) => {
+  const t = e.target.closest("[data-tip]");
+  if (!t) { tip.style.display = "none"; return; }
+  tip.innerHTML = t.dataset.tip; tip.style.display = "block";
+  tip.style.left = Math.min(e.clientX + 14, window.innerWidth - 330) + "px"; tip.style.top = (e.clientY + 14) + "px";
+});
+
+function hbar(name, value, max, label, cls = "", tipHtml = "") {
+  const w = max > 0 ? Math.max(0.5, 100 * value / max) : 0;
+  return `<div class="hbar" ${tipHtml ? `data-tip="${esc(tipHtml)}"` : ""}><div class="name">${name}</div>
+    <div class="track"><div class="fill ${cls}" style="width:${w}%"></div></div><div class="val">${label}</div></div>`;
+}
+
+function render(r) {
+  const s = r.summary || {}, f = r.funnel || {}, w1 = ((s.wave1 || {}).results) || {}, w2 = s.wave2 || {};
+  $("mode").textContent = s.simulated ? "simulyator · dry-run" : (s.dry_run ? "dry-run" : "jonli");
+  $("run").textContent = r.run_id ? `${s.restaurant || ""} · ${s.as_of || ""} · ${r.run_id}` : "hali ishga tushirilmagan";
+  const all = w1.all || {};
+  const proof = r.proof;
+  $("tiles").innerHTML = [
+    ["Uxlab qolgan", n(f.lapsed), "o'z ritmidan 3× va undan ko'p kech"],
+    ["SMS-kupondan keyin qaytdi", pct(f.returned_rate), `nazorat ${pct(f.control_rate)} · ${f.lift_pp == null ? "" : (f.lift_pp > 0 ? "+" : "") + String(f.lift_pp).replace(".", ",") + " pp"}`],
+    ["Qaytgan mehmon narxi", n(all.cost_per_returned_uzs) + " so'm", `nazoratdan ortiq qaytgan: ${n(all.cost_per_extra_returned_uzs)} so'm`],
+    ["Sabab aytganlar", n((f.reasons || 0) + (f.live_interviews || 0)), `${n(f.called)} qo'ng'iroq · ${n(f.answered)} javob${f.live_interviews ? " · " + f.live_interviews + " jonli" : ""}`],
+    ["Sabablar haqiqatga mos", proof ? pct(proof.mix_overlap) : "—", proof ? `har bir qo'ng'iroq ${pct(proof.per_call_accuracy)} to'g'ri · ${proof.interviews} intervyu` : "simulyator isboti", "proof"],
+  ].map(([l, v, note, cls]) => `<div class="tile ${cls || ""}"><div class="label">${l}</div><div class="value">${v}</div><div class="note">${esc(note)}</div></div>`).join("");
+
+  // funnel
+  const steps = [["Uxlab qolgan", f.lapsed], ["SMS + kupon", f.sms], ["Nazorat (hech narsa)", f.control],
+    ["SMSdan keyin qaytdi", f.sms && f.returned_rate != null ? Math.round(f.sms * f.returned_rate) : null],
+    ["Intervyu qo'ng'irog'i", f.called], ["Javob berdi", f.answered], ["Sabab aytdi", f.reasons]];
+  const mx = Math.max(...steps.map((x) => x[1] || 0));
+  $("funnel").innerHTML = steps.map(([k, v]) => hbar(k, v || 0, mx, n(v))).join("") +
+    (s.wave1 ? `<p class="desc" style="margin-top:8px">Byudjet ${n(s.params?.budget_uzs)} so'm: SMS ${n(all.sms_cost_uzs)}, chegirmalar (faqat ishlatilganda) ${n(all.discount_cost_uzs)}, qo'ng'iroqlar ${n(w2.call_cost_uzs)} so'm${s.dry_run ? " — taxminiy, dry-run" : ""}. Qo'ng'iroq qilinmagan nazorat: ${n(w2.holdout)}.</p>` : "");
+
+  // reasons
+  const top = r.top_reasons || [];
+  const tmx = Math.max(1, ...top.map((t) => t.count));
+  $("reasons").innerHTML = top.length ? top.map((t) =>
+    hbar(`${esc(t.label_uz)}${t.live ? ' <span class="live-tag">● jonli</span>' : ""}`, t.count, tmx, `${t.count} · ${pct(t.share)}`, "",
+      `<b>${esc(t.label_uz)}</b><br>${t.count} mehmon (${pct(t.share)})`) +
+    (t.quotes[0] ? `<p class="quote">«${esc(t.quotes[0])}»</p>` : "")).join("") : `<p class="empty">Hali intervyu yo'q.</p>`;
+
+  // segments
+  const segs = [["abrupt", "Keskin to'xtagan"], ["fading", "Asta so'ngan"]].filter(([k]) => w1[k]);
+  const smx = Math.max(0.01, ...segs.flatMap(([k]) => [w1[k].treated_rate, w1[k].control_rate]));
+  const d = w1.segment_difference;
+  $("segments").innerHTML = segs.length ? segs.map(([k, name]) => {
+    const x = w1[k];
+    return `<div class="pair"><div class="seg">${name} <span class="meta" style="font-weight:400;color:var(--text-secondary)">n = ${x.treated} + ${x.control}</span></div>` +
+      hbar("SMS + kupon", x.treated_rate, smx, pct(x.treated_rate), "", `${name}: ${x.treated_returned} / ${x.treated} qaytdi`) +
+      hbar("Nazorat", x.control_rate, smx, pct(x.control_rate), "c", `${name}: ${x.control_returned} / ${x.control} qaytdi`) +
+      `<div class="verdict">Kupon effekti: ${x.lift_pp > 0 ? "+" : ""}${String(x.lift_pp).replace(".", ",")} pp [90%: ${x.ci90_pp[0]}..${x.ci90_pp[1]}]${x.significant ? "" : " — ishonchsiz"}</div></div>`;
+  }).join("") + (d ? `<p class="desc">Farq (asta − keskin): <b>${d.fading_minus_abrupt_pp > 0 ? "+" : ""}${String(d.fading_minus_abrupt_pp).replace(".", ",")} pp</b> [${d.ci90_pp[0]}..${d.ci90_pp[1]}] → ${d.significant ? "farq ishonchli" : "hali ishonchsiz, ko'proq mehmon kerak"}.</p>` : "")
+    : `<p class="empty">—</p>`;
+
+  // callbacks
+  const cb = r.callbacks || [];
+  $("callbacks").innerHTML = cb.length ? `<table><thead><tr><th>guest_ref</th><th>Sabab</th><th>Filial / taom</th><th>Qisqacha</th></tr></thead><tbody>` +
+    cb.slice(0, 40).map((c) => `<tr><td>${esc(c.guest_ref)}${c.origin === "live" ? ' <span class="live-tag">● jonli</span>' : ""}</td><td>${esc(c.label_uz)}</td>` +
+      `<td>${esc([c.branch, c.dish].filter(Boolean).join(" · "))}</td><td>${esc(c.summary || "")}</td></tr>`).join("") +
+    `</tbody></table>${cb.length > 40 ? `<p class="desc">… yana ${cb.length - 40} ta</p>` : ""}` : `<p class="empty">Hozircha yo'q.</p>`;
+
+  // breakdowns
+  const table = (title, rows) => rows.length ? `<table style="margin-bottom:10px"><thead><tr><th>${title}</th><th class="num">Jami</th><th>Asosiy sabablar</th></tr></thead><tbody>` +
+    rows.slice(0, 8).map((b) => `<tr><td>${esc(b.name)}</td><td class="num">${b.total}</td><td>${b.reasons.map((x) => `${esc(x.label_uz)} ${x.count}`).join(", ")}</td></tr>`).join("") +
+    `</tbody></table>` : "";
+  $("breakdowns").innerHTML = (table("Filial", r.by_branch || []) + table("Taom", r.by_dish || [])) || `<p class="empty">—</p>`;
+
+  // proof: recovered vs true mix (two series, legend + direct labels)
+  if (proof) {
+    const keys = Object.keys(LABEL).filter((k) => (proof.true_mix[k] || proof.recovered_mix[k]));
+    const tot = proof.interviews, pmx = Math.max(...keys.flatMap((k) => [(proof.true_mix[k] || 0), (proof.recovered_mix[k] || 0)])) / tot;
+    $("proof").innerHTML = keys.map((k) => {
+      const rv = (proof.recovered_mix[k] || 0) / tot, tv = (proof.true_mix[k] || 0) / tot;
+      return `<div style="margin:4px 0 8px"><div style="font-size:12.5px;color:var(--text-secondary)">${LABEL[k]}</div>` +
+        hbar("tiklangan", rv, pmx, pct(rv), "", `${LABEL[k]}: intervyudan ${proof.recovered_mix[k] || 0}`) +
+        hbar("haqiqat", tv, pmx, pct(tv), "t", `${LABEL[k]}: haqiqatda ${proof.true_mix[k] || 0}`) +
+        `</div>`;
+    }).join("") + `<p class="desc">Aralashma mosligi ${pct(proof.mix_overlap)} (1 − umumiy farq), har bir qo'ng'iroq ${pct(proof.per_call_accuracy)} to'g'ri. Yashirin sabablar aralashmasi simulyator taxmini (${esc(proof.truth_assumption)}).</p>`;
+  } else $("proof").innerHTML = `<p class="empty">Simulyator ma'lumoti bilan ishga tushiring: <code>uv run qayt winback</code></p>`;
+
+  // live interviews
+  const live = r.live || [];
+  $("livecount").textContent = live.length ? `● ${live.length}` : "";
+  let fresh = false;
+  $("live").innerHTML = live.length ? live.map((i) => {
+    const isNew = !seenLive.has(i.insight_id);
+    if (isNew && !first) fresh = true;
+    seenLive.add(i.insight_id);
+    const det = i.details || {};
+    return `<div class="insight"><div class="top"><span class="reason">${esc(LABEL[i.reason] || i.reason)}</span>` +
+      `<span class="meta">${esc(i.guest_ref)} · ${esc((i.received_at || "").slice(11, 19))} · ${esc(i.source)}${i.model ? " (" + esc(i.model) + ")" : ""} · ${esc(i.sentiment)}</span>` +
+      `${i.wants_callback ? '<span class="live-tag">📞 menejer bog\'lansin</span>' : ""}</div>` +
+      `<div>${esc(i.summary)}</div>${i.quote ? `<p class="quote">«${esc(i.quote)}»</p>` : ""}` +
+      `<div class="meta">${esc([det.dish, det.branch, det.approx_date, det.note].filter(Boolean).join(" · "))}</div></div>`;
+  }).join("") : `<p class="empty">Hali jonli intervyu yo'q. Ovozli demoni oching: <a href="http://localhost:8702/demo" target="_blank">localhost:8702/demo</a> → "Interview".</p>`;
+  if (fresh) { const c = $("livecard"); c.classList.remove("flash"); void c.offsetWidth; c.classList.add("flash"); }
+  first = false;
+  $("text").textContent = r.text || "";
+}
+
+async function tick() {
+  try {
+    const r = await fetch("/api/winback/report", {cache: "no-store"});
+    if (r.ok) render(await r.json());
+  } catch (e) { /* server restarting */ }
+}
+tick();
+setInterval(tick, 2000);
+</script>
+</body>
+</html>

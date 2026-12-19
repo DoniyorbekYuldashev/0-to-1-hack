@@ -36,6 +36,8 @@ Outreach is **dry-run** by default (`QAYT_DRY_RUN=1`): launches are logged, noth
 | Approve / reject a pending action | `uv run qayt approve a_1234567890` (`--reject`) |
 | Model quality vs simulator truth | `uv run qayt eval` |
 | Retrain | `uv run qayt train` |
+| **Win-back funnel** (lapsed → SMS coupon vs control → AI interview → "why guests left") | `uv run qayt winback` (see `../WINBACK.md`) |
+| SMS + call services + dashboard + voice demo | `uv run qayt up --ignore-hours` (report page: `/winback`) |
 | Tests | `uv run pytest` (~1 min, own temp database) |
 | Delever: list tools, propose mapping | `uv run qayt delever-discover` |
 | Delever: pull data | `uv run qayt delever-sync` (then `QAYT_SOURCE=delever`) |

@@ -58,7 +58,30 @@ def main(argv: list[str] | None = None) -> int:
     ap_.add_argument("approval_id")
     ap_.add_argument("--reject", action="store_true")
 
+    wb = sub.add_parser("winback", help="run the win-back funnel end to end (dry-run) and print the manager report")
+    wb.add_argument("--budget", type=int, default=1_000_000, help="total budget in so'm (SMS + discounts + calls)")
+    wb.add_argument("--reserve", type=float, default=0.15, help="share of the budget reserved for wave-2 calls")
+    wb.add_argument("--control", type=float, default=0.20, help="control group share in wave 1")
+    wb.add_argument("--holdout", type=float, default=0.10, help="share of call-eligible non-responders not called")
+    wb.add_argument("--window", type=int, default=7, help="return window in days (simulated)")
+    wb.add_argument("--seed", type=int, default=7)
+    wb.add_argument("--truth", choices=["segment", "neutral"], default="segment",
+                    help="simulator's hidden reason mix (assumption): segment-dependent or the same for both")
+    wb.add_argument("--no-services", action="store_true", help="do not start/use the SMS and call services "
+                                                               "(in-process dry-run fallbacks)")
+    wb.add_argument("--keep-services", action="store_true", help="leave services this command started running")
+    wb.add_argument("--json", action="store_true", help="print the run summary as JSON too")
+    up = sub.add_parser("up", help="start SMS (8701) + call (8702, voice demo) services and the dashboard (8700)")
+    up.add_argument("--port", type=int, default=8700)
+    up.add_argument("--ignore-hours", action="store_true", help="voice demo may run outside 09:00-18:00 (rehearsal)")
+    up.add_argument("--no-bot", action="store_true", help="do not start the Telegram bot")
+
     args = ap.parse_args(argv)
+
+    if args.cmd == "winback":
+        return _winback(args)
+    if args.cmd == "up":
+        return _up(args)
 
     if args.cmd == "simulate":
         from .config import source
@@ -142,6 +165,75 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(models.evaluate(), ensure_ascii=False, indent=1))
         return 0
     return 1
+
+
+def _winback(args) -> int:
+    import duckdb
+    import httpx
+
+    from . import db
+    from .winback import report, services
+    from .winback.funnel import FunnelParams, run
+
+    params = FunnelParams(budget_uzs=args.budget, call_reserve_share=args.reserve, control_share=args.control,
+                          holdout_share=args.holdout, window_days=args.window, seed=args.seed, truth_mix=args.truth,
+                          use_services=not args.no_services)
+    try:
+        db.connect()
+    except duckdb.IOException:
+        # `qayt serve` / `qayt up` owns the DuckDB file: run the funnel inside that process instead.
+        print("DuckDB is held by the running Qayt server: running the funnel there (POST /api/winback/run)")
+        r = httpx.post("http://127.0.0.1:8700/api/winback/run", json=params.__dict__, timeout=600)
+        r.raise_for_status()
+        out = r.json()
+        print(out["text"])
+        return 0
+    procs = {}
+    if not args.no_services:
+        print("Services (contract v1.2, dry-run):")
+        try:
+            procs = services.start()
+        except Exception as e:  # noqa: BLE001
+            print(f"  could not start services ({e}); using in-process dry-run fallbacks")
+    try:
+        summary = run(params)
+    finally:
+        if procs and not args.keep_services:
+            services.stop(procs)
+    if "error" in summary:
+        print(summary["error"])
+        return 1
+    if args.json:
+        print(json.dumps(summary, ensure_ascii=False, indent=1, default=str))
+    print()
+    msg = report.text(report.build(summary["run_id"]))
+    where = report.send_telegram(msg)
+    if where == "telegram":
+        print(msg)
+        print("\n(report also sent to the owner's Telegram chat)")
+    return 0
+
+
+def _up(args) -> int:
+    import os
+
+    import uvicorn
+
+    from .winback import services
+
+    print("Starting Qayt services (dry-run):")
+    procs = services.start(call_mode="serve", ignore_hours=args.ignore_hours, quiet=True)
+    if not args.no_bot:
+        os.environ["QAYT_WEB_RUN_BOT"] = "1"
+    print(f"\n  dashboard:      http://127.0.0.1:{args.port}/")
+    print(f"  why guests left: http://127.0.0.1:{args.port}/winback")
+    print("  voice demo:     http://localhost:8702/demo  (pick 'Interview')")
+    print("  SMS service:    http://127.0.0.1:8701/docs\n  Ctrl+C stops everything.\n")
+    try:
+        uvicorn.run("qayt.web.app:app", host="127.0.0.1", port=args.port, log_level="warning")
+    finally:
+        services.stop(procs)
+    return 0
 
 
 if __name__ == "__main__":

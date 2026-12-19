@@ -14,7 +14,7 @@ import re
 import time
 import uuid
 from collections.abc import Awaitable, Callable
-from datetime import timedelta
+from datetime import datetime, timedelta
 from pathlib import Path
 
 from ..channel import CallChannel
@@ -28,6 +28,7 @@ from .tts import FallbackTTS, TTSError
 log = logging.getLogger("outreach_call.voice")
 
 Send = Callable[[dict], Awaitable[None]]
+_NO_DIGITS = str.maketrans("0123456789", "ghijklmnop")
 
 
 def split_sentences(text: str) -> list[str]:
@@ -157,13 +158,15 @@ class VoiceSession:
             fh.write(json.dumps(entry, ensure_ascii=False) + "\n")
 
 
-def demo_request(sample: dict, *, language: str | None, reuse_guest: bool) -> dict:
-    """A fresh request from a sample: new request_id, send_at = now, consent on, dry run."""
+def demo_request(sample: dict, *, language: str | None, reuse_guest: bool, now: datetime | None = None) -> dict:
+    """A fresh request from a sample: new request_id, send_at = now (the channel's clock), consent on, dry run."""
+    now = parse_time(now) if now else now_tashkent()
     req = json.loads(json.dumps(sample))
     req["request_id"] = f"demo-{uuid.uuid4().hex[:12]}"
-    req["guest_ref"] = sample.get("guest_ref", "demo-guest") if reuse_guest else f"demo-{uuid.uuid4().hex[:8]}"
+    # letters only: a guest_ref with 7+ digits would be refused as a phone number
+    req["guest_ref"] = sample.get("guest_ref", "demo-guest") if reuse_guest else "demo-" + uuid.uuid4().hex[:8].translate(_NO_DIGITS)
     req["channel"] = "call"
-    req["send_at"] = iso(now_tashkent())
+    req["send_at"] = iso(now)
     req["consent"] = {**(req.get("consent") or {}), "call": True}
     req["dry_run"] = True
     if language:
@@ -172,7 +175,6 @@ def demo_request(sample: dict, *, language: str | None, reuse_guest: bool) -> di
     if isinstance(offer, dict) and offer.get("valid_to"):
         # Keep the sample's clock times; move the dates forward until the offer is still open.
         start, end = parse_time(offer.get("valid_from")), parse_time(offer["valid_to"])
-        now = now_tashkent()
         while end <= now:
             start, end = (start + timedelta(days=1)) if start else None, end + timedelta(days=1)
         if start:

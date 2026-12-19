@@ -97,6 +97,55 @@ RU: dict[str, str] = {
 }
 
 
+# Interview call ("why did you stop ordering?"): no offer, no discount, no price, no promo code is ever said.
+# Uses greet, greet_reask, silence, q_who_are_you, close_not_interested and close_opt_out from above as well.
+IV_UZ: dict[str, str] = {
+    "iv_ask_why": "Sezdikki, siz ancha vaqtdan beri {restaurant} orqali buyurtma bermayapsiz. "
+                  "Buning sababini aytib bera olasizmi?",
+    "iv_ask_why_again": "Buyurtma bermay qo'yganingizga nima sabab bo'ldi?",
+    "iv_listening": "Eshitaman.",
+    "iv_ack_sorry": "Kechirasiz, bunday bo'lganidan afsusdamiz.",
+    "iv_ack": "Tushunarli, rahmat.",
+    "iv_ack_refused": "Tushunaman, muammo yo'q.",
+    "iv_probe_food": "Qaysi taom edi, eslay olasizmi?",
+    "iv_probe_delivery": "Bu taxminan qachon bo'lgan va qaysi filialdan buyurtma bergan edingiz?",
+    "iv_probe_price": "Sizningcha, qanday narx adolatli bo'lardi?",
+    "iv_probe_other": "Biroz batafsilroq aytib bera olasizmi?",
+    "iv_thanks": "Rahmat, buni albatta restoranga yetkazaman.",
+    "iv_ask_callback": "Shu masala bo'yicha menejer siz bilan bog'lansa maylimi?",
+    "iv_ask_callback_again": "Menejer siz bilan bog'lansinmi, ha yoki yo'q?",
+    "iv_close_callback": "Rahmat! Menejer siz bilan bog'lanadi. Xayr!",
+    "iv_close_thanks": "Fikringiz uchun katta rahmat, bu biz uchun juda muhim. Xayr!",
+    "iv_close_busy": "Tushunarli, sizni bezovta qilmaymiz. Rahmat, xayr!",
+    "iv_close_no_reply": "Aloqa yomon shekilli. Vaqtingiz uchun rahmat, xayr!",
+}
+
+IV_RU: dict[str, str] = {
+    "iv_ask_why": "Мы заметили, что вы давно не заказывали в «{restaurant}». Подскажите, пожалуйста, почему?",
+    "iv_ask_why_again": "Почему вы перестали у нас заказывать?",
+    "iv_listening": "Слушаю вас.",
+    "iv_ack_sorry": "Простите, нам очень жаль, что так вышло.",
+    "iv_ack": "Понятно, спасибо.",
+    "iv_ack_refused": "Понимаю, ничего страшного.",
+    "iv_probe_food": "Подскажите, какое это было блюдо?",
+    "iv_probe_delivery": "Примерно когда это было и из какого филиала?",
+    "iv_probe_price": "А какая цена была бы для вас справедливой?",
+    "iv_probe_other": "Можете рассказать чуть подробнее?",
+    "iv_thanks": "Спасибо, я обязательно передам это ресторану.",
+    "iv_ask_callback": "Можно, чтобы менеджер связался с вами по этому поводу?",
+    "iv_ask_callback_again": "Менеджеру связаться с вами, да или нет?",
+    "iv_close_callback": "Спасибо! Менеджер с вами свяжется. До свидания!",
+    "iv_close_thanks": "Большое спасибо за ваш отзыв, это очень важно для нас. До свидания!",
+    "iv_close_busy": "Понимаю, не будем вас беспокоить. Спасибо, до свидания!",
+    "iv_close_no_reply": "Кажется, плохая связь. Спасибо за ваше время, до свидания!",
+}
+
+# Lines the interview script may say (shared ones included), for tests and the TTS cache.
+IV_SHARED_KEYS = ("greet", "greet_reask", "silence", "q_who_are_you", "close_not_interested", "close_opt_out")
+UZ.update(IV_UZ)
+RU.update(IV_RU)
+
+
 def _cap(text: str) -> str:
     return text[:1].upper() + text[1:] if text else text
 

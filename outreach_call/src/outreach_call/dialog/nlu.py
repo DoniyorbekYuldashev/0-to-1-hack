@@ -37,7 +37,8 @@ def _rx(patterns: list[str]) -> re.Pattern:
 
 # Uzbek, matched on Latin text (Cyrillic input is transliterated first).
 _UZ = {
-    "opt_out": [r"qo'ng'iroq qilma", r"telefon qilma", r"bezovta qilma", r"raqam\w*ni o'chir",
+    # "qilma(?!d|g)": "qo'ng'iroq qilmang/qilmasin" is an opt-out, "kuryer qo'ng'iroq qilmadi/qilmagan" is not.
+    "opt_out": [r"qo'ng'iroq qilma(?!d|g)", r"telefon qilma(?!d|g)", r"bezovta qilma", r"raqam\w*ni o'chir",
                 r"ro'yxatdan o'chir", r"stop\b", r"to'xtating", r"qo'ng'iroq qilib yurma", r"boshqa chiqarma"],
     "busy_later": [r"keyinroq", r"keyin (?:qo'ng'iroq|telefon|gaplash|tel)", r"boshqa (?:payt|vaqt|safar|kun)",
                    r"ertaga", r"kechroq", r"hozir emas", r"hozir gaplasha olmayman", r"hozir gaplasholmayman",
@@ -64,7 +65,8 @@ _UZ = {
 
 # Russian, matched on the lowercased original.
 _RU = {
-    "opt_out": [r"не звони", r"больше не звон", r"не беспоко", r"удалите (?:мой )?номер", r"уберите (?:мой )?номер",
+    # "не звоните/не звони мне" is an opt-out, "курьер не звонил" is not.
+    "opt_out": [r"не звони(?:те|ть)?\b", r"больше не звон", r"не беспоко", r"удалите (?:мой )?номер", r"уберите (?:мой )?номер",
                 r"отпиш", r"стоп\b", r"хватит звонить"],
     "busy_later": [r"позже", r"перезвон", r"потом\b", r"в другой раз", r"завтра", r"не сейчас",
                    r"сейчас не могу", r"не ?удобно"],

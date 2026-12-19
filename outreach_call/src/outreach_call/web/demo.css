@@ -107,3 +107,19 @@ button:disabled { opacity: .45; cursor: default; }
 .outcome.interested { background: #dff1e6; color: #17834a; }
 .outcome.opt_out, .outcome.not_interested { background: #fde8e8; color: #a83232; }
 .outcome.callback { background: #fff4e0; color: #8a5a00; }
+
+.outcome.interviewed { background: #dff1e6; color: #17834a; }
+.outcome.declined { background: #fde8e8; color: #a83232; }
+
+.insight {
+  margin-top: 14px; background: var(--card); border: 2px solid var(--green); border-radius: 18px; padding: 16px 20px;
+}
+.insight-head { font-weight: 700; font-size: 17px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.insight .reason { font-size: 13px; font-weight: 600; padding: 3px 11px; border-radius: 99px; background: #fde8e8; color: #a83232; }
+.insight .reason.moved_or_away, .insight .reason.health_diet, .insight .reason.other { background: var(--chip); color: var(--ink); }
+.insight-summary { margin-top: 10px; font-size: 17px; }
+.insight blockquote { margin: 10px 0 0; padding: 8px 14px; border-left: 4px solid var(--line); color: var(--muted); font-style: italic; }
+.insight-facts { display: flex; flex-wrap: wrap; gap: 6px 20px; margin-top: 12px; font-size: 14px; color: var(--muted); }
+.insight-facts b { color: var(--ink); }
+.insight-facts .cb-yes { color: var(--green-dark); }
+.insight-wait { margin-top: 8px; color: var(--muted); }

@@ -43,12 +43,17 @@ def db_path() -> Path:
 
 @dataclass(frozen=True)
 class ChannelPrices:
-    """Unit costs in UZS. Config, not truth: override with env vars."""
+    """Unit costs in UZS. Config, not truth: override with env vars.
+
+    Defaults aligned with the channel services (contract v1.2): SMS 175 so'm per segment (Eskiz advertising price,
+    outreach_sms/NOTES.md); a call is telephony ~250 so'm/min + speech/LLM ~350 so'm/min (outreach_call/config.py),
+    so QAYT_CALL_PRICE_UZS_PER_MIN = 600 all-in. The services' /estimate stays the source of truth per request.
+    """
 
     push: int = int(env("PUSH_PRICE_UZS", "0") or 0)
     telegram: int = int(env("TELEGRAM_PRICE_UZS", "0") or 0)
-    sms: int = int(env("SMS_PRICE_UZS_PER_SEGMENT", "150") or 150)
-    call_per_min: int = int(env("CALL_PRICE_UZS_PER_MIN", "1200") or 1200)
+    sms: int = int(env("QAYT_SMS_PRICE_UZS_PER_SEGMENT", env("SMS_PRICE_UZS_PER_SEGMENT", "175")) or 175)
+    call_per_min: int = int(env("QAYT_CALL_PRICE_UZS_PER_MIN", "600") or 600)
     call_avg_min: float = float(env("CALL_AVG_MIN", "1.5") or 1.5)
 
     def cost(self, channel: str, segments: int = 1) -> int:

@@ -158,7 +158,7 @@ def test_future_send_at_is_queued_and_placed_on_time(channel, req, clock):
 def test_dry_run_result_shape(channel, req):
     result = channel.send(req(simulate={"persona": "objection_then_yes"}))
     assert set(result) == {"request_id", "channel", "status", "reason", "cost_uzs", "provider_ref", "outcome",
-                           "events", "dry_run"}
+                           "events", "dry_run", "purpose"}  # purpose: contract v1.2
     assert result["channel"] == "call" and result["dry_run"] is True
     assert result["status"] == "completed" and result["outcome"] == "interested"
     assert result["cost_uzs"] > 0

@@ -13,15 +13,17 @@ from ..analytics import planner
 from .channels import get_channels
 
 
-def build_request(row: dict, restaurant_id: str, campaign_id: str, send_at: str, dry_run: bool) -> dict:
-    """One contract-v1 request (docs/outreach-contract.md). No phone numbers here."""
+def build_request(row: dict, restaurant_id: str, campaign_id: str, send_at: str, dry_run: bool,
+                  restaurant_name: str | None = None) -> dict:
+    """One contract request (docs/outreach-contract.md v1.2). No phone numbers here."""
     offer = None
     if row.get("discount_pct") and row.get("promo_code"):
         offer = {"promo_code": row["promo_code"], "discount_pct": int(row["discount_pct"]), "dish": row.get("dish"),
                  "valid_from": row.get("valid_from"), "valid_to": row.get("valid_to")}
     return {
         "request_id": str(uuid.uuid5(uuid.NAMESPACE_URL, f"qayt:{campaign_id}:{row['guest_ref']}")),
-        "restaurant_id": restaurant_id, "campaign_id": campaign_id, "variant": row["variant"],
+        "restaurant_id": restaurant_id, "restaurant_name": restaurant_name, "purpose": "offer",
+        "campaign_id": campaign_id, "variant": row["variant"],
         "guest_ref": row["guest_ref"], "channel": row["channel"], "language": row.get("language") or "uz_latn",
         "message": row.get("message") or "", "offer": offer, "send_at": send_at,
         "consent": {"sms": bool(row.get("consent_sms")), "call": bool(row.get("consent_call"))},
@@ -36,7 +38,9 @@ def launch(plan_id: str, approved_by: str = "owner", dry_run: bool | None = None
     a: pd.DataFrame = p["_assignments"]
     if limit:
         a = a.head(limit)
-    rest = db.df("SELECT restaurant_id FROM restaurants LIMIT 1").restaurant_id[0]
+    rdf = db.df("SELECT restaurant_id, name FROM restaurants LIMIT 1")
+    rest = rdf.restaurant_id[0]
+    rest_name = str(rdf.name[0]).replace(" (demo)", "")
     campaign_id = "c_" + plan_id.removeprefix("p_")
     if db.scalar("SELECT count(*) FROM campaigns WHERE campaign_id = ?", [campaign_id]):
         return {"error": "already launched", "campaign_id": campaign_id}
@@ -68,7 +72,7 @@ def launch(plan_id: str, approved_by: str = "owner", dry_run: bool | None = None
         if row["variant"] == "control":
             counts["control_held_out"] = counts.get("control_held_out", 0) + 1
             continue
-        req = build_request(row, rest, campaign_id, p["send_at"], dry)
+        req = build_request(row, rest, campaign_id, p["send_at"], dry, restaurant_name=rest_name)
         ch = chans[row["channel"]]
         res = ch.send(req)
         counts[res["status"]] = counts.get(res["status"], 0) + 1

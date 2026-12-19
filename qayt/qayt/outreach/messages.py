@@ -27,6 +27,16 @@ TEMPLATES = {
         "uz_cyrl": "Кечки овқатни олдиндан буюртма қилинг: {h_from} га етказамиз, -{d}% код {code}. {brand}",
         "ru": "Закажите ужин заранее: привезём к {h_from}, -{d}% по коду {code}. {brand}",
     },
+    "winback": {
+        "uz_latn": "Salom! {brand} sizni sog'indi. {dish} uchun -{d}% sovg'a, kod: {code}. {until} gacha amal qiladi.",
+        "uz_cyrl": "Салом! {brand} сизни соғинди. {dish} учун -{d}% совға, код: {code}. {until} гача амал қилади.",
+        "ru": "Здравствуйте! {brand} скучает по вам. -{d}% на {dish} по коду {code}, действует до {until}.",
+    },
+    "interview_goal": {
+        "uz_latn": "Intervyu: mehmon nega buyurtma bermay qo'yganini so'rash. Chegirma taklif qilinmaydi.",
+        "uz_cyrl": "Интервью: меҳмон нега буюртма бермай қўйганини сўраш. Чегирма таклиф қилинмайди.",
+        "ru": "Интервью: узнать, почему гость перестал заказывать. Без скидок и предложений.",
+    },
     "call_goal": {
         "uz_latn": "Mehmonni qaytarish: {dish} uchun -{d}% taklif qiling (kod {code}, {h_from}-{h_to}).",
         "uz_cyrl": "Меҳмонни қайтариш: {dish} учун -{d}% таклиф қилинг (код {code}, {h_from}-{h_to}).",

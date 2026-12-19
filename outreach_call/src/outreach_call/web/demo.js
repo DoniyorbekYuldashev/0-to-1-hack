@@ -8,7 +8,7 @@
     send: $("send"), sample: $("sample"), language: $("language"), mode: $("mode"),
     ignoreHours: $("ignoreHours"), reuseGuest: $("reuseGuest"), offer: $("offer"),
     transcript: $("transcript"), result: $("result"), outcome: $("outcome"), resultBox: $("resultBox"),
-    avatar: $("avatar"),
+    avatar: $("avatar"), insight: $("insight"),
   };
 
   const SILENCE_TIMEOUT_MS = 7000; // no speech after the AI stopped -> "silence" turn
@@ -44,7 +44,9 @@
       const opt = document.createElement("option");
       const offer = sample.offer;
       opt.value = key;
-      opt.textContent = offer ? `${offer.dish} −${offer.discount_pct}% (${sample.language})` : `No discount (${sample.language})`;
+      opt.textContent = sample.purpose === "interview"
+        ? `Interview: why did you leave? (${config.restaurant_names[key] || "restaurant"})`
+        : offer ? `${offer.dish} −${offer.discount_pct}% (${sample.language})` : `No discount (${sample.language})`;
       ui.sample.appendChild(opt);
     }
     ui.ignoreHours.checked = !!config.ignore_hours;
@@ -72,6 +74,12 @@
     const sample = config.samples[ui.sample.value];
     ui.who.textContent = config.restaurant_names[ui.sample.value] || "Restaurant";
     const o = sample.offer;
+    if (sample.purpose === "interview") {
+      ui.offer.innerHTML = `<span><b>Interview call</b> · why did the guest stop ordering?</span>` +
+        `<span>No offer, no discount</span><span>Campaign <b>${escapeHtml(sample.campaign_id || "–")}</b></span>` +
+        `<span>Guest <b>${escapeHtml(sample.guest_ref)}</b> · consent to calls <b>yes</b></span>`;
+      return;
+    }
     ui.offer.innerHTML = o
       ? `<span>Dish <b>${escapeHtml(o.dish)}</b></span><span>Discount <b>${o.discount_pct}%</b></span>` +
         `<span>Promo code <b>${escapeHtml(o.promo_code)}</b></span>` +
@@ -101,6 +109,8 @@
     ui.result.textContent = "—";
     ui.outcome.textContent = "";
     ui.outcome.className = "";
+    ui.insight.hidden = true;
+    ui.insight.innerHTML = "";
     agentDone = false;
     pendingAudio = 0;
     ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
@@ -183,6 +193,7 @@
         hideThinking();
         lastAgentEl = bubble("agent", m.text, [`<span class="chip state">${m.state}</span>`]);
         agentDone = m.done;
+        if (m.done && isInterview()) showInsightPending();
         setStatus("AI is speaking", "");
         ui.avatar.classList.add("speaking");
         stopListening();
@@ -242,7 +253,52 @@
     }
   }
 
+  function isInterview() {
+    return (config.samples[ui.sample.value] || {}).purpose === "interview";
+  }
+
+  const REASON_LABELS = {
+    food_quality: "Food quality", wrong_or_missing_items: "Wrong or missing items", late_delivery: "Late delivery",
+    courier_behaviour: "Courier behaviour", price: "Price", moved_or_away: "Moved or away",
+    switched_competitor: "Switched to a competitor", ordering_problem: "Ordering problem",
+    health_diet: "Health or diet", other: "Other",
+  };
+
+  function showInsightPending() {
+    ui.insight.hidden = false;
+    ui.insight.innerHTML = `<div class="insight-head">Insight for the manager</div>` +
+      `<div class="insight-wait">Analysing the guest's answers…</div>`;
+  }
+
+  function showInsight(result) {
+    if (result.purpose !== "interview" || result.status === "blocked") { ui.insight.hidden = true; return; }
+    ui.insight.hidden = false;
+    const i = result.insight;
+    if (!i) {
+      ui.insight.innerHTML = `<div class="insight-head">Insight for the manager</div>` +
+        `<div class="insight-wait">No reason heard (outcome: ${escapeHtml(result.outcome || "none")}), so no insight.</div>`;
+      return;
+    }
+    const d = i.details || {};
+    const facts = [["Dish", d.dish], ["Branch", d.branch], ["When", d.approx_date], ["Note", d.note]]
+      .filter(([, v]) => v)
+      .map(([k, v]) => `<span>${k} <b>${escapeHtml(v)}</b></span>`).join("");
+    const callback = i.wants_callback === true ? "yes" : i.wants_callback === false ? "no" : "not asked";
+    const source = i.source === "claude" ? `Claude (${escapeHtml(i.model || "")})` : "keywords (offline)";
+    ui.insight.innerHTML =
+      `<div class="insight-head">Insight for the manager <span class="reason ${escapeHtml(i.reason)}">` +
+      `${escapeHtml(REASON_LABELS[i.reason] || i.reason)}</span></div>` +
+      `<div class="insight-summary">${escapeHtml(i.summary)}</div>` +
+      (i.quote ? `<blockquote>“${escapeHtml(i.quote)}”</blockquote>` : "") +
+      `<div class="insight-facts">${facts}` +
+      `<span>Manager may call back <b class="cb-${callback.replace(" ", "-")}">${callback}</b></span>` +
+      `<span>Sentiment <b>${escapeHtml(i.sentiment)}</b></span>` +
+      `<span>Source <b>${source}</b> · confidence ${Math.round((i.confidence || 0) * 100)}%</span></div>`;
+    ui.insight.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }
+
   function showResult(result) {
+    showInsight(result);
     ui.result.textContent = JSON.stringify(result, null, 2);
     const outcome = result.outcome || result.reason || result.status;
     ui.outcome.textContent = outcome;
@@ -250,7 +306,7 @@
     ui.resultBox.open = true;
     if (result.status !== "blocked") system(`Call ${result.status}: outcome <b>${result.outcome ?? "none"}</b>, ` +
       `cost ${result.cost_uzs} UZS (simulated)${result.outcome === "opt_out" ? " · opt-out saved, this guest will not be called again" : ""}`,
-      result.outcome === "interested");
+      result.outcome === "interested" || result.outcome === "interviewed");
   }
 
   // ------------------------------------------------------------------ playback

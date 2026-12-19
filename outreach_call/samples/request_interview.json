@@ -1,0 +1,16 @@
+{
+  "request_id": "call-demo-interview-001",
+  "restaurant_id": "demo_lazzat",
+  "restaurant_name": "Lazzat",
+  "campaign_id": "wb-demo",
+  "variant": "A",
+  "guest_ref": "g201",
+  "channel": "call",
+  "language": "uz_latn",
+  "purpose": "interview",
+  "message": "Win-back interview: the guest got an SMS coupon and still did not return; ask why they stopped ordering.",
+  "offer": null,
+  "send_at": "2026-12-19T11:00:00+05:00",
+  "consent": {"sms": true, "call": true},
+  "dry_run": true
+}

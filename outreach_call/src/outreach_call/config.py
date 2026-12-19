@@ -62,6 +62,14 @@ class Settings:
     llm_effort: str = "low"
     llm_timeout_sec: float = 6.0
     anthropic_api_key: str = field(default="", repr=False)  # empty: the SDK's own lookup (env, `ant auth login`)
+    # Interview insight: hybrid = Claude for voice-demo and live calls (if credentials), keywords for simulated
+    # dry runs | always = Claude whenever possible | off = keywords only.
+    insight_llm: str = "hybrid"
+    insight_timeout_sec: float = 20.0
+
+    # ---- push finished interview results to Qayt core ----
+    result_webhook_url: str = ""  # e.g. http://127.0.0.1:8700/internal/outreach_result
+    qayt_token: str = field(default="", repr=False)  # sent as X-Qayt-Token
 
     # ---- STT ----
     stt_providers: list[str] = field(default_factory=lambda: ["own", "elevenlabs", "azure"])
@@ -94,6 +102,8 @@ class Settings:
             raise ValueError("CALL_LATE_POLICY must be 'defer' or 'drop'")
         if self.llm_mode not in ("hybrid", "always", "off"):
             raise ValueError("CALL_LLM_MODE must be hybrid, always or off")
+        if self.insight_llm not in ("hybrid", "always", "off"):
+            raise ValueError("CALL_INSIGHT_LLM must be hybrid, always or off")
 
     def restaurant_name(self, restaurant_id: str) -> str:
         return self.restaurant_names.get(restaurant_id, self.default_restaurant_name)
@@ -133,6 +143,9 @@ class Settings:
             llm_effort=get("CALL_LLM_EFFORT", "low"),
             llm_timeout_sec=float(get("CALL_LLM_TIMEOUT_SEC", "6")),
             anthropic_api_key=get("ANTHROPIC_API_KEY"),
+            insight_llm=get("CALL_INSIGHT_LLM", "hybrid").lower(),
+            result_webhook_url=get("CALL_RESULT_WEBHOOK_URL"),
+            qayt_token=get("CALL_QAYT_TOKEN"),
             stt_providers=_list(get("CALL_STT_PROVIDERS"), "own,elevenlabs,azure"),
             uz_stt_url=get("UZ_STT_URL"),
             uz_stt_token=get("UZ_STT_TOKEN"),

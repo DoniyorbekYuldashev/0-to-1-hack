@@ -29,7 +29,8 @@ def _print_transcript(lines: list[dict]) -> None:
             print(f"  AI    : {line['text']}")
         else:
             meta = f"[{line['intent']}" + (f"/{line['objection']}" if line.get("objection") else "") + (
-                f"/{line['question']}" if line.get("question") else "") + f" via {line['nlu']}]"
+                f"/{line['question']}" if line.get("question") else "") + (
+                f", tag={line['tag']}" if line.get("tag") else "") + f" via {line['nlu']}]"
             print(f"  GUEST : {line['text'] or '(silence)'}   {meta}")
 
 
@@ -38,8 +39,17 @@ def cmd_dry_run(args: argparse.Namespace) -> int:
     req["dry_run"] = True
     if args.new_id:
         req["request_id"] = f"{req.get('request_id', 'call')}-{uuid.uuid4().hex[:6]}"
+    simulate = dict(req.get("simulate") or {})
     if args.persona:
-        req["simulate"] = {"persona": args.persona}
+        simulate["persona"] = args.persona
+    if args.reason or args.answer:  # interview options imply the interview guest
+        simulate["persona"] = "interview"
+        if args.reason:
+            simulate["reason"] = args.reason
+        if args.answer:
+            simulate["answer"] = args.answer
+    if simulate:
+        req["simulate"] = simulate
     now = parse_time(args.now) if args.now else (parse_time(req.get("send_at")) or now_tashkent())
     settings = Settings.from_env()
     store = Store(settings.db_path if args.persist else ":memory:")
@@ -74,6 +84,9 @@ def cmd_dry_run(args: argparse.Namespace) -> int:
         if lines:
             print("\ndialog (simulated guest):")
             _print_transcript(lines)
+    if result.get("purpose") == "interview":
+        print("\ninsight (what Qayt's manager report gets):")
+        print(json.dumps(result.get("insight"), ensure_ascii=False, indent=2))
     print("\nresult:")
     print(json.dumps(result, ensure_ascii=False, indent=2))
     return 0
@@ -152,7 +165,12 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("dry-run", help="simulate one call from a request JSON as a text dialog")
     p.add_argument("request", help="request JSON file (e.g. samples/request_uz.json)")
     p.add_argument("--persona", help="interested | objection_then_yes | question_then_yes | not_interested | "
-                                      "two_objections | callback | opt_out | silent | no_answer")
+                                      "two_objections | callback | opt_out | silent | no_answer | "
+                                      "interview (for purpose=interview requests)")
+    p.add_argument("--reason", help="interview guest's reason: food_quality | wrong_or_missing_items | "
+                                     "late_delivery | courier_behaviour | price | moved_or_away | "
+                                     "switched_competitor | ordering_problem | health_diet | other")
+    p.add_argument("--answer", help="interview guest: answers | no_answer | declined | opt_out")
     p.add_argument("--now", help="ISO time for the clock (default: the request's send_at)")
     p.add_argument("--interactive", "-i", action="store_true", help="you type the guest's replies")
     p.add_argument("--ignore-hours", action="store_true", help="interactive only: allow outside 09:00-18:00")

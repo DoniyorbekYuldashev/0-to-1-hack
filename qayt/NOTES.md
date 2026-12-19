@@ -1,5 +1,16 @@
 # Qayt core: notes (2026-12-19)
 
+## Win-back funnel (2026-12-19, midday)
+
+`qayt/winback/`: lapse detection by personal rhythm (abrupt / fading), SMS wave with budget, planner-sized discount
+under the margin floor and a 20% control, interview calls (contract v1.2 `purpose: "interview"`) to non-responders
+with a 10% holdout, insights from the call service, report (Telegram `/whyleft`, console, `/winback` page).
+State lives in `var/winback.sqlite3` (SQLite, so the webhook and dashboard work while another process owns DuckDB).
+Simulator truth (`winback/simtruth.py`): hidden reason per lapsed guest; the reason mix is an assumption
+(`--truth neutral` removes the segment link). Commands and demo script: `../WINBACK.md`.
+Planning prices now 175 so'm/SMS and 600 so'm/min all-in call (`QAYT_CALL_PRICE_UZS_PER_MIN`, renamed so it does not
+collide with the call service's telephony-only `CALL_PRICE_UZS_PER_MIN`).
+
 ## Status
 
 Checkpoint target works on simulator data: `simulate` → `brief` → approve → dry-run launch, plus dashboard,

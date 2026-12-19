@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import contextlib
 import logging
 import math
 import threading
@@ -39,7 +40,10 @@ class Channel:
     ) -> None:
         self.settings = settings or Settings.from_env()
         self.store = store or Store(self.settings.db_path)
-        self.clock = clock or (lambda: datetime.now(TASHKENT))
+        self._base_clock = clock or (lambda: datetime.now(TASHKENT))
+        # Contract v1.2: a dry-run request may carry simulate.now, the clock for that request only.
+        self._sim = threading.local()
+        self.clock = self._clock
         self._provider = provider
         self._resolver = resolver
         # Dry-run never touches the real provider or real contacts.
@@ -70,10 +74,38 @@ class Channel:
         }
 
     def check(self, req: dict, now: datetime | None = None) -> dict:
-        reason, _ = self._evaluate(req, parse_time(now or self.clock()), self._is_dry_run(req))
+        with self._simulated_clock(req):
+            reason, _ = self._evaluate(req, parse_time(now or self.clock()), self._is_dry_run(req))
         return {"allowed": reason is None, "reason": reason}
 
     def send(self, req: dict) -> dict:
+        with self._simulated_clock(req):
+            return self._send(req)
+
+    # ---- simulated clock (dry-run only) ------------------------------------
+
+    def _clock(self) -> datetime:
+        return getattr(self._sim, "now", None) or self._base_clock()
+
+    @contextlib.contextmanager
+    def _simulated_clock(self, req: dict):
+        """simulate.now (contract v1.2) is honored only for dry runs: Qayt can run a simulated campaign at any
+        hour while every rule (quiet hours, caps, expiry) is still applied, on the simulated clock."""
+        sim = req.get("simulate") if isinstance(req, dict) else None
+        moment = None
+        if isinstance(sim, dict) and sim.get("now") and self._is_dry_run(req):
+            try:
+                moment = parse_time(sim["now"])
+            except (TypeError, ValueError):
+                moment = None
+        previous = getattr(self._sim, "now", None)
+        self._sim.now = moment or previous
+        try:
+            yield
+        finally:
+            self._sim.now = previous
+
+    def _send(self, req: dict) -> dict:
         request_id = str(req.get("request_id") or "")
         dry_run = self._is_dry_run(req)
         now = parse_time(self.clock())

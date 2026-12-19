@@ -33,8 +33,18 @@ def looks_like_phone(value: str) -> bool:
     return len(_DIGITS.sub("", value)) >= 7 and bool(_PHONE_LIKE.search(value))
 
 
+_ISO_DATE = re.compile(r"\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2}(?::\d{2})?)?")
+
+
+def _mask_match(match: re.Match) -> str:
+    value = match.group()
+    if len(_DIGITS.sub("", value)) < 7 or _ISO_DATE.fullmatch(value.strip()):  # "2026-11-14" is a date, not a phone
+        return value
+    return mask_phone(value)
+
+
 def scrub(text: str | None) -> str:
-    """Mask anything phone-like in free text (a guest may say a number during the call)."""
+    """Mask anything phone-like in free text (a guest may say a number during the call). ISO dates stay."""
     if not text:
         return ""
-    return _PHONE_LIKE.sub(lambda m: mask_phone(m.group()) if len(_DIGITS.sub("", m.group())) >= 7 else m.group(), text)
+    return _PHONE_LIKE.sub(_mask_match, text)

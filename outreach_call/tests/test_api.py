@@ -155,3 +155,34 @@ def test_tts_cache(tmp_path):
     first = tts.synthesize("Assalomu alaykum!", "uz")
     second = tts.synthesize("Assalomu alaykum!", "uz")
     assert not first.cached and second.cached and Counting.calls == 1
+
+
+def test_demo_interview_call_shows_insight_in_all_languages(make_channel):
+    replies = {
+        "uz_latn": ["Ha, gapiring", "Ovqat juda kech keldi, osh sovib qolgan edi", "O'tgan oy, Chilonzor filialidan",
+                    "Ha, mayli"],
+        "uz_cyrl": ["Ҳа, гапиринг", "Овқат жуда кеч келди, ош совиб қолган эди", "Ўтган ой, Чилонзор филиалидан",
+                    "Ҳа, майли"],
+        "ru": ["Да, слушаю", "Везли очень долго, плов приехал холодный", "В прошлом месяце, филиал «Чиланзар»",
+               "Да, пусть свяжутся"],
+    }
+    channel = make_channel()
+    with client_for(channel, tts=FallbackTTS([FakeTTS()])) as client:
+        config = client.get("/demo/config").json()
+        assert config["samples"]["interview"]["purpose"] == "interview"
+        assert config["restaurant_names"]["interview"] == "Lazzat"
+        for language, lines in replies.items():
+            with client.websocket_connect("/demo/ws") as ws:
+                ws.send_text(json.dumps({"type": "start", "sample": "interview", "language": language,
+                                         "ignore_hours": True}))
+                first = _drain(ws, "timing")
+                assert "Lazzat" in next(m for m in first if m["type"] == "agent")["text"]
+                for text in lines[:-1]:
+                    ws.send_text(json.dumps({"type": "text", "text": text}))
+                    _drain(ws, "timing")
+                ws.send_text(json.dumps({"type": "text", "text": lines[-1]}))
+                result = _drain(ws, "result")[-1]["result"]
+                assert result["purpose"] == "interview" and result["outcome"] == "interviewed"
+                insight = result["insight"]
+                assert insight["reason"] == "late_delivery" and insight["language"] == language
+                assert insight["details"]["branch"] == "Chilonzor" and insight["wants_callback"] is True

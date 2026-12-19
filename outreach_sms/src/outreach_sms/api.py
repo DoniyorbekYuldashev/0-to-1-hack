@@ -13,7 +13,7 @@ from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.responses import JSONResponse
 
 from .channel import Channel
-from .messages import build_message
+from .messages import build_message, parse_time
 
 log = logging.getLogger("outreach_sms")
 
@@ -77,6 +77,14 @@ def create_app(channel: Channel | None = None) -> FastAPI:
 
     @app.post("/check", dependencies=protected)
     def check(req: dict) -> dict:
+        # Contract v1.1: Qayt may send "now" in the body so every service judges quiet hours on one clock.
+        now = req.get("now")
+        if now:
+            try:
+                moment = parse_time(now)
+            except (TypeError, ValueError):
+                raise HTTPException(400, "now must be an ISO time") from None
+            return channel.check(req, moment)
         return channel.check(req)
 
     @app.post("/send", dependencies=protected)

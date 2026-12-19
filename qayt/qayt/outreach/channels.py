@@ -101,9 +101,11 @@ class HttpChannel:
         self.base_url = (base_url or env(f"QAYT_{name.upper()}_URL", default) or "").rstrip("/")
         self.timeout = timeout
         self.prices = ChannelPrices()
+        # one pooled client: a new client per request costs ~200 ms on Windows (TLS context + connect)
+        self._client = httpx.Client(timeout=timeout)
 
     def _post(self, path: str, body: dict) -> dict:
-        r = httpx.post(f"{self.base_url}{path}", json=body, timeout=self.timeout)
+        r = self._client.post(f"{self.base_url}{path}", json=body)
         r.raise_for_status()
         return r.json()
 
@@ -128,7 +130,7 @@ class HttpChannel:
 
     def status(self, request_id: str) -> dict:
         try:
-            r = httpx.get(f"{self.base_url}/status/{request_id}", timeout=self.timeout)
+            r = self._client.get(f"{self.base_url}/status/{request_id}")
             r.raise_for_status()
             return r.json()
         except Exception as e:
@@ -136,8 +138,7 @@ class HttpChannel:
 
     def healthy(self) -> bool:
         try:
-            httpx.get(f"{self.base_url}/docs", timeout=2)
-            return True
+            return self._client.get(f"{self.base_url}/health", timeout=2).status_code == 200
         except Exception:
             return False
 

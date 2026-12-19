@@ -1,4 +1,4 @@
-# Outreach channel contract (v1.1)
+# Outreach channel contract (v1.2)
 
 Every channel (push, telegram, sms, call) exposes the same small interface, so Qayt's agent can pick a channel per
 guest and the budget math can compare channels. Channels live in separate Python projects, so they exchange
@@ -6,6 +6,15 @@ guest and the budget math can compare channels. Channels live in separate Python
 
 v1.1 (early morning 2026-12-19) adds what the three builds agreed on: the contact resolver endpoint, `now` in `/check`,
 optional request fields, the full reason list, opt-out events, and the dry-run cost rule.
+
+### Changelog
+
+- **v1.2 (2026-12-19, win-back funnel)**: request `purpose` (`offer` | `interview`); `restaurant_name` is used by the
+  call too; `simulate.now` (dry-run clock) and `simulate` interview keys; Result `purpose`, interview outcomes and an
+  `insight` object; channels post finished results to Qayt (`POST /internal/outreach_result`); price defaults aligned
+  (Qayt's all-in call price is now `QAYT_CALL_PRICE_UZS_PER_MIN`, so it no longer shares a name with the call
+  service's telephony-only `CALL_PRICE_UZS_PER_MIN`). Everything new is optional: v1.1 requests behave as before.
+- v1.1: resolver, `now` in `/check`, reasons, opt-out events, dry-run cost rule.
 
 ## Channel interface
 
@@ -34,6 +43,7 @@ and opt-out events). Ports: qayt 8700, sms 8701, call 8702.
   "request_id": "uuid, idempotency key: sending the same id twice must not send twice",
   "restaurant_id": "delever restaurant id",
   "restaurant_name": "optional; the call must say it, sms templates use it",
+  "purpose": "v1.2, optional: 'offer' (default) | 'interview' (call only: ask why the guest stopped ordering; no offer)",
   "campaign_id": "string",
   "variant": "experiment arm, e.g. 'A' | 'B' | 'control' (control is never sent)",
   "guest_ref": "pseudonymous guest id, never a phone number",
@@ -50,12 +60,24 @@ and opt-out events). Ports: qayt 8700, sms 8701, call 8702.
   "send_at": "2026-12-19T14:30:00+05:00",
   "consent": {"sms": true, "call": false},
   "dry_run": true,
-  "simulate": {"persona": "objection_then_yes"}
+  "simulate": {"persona": "objection_then_yes", "now": "2026-12-19T11:00:00+05:00"}
 }
 ```
 
 - `offer` may be `null` (a "we miss you" message without a discount).
 - `simulate` is optional and honored only when `dry_run` is true (scripted demos).
+- v1.2 `simulate.now`: the clock for this one dry-run request. Every rule (quiet hours, frequency cap, offer expiry)
+  is applied on it, so Qayt can run a simulated campaign at any hour. Ignored for live sends.
+- v1.2 interview simulation (call, dry-run only): `simulate = {"persona": "interview", "reason": "<reason code>",
+  "detail": {"dish", "branch", "approx_date"}, "wants_callback": bool, "answer": "answers|no_answer|declined|opt_out"}`.
+  Qayt passes the simulator's hidden truth here, so the report can be checked against it.
+
+### Interview calls (v1.2, `purpose: "interview"`)
+
+Script: greeting, AI disclosure and recording notice -> "we noticed you haven't ordered from {restaurant} for a
+while; could you tell us why?" -> listen -> one follow-up probe -> "may a manager contact you about this?" -> thanks
+and goodbye. No discount, price, promo code or offer is ever mentioned (`offer` is ignored). Opt-out is honored at
+once. Uzbek Latin, Uzbek Cyrillic and Russian. Same consent, 09:00-18:00 window and frequency rules as any call.
 
 ## Contact resolution (served by Qayt core)
 
@@ -81,7 +103,9 @@ body {"restaurant_id": "...", "guest_ref": "..."}
   "reason": "see the reason list below, or null",
   "cost_uzs": 0,
   "provider_ref": "provider message/call id or null",
-  "outcome": "for calls: 'interested' | 'not_interested' | 'callback' | 'opt_out' | null",
+  "outcome": "offer calls: 'interested' | 'not_interested' | 'callback' | 'opt_out' | null; interview calls: 'interviewed' | 'declined' | 'opt_out' | null",
+  "purpose": "v1.2: echo of the request's purpose",
+  "insight": "v1.2, interview calls: the object below, or null when no reason was heard",
   "events": [{"at": "ISO time", "status": "sent", "detail": "..."}],
   "dry_run": true
 }
@@ -89,6 +113,38 @@ body {"restaurant_id": "...", "guest_ref": "..."}
 
 - **Dry-run results carry a simulated `cost_uzs`. Qayt must not count any result with `dry_run: true` as spend.**
 - Conversions (an order using `promo_code`) are matched by Qayt core from Delever orders, not by the channel.
+
+### Insight (v1.2, interview calls)
+
+```json
+{"reason": "late_delivery",
+ "details": {"dish": "Osh", "branch": "Chilonzor", "approx_date": "2026-11-14", "note": "food arrived cold"},
+ "sentiment": "negative",
+ "summary": "one line for the manager, Uzbek Latin",
+ "quote": "the guest's own words, <= 160 chars, phone numbers masked",
+ "wants_callback": true,
+ "language": "uz_latn",
+ "source": "claude | keywords",
+ "model": "claude-opus-5-5 | null",
+ "confidence": 0.9}
+```
+
+Reason codes: `food_quality`, `wrong_or_missing_items`, `late_delivery` (incl. "arrived cold"), `courier_behaviour`,
+`price`, `moved_or_away`, `switched_competitor` (another place or an aggregator), `ordering_problem` (app/site/phone),
+`health_diet`, `other`. Any `details` value may be null. The full transcript stays in the call service; only the
+insight (scrubbed) leaves it. Qayt stores insights by `guest_ref` only.
+
+### Results pushed to Qayt (v1.2)
+
+```
+POST http://127.0.0.1:8700/internal/outreach_result
+body: the Result + "guest_ref", "restaurant_id", "campaign_id"  (no transcript, no phone)
+-> 200 {"ok": true, "stored": bool}
+```
+
+Localhost only; same `QAYT_INTERNAL_TOKEN` rule as the resolver (header `X-Qayt-Token`). The call service posts
+interview results from the voice demo and live calls when `CALL_RESULT_WEBHOOK_URL` is set (`CALL_QAYT_TOKEN` for the
+token). Simulated dry-run calls are read from the `/send` response instead.
 
 ### Reason list
 
@@ -120,7 +176,9 @@ returned guest per channel. Researched starting values (to confirm with real con
 | Setting | Value | Source |
 |---|---|---|
 | `SMS_PRICE_UZS_PER_SEGMENT` | 175 (Uzmobile may be 350) | Eskiz advertising price, see `outreach_sms/NOTES.md` |
-| `CALL_PRICE_UZS_PER_MIN` | about 225 via OnlinePBX; about 2,443 via Twilio | `outreach_call/NOTES.md` |
+| `CALL_PRICE_UZS_PER_MIN` (call service, telephony only) | 250; about 225 via OnlinePBX, about 2,443 via Twilio | `outreach_call/NOTES.md` |
+| `CALL_AI_PRICE_UZS_PER_MIN` (call service) | 350 (STT + TTS + LLM) | `outreach_call/config.py` |
+| `QAYT_SMS_PRICE_UZS_PER_SEGMENT` / `QAYT_CALL_PRICE_UZS_PER_MIN` (Qayt planning) | 175 / 600 all-in, `CALL_AVG_MIN` 1.5 | v1.2 alignment |
 
-Cyrillic SMS often take 2 segments; the SMS service's `/estimate` is the source of truth. Qayt's planning defaults
-(today 150 and 1,200) should be aligned to these at the morning merge.
+Cyrillic SMS often take 2 segments; the SMS service's `/estimate` is the source of truth (Qayt's win-back funnel
+calls `/estimate` per message and per call when the services run).

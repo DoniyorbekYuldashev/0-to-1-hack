@@ -111,6 +111,17 @@ async def start_polling(handle_signals: bool = False) -> None:
     async def on_help(m: Message):
         await on_start(m)
 
+    @dp.message(Command("whyleft"))
+    async def on_whyleft(m: Message):
+        """Win-back report: why guests left (latest funnel run + live interviews)."""
+        if not is_owner(m.chat.id):
+            return
+        from ..winback import report
+
+        msg = await asyncio.to_thread(lambda: report.text(report.build()))
+        for i in range(0, len(msg), 3900):
+            await m.answer(msg[i:i + 3900])
+
     @dp.message(Command("brief"))
     async def on_brief(m: Message):
         if not is_owner(m.chat.id):
@@ -214,7 +225,8 @@ async def start_polling(handle_signals: bool = False) -> None:
     await bot.set_my_commands([BotCommand(command="brief", description="Ertalabki brif"),
                                BotCommand(command="earned", description="Qayt topib bergan pul"),
                                BotCommand(command="slots", description="Bo'sh va tig'iz soatlar"),
-                               BotCommand(command="approvals", description="Tasdiq kutayotganlar")])
+                               BotCommand(command="approvals", description="Tasdiq kutayotganlar"),
+                               BotCommand(command="whyleft", description="Nega mehmonlar ketdi?")])
     task = asyncio.create_task(daily_loop())
     log_event("telegram_bot_started", {"owner": owner_id()})
     try:

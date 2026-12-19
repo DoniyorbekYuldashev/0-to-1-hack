@@ -52,6 +52,7 @@ def clock() -> Clock:
 def make_channel(clock, tmp_path):
     def make(**overrides) -> CallChannel:
         overrides.setdefault("db_path", str(tmp_path / "call.sqlite3"))  # keeps logs/caches out of data/
+        overrides.setdefault("insight_llm", "off")  # tests never call the real Claude API
         settings = Settings(llm_mode="off", **overrides)
         return CallChannel(settings, store=Store(":memory:"), clock=clock)
 

@@ -81,18 +81,30 @@ Contract: `docs/outreach-contract.md` **v1.2** (`purpose`, `simulate.now`, inter
 1. **The problem** (20 s): "Delever's trigger sends the same coupon to everyone silent for 30 days. Some guests left
    because of price, a coupon brings them back. Others left because the food came cold. A coupon will not fix that,
    and nobody asks them."
-2. **Run it** (40 s): `uv run qayt winback` (or open `/winback`). "3,370 guests are 3x late against *their own*
-   rhythm. 1M so'm: 613 SMS with personal codes, 160 in a control group that gets nothing."
-3. **What the coupon really did, per segment** (30 s): "Fading guests: +14 points vs control. Guests who stopped
-   abruptly: about +4, and the interval crosses zero. We measured it; we did not assume it."
+2. **Run it** (40 s): `uv run qayt winback` (about 10 s; or open `/winback`). "3,370 guests are 3x late against
+   *their own* rhythm. 1M so'm: 566 SMS with personal codes, 147 in a control group that gets nothing. 19.1% came
+   back vs 6.8% in control: +12.3 points, 9,565 so'm per returned guest."
+3. **What the coupon really did, per segment** (30 s): "Fading guests: +14.9 points vs control. Guests who stopped
+   abruptly: +5.1, and the interval crosses zero (-3.3..+13.4). We measured it; we did not assume it."
 4. **Ask the rest why** (60 s, live): open <http://localhost:8702/demo>, pick **Interview**, press *Call me*. Someone
    plays a guest: "Oxirgi marta ovqat sovuq keldi, bir soatdan ko'proq kutdim" ("last time the food arrived cold,
    I waited over an hour"), answers the probe ("Chilonzor filialidan, osh edi"), and says yes to the manager
-   callback. Hang up. Within seconds the `/winback` page flashes: **Late delivery / arrived cold**, the quote, Chilonzor,
-   "manager should call", source Claude (or keywords offline).
-5. **Proof** (30 s): "In the simulator every lapsed guest has a hidden true reason. The interviews recovered the
-   reason mix with ~93% overlap (`Sabablar haqiqatga mos` tile). Run it with `--truth neutral` and the segment
-   difference disappears: the measurement does not echo our assumption."
+   callback. Hang up. About a second later the `/winback` page flashes under **Jonli intervyular**: **Late delivery /
+   arrived cold**, the quote, Osh, Chilonzor, "manager should call", source Claude (or keywords offline).
+5. **Proof** (30 s): "In the simulator every lapsed guest has a hidden true reason. The 53 interview calls recovered
+   the reason mix with 95.3% overlap (`Sabablar haqiqatga mos` tile). Run it with `--truth neutral` and the segment
+   difference shrinks to +1.7 points and is no longer significant: the measurement does not echo our assumption."
+   (After `--truth neutral`, run `uv run qayt winback` once more so the dashboard shows the main run.)
+
+### Before the pitch
+
+- Start everything once with `uv run qayt up --ignore-hours` and do **one rehearsal call per language** (Uzbek Latin,
+  Cyrillic, Russian) in the voice demo: the first Edge TTS synthesis of each new line is slow; after that the lines
+  are cached.
+- Claude insight extraction needs credentials in the call service's environment, set by you (`ant auth login`, or
+  `ANTHROPIC_API_KEY` in `outreach_call/.env`). Without them the offline keyword extractor runs and the insight card
+  says "keywords (offline)"; the rehearsed cold-food interview is classified correctly either way.
+- Keyboard mode (**Guest speaks via → Keyboard only**) is the safe fallback if the room's microphone or the STT fails.
 
 ## What is simulated and what is real
 

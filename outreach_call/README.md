@@ -24,7 +24,8 @@ uv sync --extra free-tts
 uv run qayt-call dry-run samples/request_uz.json --persona objection_then_yes
 ```
 
-Other samples: `request_ru.json`, `request_cyrl.json`, `request_nooffer.json`. Personas: `interested`,
+Other samples: `request_ru.json`, `request_cyrl.json`, `request_nooffer.json`, `request_interview.json`
+(see [Interview calls](#interview-calls)). Personas: `interested`,
 `objection_then_yes`, `question_then_yes`, `not_interested`, `two_objections`, `callback`, `opt_out`, `silent`,
 `no_answer` (omit `--persona` for a pick based on `request_id`). Type the guest's replies yourself:
 
@@ -85,6 +86,74 @@ Phone numbers come from `CALL_CONTACT_RESOLVER_URL` (Qayt core; `POST {"restaura
 `{"phone"}`) at dial time and are never stored; logs and events show `+998 90 *** ** 67`. Dry runs use fake
 numbers `+998 00 000 00 01`.
 
+## Interview calls
+
+A second call purpose: ask a guest who stopped ordering **why**, so the manager can fix the cause. Qayt core sends
+it after an SMS coupon did not bring the guest back (contract v1.2):
+
+```json
+{"purpose": "interview", "restaurant_name": "Lazzat", "offer": null, "...": "the usual request fields"}
+```
+
+- `purpose`: `"offer"` (default, unchanged) or `"interview"`. Anything else -> `invalid_request`.
+- `restaurant_name`: the name the AI says, in both purposes (fallback `CALL_RESTAURANT_NAMES`).
+- An interview ignores `offer` and never mentions a discount, price, promo code or offer.
+
+The script: greeting (AI disclosure + recording, as in offer calls) -> "why did you stop ordering?" -> exactly one
+follow-up (food -> which dish; delivery/courier -> when and which branch; price -> what price is fair; other ->
+tell me more) -> "may a manager contact you?" -> goodbye. An opt-out at any point ends the call and is saved at
+once; "no"/"busy" at the greeting -> `declined`; refusing to say why skips the follow-up; two silences end the
+call. Every interview turn uses the keyword NLU (no Claude in the loop), in all three languages.
+
+Outcomes: `interviewed`, `declined`, `opt_out`, or `null` (no answer, or no reason heard). Every Result now has
+`"purpose"`; an interview Result also has `"insight"` (null when no reason was heard), and `GET /status` returns it:
+
+```json
+{"reason": "late_delivery",
+ "details": {"dish": "Osh", "branch": "Chilonzor", "approx_date": "2026-11", "note": "food arrived cold"},
+ "sentiment": "negative", "summary": "Mehmon yetkazib berish kechikkani uchun ...",
+ "quote": "Osh sovib qolgan edi ...", "wants_callback": true, "language": "uz_latn",
+ "source": "keywords", "model": null, "confidence": 0.75}
+```
+
+`reason` is one of `food_quality`, `wrong_or_missing_items`, `late_delivery` (cold food counts here),
+`courier_behaviour`, `price`, `moved_or_away`, `switched_competitor`, `ordering_problem`, `health_diet`, `other`.
+`approx_date` is `YYYY-MM-DD` or `YYYY-MM`; `note` is English, `summary` Uzbek Latin; `quote` (at most 160
+characters) has phone numbers masked. The transcript stays in this service.
+
+**Who extracts the insight** (`CALL_INSIGHT_LLM`): `hybrid` (default) uses Claude (`CALL_LLM_MODEL`, structured
+output with the reason list as an enum) for voice-demo and live calls when credentials exist, and keywords for
+simulated dry runs; `always` uses Claude for every call; `off` keywords only. Phone numbers are masked before the
+transcript is sent; any failure (no credentials, timeout, refusal, bad output) falls back to keywords. Server-side
+refusal fallbacks are on (`fallbacks: "default"`). Credentials: `ant auth login`, or `ANTHROPIC_API_KEY` in `.env`.
+
+**Push to Qayt**: with `CALL_RESULT_WEBHOOK_URL` set, every finished voice-demo or live interview is POSTed there
+(the Result plus `guest_ref`, `restaurant_id`, `campaign_id`; no transcript), with header `X-Qayt-Token` when
+`CALL_QAYT_TOKEN` is set. It runs in the background with a 3 s timeout and never fails the call. Simulated dry
+runs are not pushed (Qayt reads their Result from `/send`).
+
+**Dry-run extras** (`simulate`, dry runs only):
+
+| Field | Meaning |
+|---|---|
+| `"now": "2026-12-19T11:00:00+05:00"` | simulated clock for this request (rules, scheduling, events). A later `send_at` is fast-forwarded and completed at once |
+| `"persona": "interview"` | the simulated interview guest |
+| `"reason"` | the guest's reason (default: picked from `request_id`) |
+| `"detail": {"dish", "branch", "approx_date"}` | what the guest says when asked |
+| `"wants_callback"` | the guest's answer to the callback question |
+| `"answer"` | `answers` / `no_answer` / `declined` / `opt_out` (default about 80/15/3/2 %, from `request_id`) |
+
+Try it:
+
+```powershell
+uv run qayt-call dry-run samples/request_interview.json --persona interview --reason late_delivery
+```
+
+`--answer declined` (or `no_answer`, `opt_out`) changes how the guest answers. In the browser demo
+(`uv run --extra free-tts qayt-call demo --ignore-hours`) pick **Interview: why did you leave?**, any of the
+three languages, and answer as the guest; after the goodbye an insight card (reason, summary, quote, callback,
+source) appears under the transcript.
+
 ## Your own STT model on the GPU server
 
 `tools/uz_stt_server.py` is a small server for your Whisper fine-tune (CTranslate2 + faster-whisper). On the GPU
@@ -123,6 +192,11 @@ src/outreach_call/
   dialog/texts.py   fixed Uzbek/Russian lines; every fact comes from the request's offer
   dialog/nlu.py     keyword NLU (uz Latin/Cyrillic + ru), opt-out source of truth
   dialog/llm.py     Claude NLU (claude-opus-5-5, structured output) + guard against invented facts
+  dialog/interview.py      interview script (greet -> why -> one probe -> callback -> close)
+  dialog/interview_sim.py  simulated interview guest (reason x language phrase bank)
+  dialog/insight.py        keyword insight: reason, dish, branch, date, summary, quote
+  dialog/insight_llm.py    Claude insight extractor + CALL_INSIGHT_LLM modes
+  webhook.py        pushes finished interview Results to Qayt core
   voice/            STT chain (own Whisper, ElevenLabs, Azure), TTS chain (Azure, ElevenLabs, Edge), browser session
   telephony.py      carrier interface (none wired yet)
   web/              demo page

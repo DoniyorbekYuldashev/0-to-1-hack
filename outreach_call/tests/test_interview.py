@@ -300,3 +300,15 @@ def test_simulated_clock_jumps_to_a_later_slot(channel, req, clock):
     assert result["status"] == "completed"
     assert result["events"][0]["at"].startswith("2026-12-19T11:00") and result["events"][-1]["at"].startswith(
         "2026-12-19T15:00")
+
+
+@pytest.mark.parametrize("text, reason", [
+    ("Курьер вёз почти два часа, плов приехал холодный", "late_delivery"),  # courier mentioned, delivery was late
+    ("Kuryer ikki soat olib keldi, osh sovib qolgan edi", "late_delivery"),
+    ("Kuryer qo'pol gapirdi", "courier_behaviour"),
+    ("Курьер нагрубил мне", "courier_behaviour"),
+])
+def test_courier_mention_vs_rudeness(text, reason):
+    from outreach_call.dialog.insight import guess_reason, make_quote
+    assert guess_reason(text)[0] == reason
+    assert make_quote(["Kech keldi", "Chilonzor filiali"]) == "Kech keldi. Chilonzor filiali"

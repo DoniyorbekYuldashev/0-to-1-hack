@@ -78,10 +78,12 @@ _REASON_RULES: dict[str, list[tuple[int, list[str], list[str]]]] = {
         r"(?:bir|ikki|uch) soat(?:da|dan keyin)? (?:keldi|kutdim|kutdik)", r"soat(?:lab)? kut\w*", r"uzoq kut\w*",
         r"kutdim", r"kutib qoldim", r"kutaverib", r"sovuq (?:keldi|edi|bo'lib|holda)", r"sovib (?:qol\w*|ket\w*|keldi)",
         r"sovigan", r"muzdek", r"sekin\w*", r"vaqtida (?:kelmadi|yetkaz\w*)", r"yetkazish (?:uzoq|sekin)",
+        r"(?:ikki|uch|bir yarim) soat\w*",
     ], [
         r"опозда\w*", r"опоздани\w*", r"задерж\w*", r"долго\w*", r"ждал\w*", r"жду\b", r"ждать", r"прожд\w*",
         r"полтора часа", r"через (?:час|два часа|полтора)", r"холодн\w*", r"остыл\w*", r"остывш\w*",
         r"медленн\w*", r"поздно (?:привез|приехал|доставил)\w*", r"не вовремя",
+        r"(?:два|три|полтора|целый|почти|больше) час\w*", r"(?:вез|везли|ехал)\w* (?:почти |целый |больше )?(?:час|два|полтора)",
     ])],
     "courier_behaviour": [(1, [
         r"kur'?y?er\w*", r"yetkazib beruvchi\w*", r"dostavkachi\w*", r"haydovchi\w*",
@@ -143,7 +145,7 @@ _REASON_RULES: dict[str, list[tuple[int, list[str], list[str]]]] = {
 
 _COMPILED = {reason: [(w, _uz(uz), _ru(ru)) for w, uz, ru in rules] for reason, rules in _REASON_RULES.items()}
 # On a tie the earlier reason wins: specific complaints before broad ones.
-_TIE_ORDER = ["courier_behaviour", "wrong_or_missing_items", "late_delivery", "food_quality", "ordering_problem",
+_TIE_ORDER = ["late_delivery", "courier_behaviour", "wrong_or_missing_items", "food_quality", "ordering_problem",
               "health_diet", "switched_competitor", "price", "moved_or_away", "other"]
 
 
@@ -381,7 +383,9 @@ def summary_uz(reason: str, details: dict, wants_callback: bool | None, note_uz:
 
 
 def make_quote(texts: list[str]) -> str:
-    quote = scrub(re.sub(r"\s+", " ", " ".join(t.strip() for t in texts if t and t.strip())))
+    parts = [re.sub(r"\s+", " ", t.strip()) for t in texts if t and t.strip()]
+    quote = scrub(" ".join(part if part[-1] in ".!?…" or i == len(parts) - 1 else part + "."
+                           for i, part in enumerate(parts)))
     if len(quote) > QUOTE_MAX:
         quote = quote[: QUOTE_MAX - 1].rstrip() + "…"
     return quote

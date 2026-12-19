@@ -18,7 +18,8 @@ QAYT_URL = "http://127.0.0.1:8700"
 
 
 def specs(call_mode: str = "serve", ignore_hours: bool = False) -> dict[str, dict]:
-    call_cmd = ["uv", "run", "qayt-call", call_mode]
+    # free-tts: keyless Edge voices for the browser demo (Azure/ElevenLabs are used first when keys are in .env)
+    call_cmd = ["uv", "run", "--extra", "free-tts", "qayt-call", call_mode]
     if ignore_hours:
         call_cmd.append("--ignore-hours")
     return {

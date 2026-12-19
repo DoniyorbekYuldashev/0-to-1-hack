@@ -57,7 +57,12 @@ class Settings:
     telephony: str = "none"  # none | twilio (see NOTES.md)
 
     # ---- LLM ----
-    llm_mode: str = "hybrid"  # hybrid: keywords for clear short answers, Claude otherwise | always | off
+    llm_mode: str = "hybrid"  # in-call: hybrid = keywords for clear short answers, Claude otherwise | always | off
+    # In-call turn understanding sits on the latency path: the smallest model, thinking off, short timeout, no retry.
+    turn_llm_model: str = "claude-haiku-5-5"
+    turn_llm_effort: str = "low"
+    turn_llm_timeout_sec: float = 2.0
+    # After-call insight extraction (latency does not matter there): the most capable model.
     llm_model: str = "claude-opus-5-5"
     llm_effort: str = "low"
     llm_timeout_sec: float = 6.0
@@ -77,6 +82,7 @@ class Settings:
     uz_stt_token: str = field(default="", repr=False)
     uz_stt_model_path: str = ""
     stt_timeout_sec: float = 8.0
+    demo_phone_audio: bool = True  # voice demo: pass the mic through 8 kHz u-law before STT, as a phone line would
 
     # ---- TTS ----
     tts_providers: list[str] = field(default_factory=lambda: ["azure", "elevenlabs", "edge"])
@@ -139,6 +145,9 @@ class Settings:
             contact_resolver_url=get("CALL_CONTACT_RESOLVER_URL"),
             telephony=get("CALL_TELEPHONY", "none").lower(),
             llm_mode=get("CALL_LLM_MODE", "hybrid").lower(),
+            turn_llm_model=get("CALL_TURN_LLM_MODEL", "claude-haiku-5-5"),
+            turn_llm_effort=get("CALL_TURN_LLM_EFFORT", "low"),
+            turn_llm_timeout_sec=float(get("CALL_TURN_LLM_TIMEOUT_SEC", "2")),
             llm_model=get("CALL_LLM_MODEL", "claude-opus-5-5"),
             llm_effort=get("CALL_LLM_EFFORT", "low"),
             llm_timeout_sec=float(get("CALL_LLM_TIMEOUT_SEC", "6")),
@@ -151,6 +160,7 @@ class Settings:
             uz_stt_token=get("UZ_STT_TOKEN"),
             uz_stt_model_path=get("UZ_STT_MODEL_PATH"),
             stt_timeout_sec=float(get("CALL_STT_TIMEOUT_SEC", "8")),
+            demo_phone_audio=get("CALL_DEMO_PHONE_AUDIO", "true").lower() != "false",
             tts_providers=_list(get("CALL_TTS_PROVIDERS"), "azure,elevenlabs,edge"),
             tts_timeout_sec=float(get("CALL_TTS_TIMEOUT_SEC", "8")),
             elevenlabs_api_key=get("ELEVENLABS_API_KEY"),

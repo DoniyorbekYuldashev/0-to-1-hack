@@ -1,0 +1,12 @@
+#!/bin/sh
+# Copy all data volumes (Qayt data, SMS/call stores, site database with pilot requests) to deploy/backups/.
+# Run on the server from the deploy folder:  ./backup.sh
+# The archives contain pilot contacts: keep them on the server, never in git.
+set -e
+cd "$(dirname "$0")"
+mkdir -p backups
+stamp=$(date +%Y%m%d-%H%M%S)
+for v in qayt_var sms_data call_data site_data; do
+  docker run --rm -v "qayt_${v}:/v:ro" -v "$(pwd)/backups:/b" alpine tar czf "/b/${v}-${stamp}.tgz" -C /v .
+  echo "backups/${v}-${stamp}.tgz"
+done

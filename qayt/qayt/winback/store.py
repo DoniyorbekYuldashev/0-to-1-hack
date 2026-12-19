@@ -42,6 +42,12 @@ CREATE TABLE IF NOT EXISTS insights (
 );
 CREATE INDEX IF NOT EXISTS insights_run ON insights (run_id);
 CREATE UNIQUE INDEX IF NOT EXISTS insights_req ON insights (request_id);
+CREATE TABLE IF NOT EXISTS fixes (
+    fix_id      TEXT PRIMARY KEY,
+    created_at  TEXT NOT NULL,
+    reason      TEXT NOT NULL,
+    data        TEXT NOT NULL           -- JSON: note, arms, texts, send results, simulated returns
+);
 """
 
 _PHONE = re.compile(r"\+?\d[\d\s\-().]{5,}\d")
@@ -141,6 +147,13 @@ def clean_insight(ins: dict) -> dict:
         "model": ins.get("model"),
         "confidence": ins.get("confidence"),
     }
+    # optional grounding fields from the call service (track A); old insights simply lack them
+    if isinstance(ins.get("quote_verified"), bool):
+        out["quote_verified"] = ins["quote_verified"]
+    if isinstance(ins.get("needs_check"), bool):
+        out["needs_check"] = ins["needs_check"]
+    if isinstance(ins.get("keyword_reason"), str) and ins["keyword_reason"]:
+        out["keyword_reason"] = ins["keyword_reason"][:40]
     return out
 
 
@@ -180,4 +193,18 @@ def insights(run_id: str | None = None, include_live: bool = True) -> list[dict]
     return [{"insight_id": r["insight_id"], "run_id": r["run_id"], "guest_ref": r["guest_ref"],
              "request_id": r["request_id"], "campaign_id": r["campaign_id"], "origin": r["origin"],
              "received_at": r["received_at"], "true_reason": r["true_reason"], **json.loads(r["insight"])}
+            for r in rows]
+
+
+def save_fix(fix_id: str, reason: str, data: dict) -> None:
+    con = _con()
+    with _lock:
+        con.execute("INSERT OR REPLACE INTO fixes VALUES (?, ?, ?, ?)",
+                    (fix_id, now_iso(), reason, json.dumps(data, ensure_ascii=False, default=str)))
+        con.commit()
+
+
+def fixes() -> list[dict]:
+    rows = _con().execute("SELECT * FROM fixes ORDER BY created_at DESC").fetchall()
+    return [{"fix_id": r["fix_id"], "created_at": r["created_at"], "reason": r["reason"], **json.loads(r["data"])}
             for r in rows]

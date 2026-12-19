@@ -1,0 +1,48 @@
+{
+ "_comment": "Example column mapping for `uv run qayt import-data --mapping this.json --check`. 'columns' maps OUR column -> THEIR column. File paths are relative to this file. When Delever's export arrives, only this file changes.",
+ "restaurant": {
+  "restaurant_id": "my_restaurant",
+  "name": "My restaurant",
+  "margin_floor_pct": 0.30,
+  "courier_cost_uzs": 0,
+  "default_cost_ratio": 0.35
+ },
+ "tables": {
+  "orders": {
+   "file": "orders.csv",
+   "datetime_format": "%d.%m.%Y %H:%M",
+   "timezone": "Asia/Tashkent",
+   "columns": {
+    "order_id": "ID заказа",
+    "guest_ref": "customer_id",
+    "branch_id": "filial",
+    "created_at": "sana",
+    "status": "holat",
+    "total_uzs": "jami",
+    "discount_uzs": "chegirma",
+    "promo_code": "promokod",
+    "delivery_minutes": "yetkazish_min"
+   },
+   "defaults": {"branch_id": "main"},
+   "status_map": {"yetkazildi": "delivered", "bekor": "cancelled"}
+  },
+  "guests": {
+   "file": "customers.csv",
+   "columns": {
+    "guest_ref": "customer_id",
+    "language": "til",
+    "consent_sms": "sms_rozi",
+    "consent_call": "qongiroq_rozi"
+   }
+  },
+  "campaigns": {
+   "file": "campaigns.csv",
+   "columns": {"campaign_id": "id", "name": "nomi", "start_at": "boshlanish", "has_control": "nazorat_bor"}
+  },
+  "campaign_assignments": {
+   "file": "campaign_guests.csv",
+   "columns": {"campaign_id": "campaign", "guest_ref": "customer_id", "variant": "guruh",
+               "channel": "kanal", "discount_pct": "chegirma_foiz"}
+  }
+ }
+}

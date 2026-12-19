@@ -103,3 +103,34 @@ def returned_sms(guest_ref: str, seed: int, p: float) -> tuple[bool, bool, int]:
 def returned_after_call(guest_ref: str, seed: int, p0: float, called_answered: bool, wants_callback: bool) -> bool:
     p = p0 + (CALL_LIFT[bool(wants_callback)] if called_answered else 0.0)
     return _u(f"ret2:{seed}:{guest_ref}") < p
+
+
+# ---------------------------------------------------------------- "we fixed it" (closed loop), simulator only
+# ASSUMPTIONS of the simulator, not findings:
+# - the guests in this test already ignored one coupon (they were interviewed because they did not come back), so a
+#   second offer works at REPEAT_OFFER_DAMP of the first one's lift;
+# - telling a guest that the problem THEY named was fixed adds a modest extra return on top of the same offer, only
+#   when the fix addresses their true reason (prior: Uber's field test, where an apology plus a coupon paid for itself
+#   and an apology alone did not, NBER w25676). Moving away or health: none.
+REPEAT_OFFER_DAMP = 0.4
+FIX_TELL_LIFT = {"food_quality": 0.10, "wrong_or_missing_items": 0.10, "late_delivery": 0.12,
+                 "courier_behaviour": 0.08, "ordering_problem": 0.10, "price": 0.03, "switched_competitor": 0.03,
+                 "other": 0.03, "moved_or_away": 0.0, "health_diet": 0.0}
+FIX_WINDOW_WEEKS = 2   # 14-day return window
+
+
+def p_return_fix(true_reason: str, problem: str, arm: str, discount_pct: int, price_sens: float, p0: float) -> float:
+    """True P(order within 14 days) after the fix message. arm: A = "we fixed it" + offer, B = offer only, C = none."""
+    base = 1 - (1 - p0) ** FIX_WINDOW_WEEKS
+    if arm == "C":
+        return float(base)
+    first = p_return_sms(true_reason, discount_pct, price_sens, p0, True)
+    lift = (first - p0) / (1 - p0) if p0 < 1 else 0.0
+    p = base + (1 - base) * REPEAT_OFFER_DAMP * lift
+    if arm == "A" and true_reason == problem:
+        p += (1 - p) * FIX_TELL_LIFT.get(true_reason, 0.0)
+    return float(min(0.95, p))
+
+
+def returned_after_fix(fix_id: str, guest_ref: str, p: float) -> bool:
+    return _u(f"fix:{fix_id}:{guest_ref}") < p

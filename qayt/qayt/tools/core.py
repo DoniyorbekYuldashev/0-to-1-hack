@@ -285,3 +285,33 @@ def request_capacity_override(branch_id: str, capacity: int) -> dict:
 
     return approval.request("capacity_override", f"{branch_id}: capacity {capacity}/hour",
                             {"branch_id": branch_id, "capacity": capacity})
+
+
+@tool("winback_problems",
+      "Why lapsed guests left, as problems to tackle: per reason the guests interviewed, share (90% interval), "
+      "so'm a month at risk, chance it is the #1 problem, order-data confirmation, emerging-problem alerts and the "
+      "latest 'we fixed it' tests.")
+def winback_problems() -> dict:
+    from ..winback import report
+
+    rep = report.build()
+    return {"run_id": rep.get("run_id"), "problems": rep.get("problems"), "emerging": rep.get("emerging"),
+            "fixes": rep.get("fixes")}
+
+
+@tool("preview_fix_message",
+      "Preview the closed-loop test for one problem the manager says is fixed: which guests (by guest_ref only) go "
+      "to arm A ('we fixed it' + offer), B (offer only), C (holdout), and the exact SMS texts. Sends nothing.",
+      {"reason": {"type": "string"}, "note": {"type": "string", "description": "one line on what was fixed"},
+       "discount_pct": {"type": "integer"}}, ["reason", "note"])
+def preview_fix_message(reason: str, note: str, discount_pct: int = 15) -> dict:
+    from ..winback import fixloop
+
+    try:
+        return fixloop.mark_fixed(reason, note, discount_pct=discount_pct, send=False)
+    except ValueError as e:
+        return {"error": str(e)}
+
+
+# proof layer: proof_at_your_size, model_validation, guest_rhythm (qayt/validation/tools.py)
+from ..validation import tools as _proof_tools  # noqa: E402,F401

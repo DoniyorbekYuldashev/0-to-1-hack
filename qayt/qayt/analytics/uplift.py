@@ -10,6 +10,10 @@ S-learner recovers guest-level uplift about 2x better (MAE 0.022 vs 0.044, Spear
 does not inflate the top of the ranking, which matters because the planner picks the top. Switch with
 QAYT_UPLIFT=t.
 
+Real randomized data (`qayt validate`, held-out 30%, see VALIDATION.md): the S-learner has the best mean
+rank over Hillstrom, X5, Lenta and Criteo and the smallest train/test gap, so it stays the default. It
+loses clearly on X5 (rich purchase history: DR / S+DR blend rank better there); T/X/DR overfit on Lenta.
+
 Only campaigns with a random control group are used for training: without a control group the
 effect cannot be separated from guests who would have come anyway.
 """
@@ -26,6 +30,12 @@ from ..config import CAMPAIGN_WINDOW_DAYS, CHANNELS
 from .guests import FEATURES, guest_features
 
 CH_CODE = {c: i for i, c in enumerate(CHANNELS)}
+
+# Default learner, re-checked by `qayt validate` on public randomized campaigns (VALIDATION.md).
+DEFAULT_KIND = "s"
+# Public-data learner -> production learner that serves it here (multi-action: discount x channel).
+# x/dr/s_dr have no multi-action production twin yet; they map to the closest one, stated in VALIDATION.md.
+PUBLIC_TO_PRODUCTION = {"s": "s", "t": "t", "x": "t", "dr": "s", "s_dr": "s"}
 
 
 def training_rows(con=None) -> pd.DataFrame:
@@ -113,12 +123,13 @@ class UpliftModel:
         return self.p1(X, discount, channel) - base
 
 
-def train(con=None, kind: str | None = None) -> UpliftModel | None:
-    """kind: 's' (default: best recovery of the simulator's true uplift) or 't' (classic T-learner)."""
+def train(con=None, kind: str | None = None, rows: pd.DataFrame | None = None) -> UpliftModel | None:
+    """kind: 's' (default: best recovery of the simulator's true uplift) or 't' (classic T-learner).
+    rows: training rows to use instead of all campaigns (the held-out replay trains on older campaigns only)."""
     import os
 
-    kind = (kind or os.environ.get("QAYT_UPLIFT", "s")).lower()
-    df = training_rows(con)
+    kind = (kind or os.environ.get("QAYT_UPLIFT", DEFAULT_KIND)).lower()
+    df = training_rows(con) if rows is None else rows
     if df.empty or df["treated"].sum() < 200 or (~df["treated"]).sum() < 100:
         return None
     ctrl = df[~df.treated]

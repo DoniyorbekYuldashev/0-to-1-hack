@@ -67,7 +67,8 @@ def write_tables(tables: dict[str, pd.DataFrame], path: Path | str | None = None
     counts = {}
     with db._lock:
         if drop:
-            for t in TABLE_ORDER + ["approvals", "sim_truth_uplift", "sim_truth_capacity", "sim_truth_guests"]:
+            for t in TABLE_ORDER + ["approvals", "sim_truth_uplift", "sim_truth_capacity", "sim_truth_guests",
+                                          "sim_truth_assign"]:
                 con.execute(f"DROP TABLE IF EXISTS {t}")
         db.init_schema(con)
         for name in TABLE_ORDER:

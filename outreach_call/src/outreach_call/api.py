@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import base64
 import hmac
 import json
 import logging
@@ -57,36 +58,16 @@ def warm_tts_cache(channel: CallChannel, tts) -> int:
     """Synthesize every script line of the demo samples, once, into the disk cache. Agent turns are template
     lines joined by spaces and the session speaks sentence by sentence, so caching each template covers all turns
     (only an LLM bridge sentence can be new)."""
-    from concurrent.futures import ThreadPoolExecutor
-
-    from .dialog.texts import RU, UZ, Facts, render
-    from .voice.session import demo_request, split_sentences
+    from .voice.prewarm import request_lines, warm
+    from .voice.session import demo_request
 
     jobs: set[tuple[str, str]] = set()
     for sample in load_samples().values():
         req = demo_request(sample, language=None, reuse_guest=True)
         # Interview calls are demoed in all three languages from one sample.
-        langs = ("uz", "ru") if req.get("purpose") == "interview" else ("ru" if req["language"] == "ru" else "uz",)
-        for lang in langs:
-            facts = Facts.build(lang, channel.restaurant_name(req), req.get("offer"), parse_time(req["send_at"]))
-            for key in (RU if lang == "ru" else UZ):
-                if key.endswith("_nodeal"):
-                    continue
-                try:
-                    speech = render(lang, "latn", [key], facts)[1]
-                except KeyError:  # a deal-only line (e.g. offer_deal) for a no-discount call is never said
-                    continue
-                jobs.update((s, lang) for s in split_sentences(speech))
-
-    def one(job: tuple[str, str]) -> bool:
-        try:
-            tts.synthesize(*job)
-            return True
-        except Exception:
-            return False
-
-    with ThreadPoolExecutor(max_workers=4) as pool:
-        done = sum(pool.map(one, sorted(jobs)))
+        langs = ("uz", "ru") if req.get("purpose") == "interview" else None
+        jobs |= request_lines(channel, req, langs)
+    done = warm(tts, jobs)
     log.warning("TTS cache warm: %d/%d demo lines ready", done, len(jobs))
     return done
 
@@ -181,6 +162,14 @@ def create_app(channel: CallChannel | None = None, *, demo_ignore_hours: bool = 
 
     app.mount("/demo/static", StaticFiles(directory=WEB_DIR), name="demo-static")
 
+    @app.middleware("http")
+    async def demo_no_cache(request: Request, call_next):
+        # The stage browser must never run a stale demo.js after an edit: revalidate every time (ETag -> 304).
+        response = await call_next(request)
+        if request.url.path.startswith("/demo"):
+            response.headers["Cache-Control"] = "no-cache"
+        return response
+
     @app.get("/demo")
     def demo_page():
         return FileResponse(WEB_DIR / "demo.html")
@@ -222,6 +211,12 @@ def create_app(channel: CallChannel | None = None, *, demo_ignore_hours: bool = 
                     await session.on_text(str(data.get("text") or ""), str(data.get("source") or "typed"))
                 elif kind == "silence":
                     await session.on_silence()
+                elif kind == "peek":  # audio up to the guest's first pause: transcribe while the wait runs
+                    session.on_peek(int(data.get("id") or 0), base64.b64decode(data.get("b64") or ""))
+                elif kind == "final_peek":  # the turn ended with no new speech since that peek
+                    await session.on_final_peek(int(data.get("id") or 0), fast=bool(data.get("fast")))
+                elif kind == "heard":  # the browser's mouth-to-ear measurement for a turn
+                    session.on_heard(int(data.get("turn") or 0), int(data.get("ms") or 0))
                 elif kind == "hangup":
                     await session.hangup()
         except WebSocketDisconnect:

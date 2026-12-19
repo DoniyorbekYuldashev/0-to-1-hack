@@ -50,7 +50,23 @@ via" pick:
 `--ignore-hours` (the "Rehearsal" box) only lets the demo run outside 09:00-18:00 and is written into the call's
 events; the contract API never ignores the window. Each bubble shows what the AI understood (intent, NLU source)
 and the latency of each step. The first run of each line is slower: script lines are synthesized once into
-`data/tts_cache/` (the server warms the demo lines at start-up), then they play instantly.
+`data/tts_cache/` (the server warms the demo lines at start-up, and each call pre-renders its own lines when it
+starts), then they play instantly.
+
+**Reply latency.** The browser ends the guest's turn after a pause that depends on the question: 450 ms after a
+yes/no question, 900 ms after "why?". At the guest's first 250 ms pause it already sends the audio so far, so STT
+runs during the rest of that pause; if the guest stays quiet the turn ends without a second upload. A short, clear
+"ha / yo'q / да / нет" ends the turn at once. With `CALL_DEMO_PHONE_AUDIO=true` (default) your voice is passed
+through a phone line (300-3400 Hz, 8 kHz u-law) before STT, so accuracy and timing match a real call. Each AI bubble
+shows "heard after N ms" (end of your speech -> AI voice playing); the call ends with a p50/p95 line, and every turn
+goes to `data/latency.jsonl`:
+
+```powershell
+uv run qayt-call latency
+```
+
+`--run 3` plays three typed calls through the real app and times every reply (`--tts silent` leaves the voice
+provider out; `--no-llm` keeps Claude out of the loop).
 
 Without any key the demo uses the keyword NLU and the free Edge voices (demo only). For the stage, add to `.env`:
 `AZURE_SPEECH_KEY` + `AZURE_SPEECH_REGION` (official Uzbek/Russian voices), `ANTHROPIC_API_KEY` (or sign in with
@@ -100,10 +116,14 @@ it after an SMS coupon did not bring the guest back (contract v1.2):
 - An interview ignores `offer` and never mentions a discount, price, promo code or offer.
 
 The script: greeting (AI disclosure + recording, as in offer calls) -> "why did you stop ordering?" -> exactly one
-follow-up (food -> which dish; delivery/courier -> when and which branch; price -> what price is fair; other ->
-tell me more) -> "may a manager contact you?" -> goodbye. An opt-out at any point ends the call and is saved at
-once; "no"/"busy" at the greeting -> `declined`; refusing to say why skips the follow-up; two silences end the
-call. Every interview turn uses the keyword NLU (no Claude in the loop), in all three languages.
+follow-up (food -> which dish; delivery/courier -> when and which branch; price -> where do you order now;
+switched -> what do you like more there; "everything was fine" -> the one thing you would change; other -> tell me
+more) -> "may a manager contact you?" -> goodbye. The "why?" question invites criticism. An opt-out at any point
+ends the call and is saved at once; "no"/"busy" at the greeting -> `declined`; refusing to say why skips the
+follow-up; two silences end the call. "Are you a robot?" and "how much is it?" get a fixed answer (yes, an AI; a
+manager will tell the price) and the question again, at most twice. "Let me talk to a person" promises the
+manager's callback, asks once more why (for the manager), and does not ask about the callback again. Every
+interview turn uses the keyword NLU (no Claude in the loop), in all three languages.
 
 Outcomes: `interviewed`, `declined`, `opt_out`, or `null` (no answer, or no reason heard). Every Result now has
 `"purpose"`; an interview Result also has `"insight"` (null when no reason was heard), and `GET /status` returns it:
@@ -120,6 +140,17 @@ Outcomes: `interviewed`, `declined`, `opt_out`, or `null` (no answer, or no reas
 `courier_behaviour`, `price`, `moved_or_away`, `switched_competitor`, `ordering_problem`, `health_diet`, `other`.
 `approx_date` is `YYYY-MM-DD` or `YYYY-MM`; `note` is English, `summary` Uzbek Latin; `quote` (at most 160
 characters) has phone numbers masked. The transcript stays in this service.
+
+**Grounding** (`dialog/grounding.py`): nothing in an insight is kept unless the code can point to where it came
+from. Every fragment of the `quote` must occur word for word in what the guest said (case, apostrophes, script and
+punctuation normalised); a quote that fails is replaced by the keyword quote and the insight is flagged. A dish or
+branch the guest never mentioned is dropped. Extra fields: `quote_verified`, `evidence_lines` (transcript indexes),
+`keyword_reason` (what the keyword extractor found), `checks` (e.g. `quote_not_in_transcript`,
+`reason_differs_from_keywords`, `dish_not_said`) and `needs_check` (a person should read this one).
+
+**Models.** In the call, unclear offer-call turns go to `CALL_TURN_LLM_MODEL` (default `claude-haiku-5-5`,
+thinking off, effort `CALL_TURN_LLM_EFFORT=low`, `CALL_TURN_LLM_TIMEOUT_SEC=2`, no retries: on timeout the keyword
+answer is used). After the call, the insight comes from `CALL_LLM_MODEL` (default `claude-opus-5-5`).
 
 **Who extracts the insight** (`CALL_INSIGHT_LLM`): `hybrid` (default) uses Claude (`CALL_LLM_MODEL`, structured
 output with the reason list as an enum) for voice-demo and live calls when credentials exist, and keywords for
@@ -172,10 +203,27 @@ with `language=uz`, VAD on, `condition_on_previous_text=False`, greedy decoding.
 falls back to ElevenLabs Scribe, then Azure. `UZ_STT_MODEL_PATH` in this folder's `.env` loads the same model
 in-process instead (`uv sync --extra local-stt`; CPU int8, slow).
 
-## Check providers and tests
+## Check providers, quality and tests
 
 ```powershell
 uv run qayt-call bench --sample uz
+```
+
+Simulated guests with a hidden truth card (reason x language x wording, plus robot / price / person questions,
+opt-outs, refusals), scored with pass/fail gates: reason accuracy >= 85 %, callback >= 95 %, completion >= 95 %,
+and 100 % for opt-outs honoured, agent lines from templates only, no offer words, quotes found in the transcript.
+`--claude` lets a Claude model (`--model`, default Haiku 5.5) play the guests instead; it costs a little.
+
+```powershell
+uv run qayt-call simsuite
+```
+
+Speech through a phone line and noise into your STT: word error rate per language, STT p50/p95, and whether the
+reason survives. Your own recordings are the honest test (`--wav-dir`: `uz_01.wav` + `uz_01.txt`, ...); without
+them the configured TTS reads the simulated guests' answers. Needs an STT provider in `.env`.
+
+```powershell
+uv run qayt-call werbench --wav-dir D:\recordings\guests --snr 15
 ```
 
 ```powershell
@@ -191,11 +239,15 @@ src/outreach_call/
   dialog/script.py  call script state machine (greet -> offer -> one objection -> confirm -> close)
   dialog/texts.py   fixed Uzbek/Russian lines; every fact comes from the request's offer
   dialog/nlu.py     keyword NLU (uz Latin/Cyrillic + ru), opt-out source of truth
-  dialog/llm.py     Claude NLU (claude-opus-5-5, structured output) + guard against invented facts
+  dialog/llm.py     Claude NLU (claude-haiku-5-5 by default, structured output) + guard against invented facts
   dialog/interview.py      interview script (greet -> why -> one probe -> callback -> close)
   dialog/interview_sim.py  simulated interview guest (reason x language phrase bank)
   dialog/insight.py        keyword insight: reason, dish, branch, date, summary, quote
   dialog/insight_llm.py    Claude insight extractor + CALL_INSIGHT_LLM modes
+  dialog/grounding.py      quote / dish / branch checks against the transcript, needs_check flag
+  simsuite.py       simulated-caller suite and gates (qayt-call simsuite)
+  werbench.py       audio-loop STT accuracy bench (qayt-call werbench)
+  latency.py        reply-latency log summary and typed-call timing (qayt-call latency)
   webhook.py        pushes finished interview Results to Qayt core
   voice/            STT chain (own Whisper, ElevenLabs, Azure), TTS chain (Azure, ElevenLabs, Edge), browser session
   telephony.py      carrier interface (none wired yet)

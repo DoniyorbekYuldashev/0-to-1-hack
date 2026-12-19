@@ -126,11 +126,21 @@ PROBE_ANSWERS: dict[str, dict[str, list[str]]] = {
         "ru": ["Примерно {when}, филиал «{branch}».", "Это было {when}, заказывал в филиале «{branch}».",
                "Филиал «{branch}», где-то {when}."],
     },
-    "iv_probe_price": {
-        "uz": ["Oldingi narxlar adolatli edi, hozir juda qimmat.", "Sal arzonroq bo'lsa, yana buyurtma qilardim.",
-               "Yetkazib berish bepul bo'lsa yaxshi bo'lardi."],
-        "ru": ["Раньше цены были нормальные, сейчас слишком дорого.",
-               "Если бы было чуть дешевле, заказывал бы снова.", "Хотя бы бесплатную доставку."],
+    "iv_probe_pull": {
+        "uz": ["Hozir boshqa joydan, u yer arzonroq.", "Ko'pincha uyda ovqat qilamiz, ba'zan boshqa kafedan olamiz.",
+               "Hozircha hech qayerdan, pulni tejayapman."],
+        "ru": ["Сейчас в другом месте, там дешевле.", "Чаще готовим дома, иногда берём в другом кафе.",
+               "Пока нигде, экономлю."],
+    },
+    "iv_probe_switch": {
+        "uz": ["U yerda porsiyalar kattaroq.", "Ilovasi qulayroq, tez buyurtma qilsa bo'ladi.",
+               "Menyusi kengroq, tanlash oson."],
+        "ru": ["Там порции больше.", "У них приложение удобнее, быстро заказать.", "Меню шире, есть из чего выбрать."],
+    },
+    "iv_probe_one_change": {
+        "uz": ["Bilmadim, aslida hammasi yaxshi edi.", "Hech narsa, shunchaki odat o'zgardi.",
+               "O'ylab ko'rmagandim, hech narsa."],
+        "ru": ["Не знаю, вообще всё было хорошо.", "Ничего, просто привычки поменялись.", "Даже не думал, ничего."],
     },
     "iv_probe_other": {
         "uz": ["Boshqa aytadigan gapim yo'q, rahmat.", "Oxirgi marta {when} buyurtma bergandim, {branch} filialidan.",

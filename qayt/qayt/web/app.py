@@ -212,6 +212,28 @@ async def winback_run_api(params: dict = Body(default_factory=dict), x_owner_tok
     return JSONResponse(content=json.loads(json.dumps(await _run(work), ensure_ascii=False, default=str)))
 
 
+@app.post("/api/winback/fix")
+async def winback_fix_api(body: dict = Body(...), x_owner_token: str | None = Header(default=None)):
+    """Closed loop: the manager marks a problem fixed. send=false previews the arms and SMS texts; send=true sends
+    "we fixed it" + offer (A) / offer only (B) / nothing (C) through the SMS service. Dry-run unless QAYT_DRY_RUN=0
+    and the body says dry_run=false."""
+    _owner(x_owner_token)
+    from ..winback import fixloop
+
+    dry = env("QAYT_DRY_RUN", "1") != "0" or body.get("dry_run", True) is not False
+
+    def work():
+        return fixloop.mark_fixed(str(body.get("reason") or ""), str(body.get("note") or ""),
+                                  discount_pct=int(body.get("discount_pct") or 15), send=bool(body.get("send")),
+                                  dry_run=dry)
+
+    try:
+        out = await _run(work)
+    except ValueError as e:
+        raise HTTPException(400, str(e)) from e
+    return JSONResponse(content=json.loads(json.dumps(out, ensure_ascii=False, default=str)))
+
+
 @app.post("/internal/outreach_result")
 async def outreach_result_api(request: Request, body: dict = Body(...), x_qayt_token: str | None = Header(default=None)):
     """Contract v1.2: a channel posts a finished Result (e.g. an interview call with its insight). Localhost only.
@@ -237,6 +259,11 @@ async def outreach_result_api(request: Request, body: dict = Body(...), x_qayt_t
                      campaign_id=body.get("campaign_id"))
     return {"ok": True, "stored": True, "insight_id": iid}
 
+
+# proof layer: /proof page ("Can we prove it at your size?" card, out-of-sample validation chart)
+from ..validation.web import router as _proof_router  # noqa: E402
+
+app.include_router(_proof_router)
 
 # MCP over streamable HTTP at /mcp (mounted last so it does not shadow the routes above)
 _mcp_app = _get_mcp().streamable_http_app(streamable_http_path="/mcp")

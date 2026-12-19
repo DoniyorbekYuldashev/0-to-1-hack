@@ -73,6 +73,22 @@ _BANNED = re.compile(
 )
 
 
+# Models that accept the server-side refusal fallback (Haiku 5.5 has none: its refusal falls back to keywords).
+FALLBACK_MODELS = ("claude-opus-5-5", "claude-opus-5", "claude-sonnet-5-5", "claude-fable-5-1", "claude-fable-5-2")
+FALLBACK_BETA = "server-side-fallback-2026-07-01"
+
+
+def request_options(model: str, effort: str, *, max_tokens: int) -> dict:
+    """Model-specific request fields. Haiku 5.5 runs with thinking off (fastest); Opus 5.5 cannot turn it off."""
+    options: dict = {"model": model, "max_tokens": max_tokens}
+    if "haiku" in model and effort in ("low", "medium", "high"):
+        options["thinking"] = {"type": "disabled"}
+        options["max_tokens"] = min(max_tokens, 400)
+    if model in FALLBACK_MODELS:
+        options.update(betas=[FALLBACK_BETA], fallbacks="default")
+    return options
+
+
 def safe_bridge(text: str | None) -> str | None:
     text = (text or "").strip()
     if not text or len(text) > 100 or "?" in text or _BANNED.search(text):
@@ -87,8 +103,8 @@ class ClaudeNLU:
 
     name = "claude"
 
-    def __init__(self, *, api_key: str = "", model: str = "claude-opus-5-5", effort: str = "low",
-                 timeout: float = 6.0, mode: str = "hybrid", client: anthropic.Anthropic | None = None) -> None:
+    def __init__(self, *, api_key: str = "", model: str = "claude-haiku-5-5", effort: str = "low",
+                 timeout: float = 2.0, mode: str = "hybrid", client: anthropic.Anthropic | None = None) -> None:
         self.model = model
         self.effort = effort
         self.mode = mode
@@ -97,7 +113,7 @@ class ClaudeNLU:
         self.available = client is not None
         if client is None and mode != "off":
             try:
-                kwargs = {"timeout": timeout, "max_retries": 1}
+                kwargs = {"timeout": timeout, "max_retries": 0}  # a retry would blow the turn's latency budget
                 self.client = anthropic.Anthropic(api_key=api_key, **kwargs) if api_key else anthropic.Anthropic(**kwargs)
                 self.available = bool(api_key) or self._has_ambient_credentials()
             except Exception as error:  # no credentials at all
@@ -155,10 +171,7 @@ class ClaudeNLU:
             "keyword_hint": guess.intent if guess.intent != "unclear" else None,
         }
         response = self.client.beta.messages.create(
-            model=self.model,
-            max_tokens=2000,
-            betas=["server-side-fallback-2026-07-01"],
-            fallbacks="default",
+            **request_options(self.model, self.effort, max_tokens=2000),
             system=[{"type": "text", "text": SYSTEM_PROMPT, "cache_control": {"type": "ephemeral"}}],
             output_config={"effort": self.effort, "format": {"type": "json_schema", "schema": SCHEMA}},
             messages=[{"role": "user", "content": json.dumps(turn, ensure_ascii=False)}],
@@ -175,6 +188,6 @@ class ClaudeNLU:
 def make_nlu(settings) -> KeywordNLU | ClaudeNLU:
     if settings.llm_mode == "off":
         return KeywordNLU()
-    nlu = ClaudeNLU(api_key=settings.anthropic_api_key, model=settings.llm_model, effort=settings.llm_effort,
-                    timeout=settings.llm_timeout_sec, mode=settings.llm_mode)
+    nlu = ClaudeNLU(api_key=settings.anthropic_api_key, model=settings.turn_llm_model,
+                    effort=settings.turn_llm_effort, timeout=settings.turn_llm_timeout_sec, mode=settings.llm_mode)
     return nlu if nlu.available else KeywordNLU()

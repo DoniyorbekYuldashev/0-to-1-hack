@@ -107,7 +107,82 @@ def test_silence_twice_closes():
     s = make()
     turns = run(s, "ha", "Narxlaringiz juda qimmat bo'lib ketdi", "", "")
     assert turns[-1].done and turns[-1].keys == ["iv_close_no_reply"] and turns[-1].outcome == "interviewed"
-    assert turns[3].keys == ["silence", "iv_probe_price"]  # first silence: ask the probe again
+    assert turns[3].keys == ["silence", "iv_probe_pull"]  # first silence: ask the probe again
+
+
+@pytest.mark.parametrize("language,price,where", [
+    ("uz_latn", "Narxlaringiz juda qimmat bo'lib ketdi", "Hozir Evos'dan olamiz"),
+    ("ru", "У вас стало слишком дорого", "Сейчас заказываем в другом месте"),
+])
+def test_price_reason_gets_the_pull_question_not_a_price_question(language, price, where):
+    s = make(language)
+    turns = run(s, WALK[language][0], price, where, WALK[language][3])
+    assert turns[2].keys == ["iv_ack", "iv_probe_pull"]
+    assert keyword_insight(s.transcript, language=language, now=NOW)["reason"] == "price"
+
+
+@pytest.mark.parametrize("language,fine,change", [
+    ("uz_latn", "Hammasi joyida edi, shunchaki buyurtma bermay qo'ydim", "Har safar soatlab kutmasak bo'lardi"),
+    ("ru", "Всё было нормально, просто перестал заказывать", "Чтобы доставку не ждать по полтора часа"),
+])
+def test_everything_fine_gets_one_change_question(language, fine, change):
+    s = make(language)
+    turns = run(s, WALK[language][0], fine, change, WALK[language][3])
+    assert turns[2].keys == ["iv_ack", "iv_probe_one_change"] and turns[2].state == PROBE
+    assert "Lazzat" in turns[2].text
+    insight = keyword_insight(s.transcript, language=language, now=NOW)
+    assert insight["reason"] == "late_delivery"  # the "one change" answer carries the real reason
+
+
+@pytest.mark.parametrize("language,robot,price", [
+    ("uz_latn", "Siz robotmisiz?", "Narxi qancha turadi?"),
+    ("uz_cyrl", "Сиз роботмисиз?", "Нархи қанча туради?"),
+    ("ru", "Вы робот?", "А сколько стоит?"),
+])
+def test_robot_and_price_questions_get_fixed_answers_then_the_question_again(language, robot, price):
+    s = make(language)
+    turns = run(s, WALK[language][0], robot, price)
+    assert turns[2].keys == ["iv_q_robot", "iv_ask_why_again"] and turns[2].state == ASK_WHY
+    assert turns[3].keys == ["iv_q_price", "iv_ask_why_again"] and turns[3].state == ASK_WHY
+    third = s.hear(price)  # at most two side questions per call, then the reply counts as an answer
+    assert third.state == PROBE
+
+
+@pytest.mark.parametrize("language,human", [
+    ("uz_latn", "Men odam bilan gaplashmoqchiman"),
+    ("uz_cyrl", "Оператор билан гаплашмоқчиман"),  # "operator" alone is a complaint word: the verb decides
+    ("ru", "Соедините меня с живым человеком"),
+])
+def test_asking_for_a_person_promises_the_callback_and_skips_asking_again(language, human):
+    s = make(language)
+    turns = run(s, WALK[language][0], human, WALK[language][1], WALK[language][2])
+    assert turns[2].keys == ["iv_human_ok", "iv_human_ask"] and turns[2].state == ASK_WHY
+    assert turns[-1].done and turns[-1].keys == ["iv_close_human"]
+    assert turns[-1].outcome == "interviewed"
+    insight = keyword_insight(s.transcript, language=language, now=NOW)
+    assert insight["reason"] == "late_delivery" and insight["wants_callback"] is True
+
+
+def test_person_request_after_the_reason_closes_with_callback():
+    s = make()
+    last = run(s, *WALK["uz_latn"][:2], "Menejer bilan gaplashmoqchiman")[-1]
+    assert last.done and last.keys == ["iv_human_ok", "iv_close_short"] and last.outcome == "interviewed"
+
+
+def test_side_question_detectors():
+    from outreach_call.dialog.interview import asks_if_robot, asks_price, says_all_fine, wants_human
+
+    assert wants_human("Tirik odam bilan gaplashsam bo'ladimi?") and wants_human("Позовите менеджера")
+    assert not wants_human("Operator javob bermadi") and not wants_human("Siz odammisiz?")
+    assert asks_if_robot("Siz odammisiz?") and asks_if_robot("Это бот?")
+    assert asks_price("Есть ли скидки?") and not asks_price("Narxi qancha bo'lib ketdi")
+    assert says_all_fine("Hammasi yaxshi edi") and not says_all_fine("Hammasi yaxshi edi, faqat kuryer qo'pol")
+
+
+def test_price_complaint_is_not_a_price_question():
+    s = make()
+    turns = run(s, "ha", "Narxi qancha bo'lib ketdi, juda qimmat")
+    assert turns[2].state == PROBE and turns[2].keys == ["iv_ack", "iv_probe_pull"]
 
 
 def test_reason_said_together_with_opt_out_is_kept():
@@ -215,7 +290,9 @@ def test_result_carries_purpose_and_insight(channel, req):
     assert result["outcome"] == "interviewed"
     insight = result["insight"]
     assert set(insight) == {"reason", "details", "sentiment", "summary", "quote", "wants_callback", "language",
-                            "source", "model", "confidence"}
+                            "source", "model", "confidence", "quote_verified", "evidence_lines", "keyword_reason",
+                            "needs_check", "checks"}
+    assert insight["quote_verified"] is True and insight["needs_check"] is False
     assert set(insight["details"]) == {"dish", "branch", "approx_date", "note"}
     assert insight["reason"] == "late_delivery" and insight["source"] == "keywords"
     assert insight["wants_callback"] is True

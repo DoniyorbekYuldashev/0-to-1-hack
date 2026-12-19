@@ -21,6 +21,8 @@ from pathlib import Path
 import anthropic
 
 from ..privacy import scrub
+from .grounding import ground, grounded_keyword_insight
+from .llm import request_options
 from .insight import QUOTE_MAX, REASONS, SENTIMENTS, callback_answer, heard_reason, keyword_insight, make_quote, to_date
 
 log = logging.getLogger("outreach_call.insight")
@@ -76,7 +78,7 @@ class KeywordInsight:
 
     def extract(self, transcript: list[dict], *, language: str, now: datetime | date | None = None,
                 simulated: bool = False) -> dict | None:
-        return keyword_insight(transcript, language=language, now=now)
+        return grounded_keyword_insight(transcript, language=language, now=now)
 
 
 def has_credentials(api_key: str = "") -> bool:
@@ -116,9 +118,10 @@ class ClaudeInsight:
 
     def extract(self, transcript: list[dict], *, language: str, now: datetime | date | None = None,
                 simulated: bool = False) -> dict | None:
-        fallback = keyword_insight(transcript, language=language, now=now)
-        if fallback is None or not heard_reason(transcript):  # no reason heard: nothing to ask Claude
+        raw = keyword_insight(transcript, language=language, now=now)
+        if raw is None or not heard_reason(transcript):  # no reason heard: nothing to ask Claude
             return None
+        fallback = ground(raw, transcript, keyword_reason=raw["reason"])
         if not self.available or self.mode == "off" or (self.mode == "hybrid" and simulated):
             return fallback
         started = time.perf_counter()
@@ -142,8 +145,10 @@ class ClaudeInsight:
         if data is None:
             log.warning("Claude insight: refused, using keywords")
             return fallback
-        insight = self._clean(data, transcript, language, served_by, fallback)
-        log.info("Claude insight in %d ms: %s", int((time.perf_counter() - started) * 1000), insight["reason"])
+        insight = ground(self._clean(data, transcript, language, served_by, raw), transcript,
+                         keyword_reason=raw["reason"], fallback_quote=raw["quote"])
+        log.info("Claude insight in %d ms: %s%s", int((time.perf_counter() - started) * 1000), insight["reason"],
+                 f" (needs check: {', '.join(insight['checks'])})" if insight["needs_check"] else "")
         return insight
 
     def _ask(self, transcript: list[dict], language: str, call_date: date) -> tuple[dict | None, str]:
@@ -152,10 +157,7 @@ class ClaudeInsight:
                  for line in transcript]
         turn = {"call_language": language, "call_date": call_date.isoformat(), "transcript": lines}
         response = self.client.beta.messages.create(
-            model=self.model,
-            max_tokens=4000,
-            betas=["server-side-fallback-2026-07-01"],
-            fallbacks="default",
+            **request_options(self.model, self.effort, max_tokens=4000),
             system=[{"type": "text", "text": SYSTEM_PROMPT, "cache_control": {"type": "ephemeral"}}],
             output_config={"effort": self.effort, "format": {"type": "json_schema", "schema": SCHEMA}},
             messages=[{"role": "user", "content": json.dumps(turn, ensure_ascii=False)}],

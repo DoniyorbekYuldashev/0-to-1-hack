@@ -67,6 +67,25 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .empty { color: var(--text-secondary); font-size: 13px; }
 pre.report { white-space: pre-wrap; font: 12.5px/1.5 ui-monospace, Consolas, monospace; background: var(--surface-2); padding: 10px 12px; border-radius: 10px; margin: 0; max-height: 420px; overflow: auto; }
 details summary { cursor: pointer; color: var(--text-secondary); font-size: 13px; }
+.full { margin-bottom: 12px; }
+#problems { overflow-x: auto; }
+.prob td { vertical-align: middle; }
+.prob td:nth-child(2) { min-width: 190px; }
+.prob .som { display: grid; grid-template-columns: 110px auto; gap: 8px; align-items: center; white-space: nowrap; }
+.prob .som .track { height: 12px; position: relative; background: var(--surface-2); border-radius: 3px; }
+.prob .som .fill { position: absolute; left: 0; top: 0; bottom: 0; background: var(--series-2); border-radius: 3px; min-width: 2px; }
+.prob .som .ci { position: absolute; top: 5px; height: 2px; background: var(--text-primary); opacity: .45; }
+.chip { display: inline-block; font-size: 11px; padding: 1px 7px; border-radius: 99px; background: var(--surface-2); color: var(--text-secondary); white-space: nowrap; }
+.chip.ok { color: var(--good); } .chip.warn { color: var(--bad); } .chip.done { color: var(--good); font-weight: 600; }
+button { white-space: nowrap; font: inherit; font-size: 12.5px; border: 1px solid var(--grid); background: var(--surface-1); color: var(--text-primary); border-radius: 8px; padding: 3px 10px; cursor: pointer; }
+button:hover { border-color: var(--series-1); }
+button.primary { background: var(--series-1); color: #fff; border-color: var(--series-1); }
+button:disabled { opacity: .5; cursor: default; }
+.fixpanel { margin-top: 12px; padding: 12px; border-radius: 10px; background: var(--surface-2); display: none; }
+.fixpanel input[type=text] { width: 100%; font: inherit; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--grid); background: var(--surface-1); color: var(--text-primary); }
+.fixpanel .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 8px; }
+.sms { font-size: 12.5px; background: var(--surface-1); border-radius: 8px; padding: 6px 9px; margin: 4px 0; }
+.alert { padding: 8px 10px; border-radius: 8px; border-left: 3px solid var(--bad); background: var(--surface-2); margin: 6px 0; font-size: 13px; }
 .tip { position: fixed; pointer-events: none; background: var(--surface-1); color: var(--text-primary); border: 1px solid var(--grid);
   border-radius: 8px; padding: 6px 9px; font-size: 12px; box-shadow: 0 4px 14px rgba(0,0,0,.12); display: none; z-index: 5; max-width: 320px; }
 </style>
@@ -81,6 +100,38 @@ details summary { cursor: pointer; color: var(--text-secondary); font-size: 13px
   </header>
 
   <div class="tiles" id="tiles"></div>
+
+  <div class="card full">
+    <h2>🛠 Hal qilish kerak</h2>
+    <p class="desc">Har bir sabab: nechta mehmon aytdi, barcha uxlab qolganlarga proyeksiya va oyiga qancha so'm xavf ostida (90% oraliq).
+      Tartib: so'm bo'yicha. «#1 ehtimoli» — bu muammo eng qimmati bo'lish ehtimoli.</p>
+    <div id="problems"></div>
+    <div class="fixpanel" id="fixpanel">
+      <b id="fixtitle"></b>
+      <p class="desc" style="margin:4px 0 6px">Nima tuzatildi? Bir qator (mehmonga SMS'da shu so'zlar boradi, boshqa hech narsa qo'shilmaydi).</p>
+      <input type="text" id="fixnote" maxlength="100" placeholder="masalan: Chilonzorga ikkinchi kuryer qo'shildi, osh termosda olib boriladi">
+      <div class="row">
+        <label>Chegirma <select id="fixdisc"><option>10</option><option selected>15</option><option>20</option></select>%</label>
+        <button id="fixpreview">Ko'rib chiqish</button>
+        <button id="fixsend" class="primary" disabled>Yuborish (dry-run)</button>
+        <button id="fixclose">Yopish</button>
+      </div>
+      <div id="fixout"></div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h2>⚠️ Yangi muammolar</h2>
+      <p class="desc">Mehmon aytgan sana bo'yicha: oxirgi 7 kun vs oldingi 28 kun (Puasson testi, p &lt; 0,05 va kamida 3 ta).</p>
+      <div id="emerging"></div>
+    </div>
+    <div class="card">
+      <h2>🔁 «Hal qildik» testlari</h2>
+      <p class="desc">A: «hal qildik» + chegirma · B: faqat chegirma · C: hech narsa. 14 kunda qaytish, 90% oraliq bilan.</p>
+      <div id="fixes"></div>
+    </div>
+  </div>
 
   <div class="grid2">
     <div class="card livecard" id="livecard">
@@ -117,7 +168,7 @@ details summary { cursor: pointer; color: var(--text-secondary); font-size: 13px
     </div>
     <div class="card">
       <h2>Filiallar va taomlar</h2>
-      <p class="desc">Intervyuda tilga olingan filial va taom bo'yicha sabablar.</p>
+      <p class="desc">Intervyuda tilga olingan filial va taom bo'yicha sabablar. Faqat 3+ mehmonli kataklar; kichik kataklar umumiy ulushga tortilgan (ulush shu bilan).</p>
       <div id="breakdowns"></div>
     </div>
   </div>
@@ -215,7 +266,13 @@ function render(r) {
   const table = (title, rows) => rows.length ? `<table style="margin-bottom:10px"><thead><tr><th>${title}</th><th class="num">Jami</th><th>Asosiy sabablar</th></tr></thead><tbody>` +
     rows.slice(0, 8).map((b) => `<tr><td>${esc(b.name)}</td><td class="num">${b.total}</td><td>${b.reasons.map((x) => `${esc(x.label_uz)} ${x.count}`).join(", ")}</td></tr>`).join("") +
     `</tbody></table>` : "";
-  $("breakdowns").innerHTML = (table("Filial", r.by_branch || []) + table("Taom", r.by_dish || [])) || `<p class="empty">—</p>`;
+  const shrunk = (title, rows) => rows.length ? `<table style="margin-bottom:10px"><thead><tr><th>${title}</th><th class="num">Mehmon</th><th>Asosiy sabablar (ulush, umumiyga nisbatan)</th></tr></thead><tbody>` +
+    rows.slice(0, 8).map((b) => `<tr><td>${esc(b.name)}</td><td class="num">${b.total}</td><td>${b.reasons.map((x) =>
+      `${esc(x.label_uz)} ${x.count} <span class="chip ${x.vs_overall > 0.05 ? "warn" : ""}">${pct(x.share_shrunk)} · ${x.vs_overall > 0 ? "+" : ""}${Math.round(100 * x.vs_overall)} pp</span>`).join(", ")}</td></tr>`).join("") +
+    `</tbody></table>` : "";
+  $("breakdowns").innerHTML = (r.problems_by_branch ? (shrunk("Filial", r.problems_by_branch) + shrunk("Taom", r.problems_by_dish || []))
+    : (table("Filial", r.by_branch || []) + table("Taom", r.by_dish || []))) || `<p class="empty">3+ mehmonli filial yoki taom hali yo'q.</p>`;
+  renderProblems(r);
 
   // proof: recovered vs true mix (two series, legend + direct labels)
   if (proof) {
@@ -249,6 +306,116 @@ function render(r) {
   first = false;
   $("text").textContent = r.text || "";
 }
+
+const som = (x) => x == null ? "—" : (x >= 1e6 ? (x / 1e6).toFixed(1).replace(".", ",") + " mln" : n(x));
+let FIX = null, OWNER = localStorage.getItem("qayt_owner_token") || "";
+
+function renderProblems(r) {
+  const pr = r.problems || {}, rows = pr.rows || [];
+  if (!rows.length) { $("problems").innerHTML = `<p class="empty">Hali intervyu yo'q: <code>uv run qayt winback</code></p>`; }
+  else {
+    const mx = Math.max(...rows.map((x) => x.som_month_ci90[1] || x.som_month), 1);
+    const badge = (x) => {
+      const out = [];
+      if (x.checkable) out.push(`<span class="chip ${x.confirmed / x.checkable > (x.chance_rate || 0) + 0.1 ? "ok" : ""}" data-tip="${esc(
+        `Mehmonning oxirgi 3 buyurtmasi: ${x.reason === "late_delivery" ? pr.late_minutes + "+ daqiqa yoki bekor qilingan" : "bekor qilingan"}. Tasodifiy mehmonda shunday bo'lish ehtimoli: ${pct(x.chance_rate)}. Buyurtmalar: ${pr.order_data === "simulator" ? "simulyator ma'lumoti" : "Delever"}.`)}">${x.confirmed} / ${x.checkable} buyurtma bilan tasdiqlandi</span>`);
+      if (x.needs_check) out.push(`<span class="chip warn" data-tip="Iqtibos stenogrammada topilmadi yoki AI va kalit so'z ekstraktori kelishmadi">${x.needs_check} tekshirish kerak</span>`);
+      if (x.wants_callback) out.push(`<span class="chip">📞 ${x.wants_callback}</span>`);
+      if (x.live) out.push(`<span class="live-tag">● jonli</span>`);
+      return out.join(" ");
+    };
+    $("problems").innerHTML = `<table class="prob"><thead><tr><th>#</th><th>Muammo</th><th class="num">Aytdi</th><th class="num">Ulush [90%]</th>` +
+      `<th class="num">Proyeksiya</th><th>So'm/oy xavf ostida [90%]</th><th class="num">#1 ehtimoli</th><th>Dalil</th><th></th></tr></thead><tbody>` +
+      rows.map((x) => {
+        const [lo, hi] = x.som_month_ci90;
+        const q = x.quotes[0];
+        return `<tr data-tip="${esc(`<b>${esc(x.label_uz)}</b><br>${x.count} mehmon × o'rtacha ${n(x.som_per_guest_month)} so'm/oy × ${pr.scale} (uxlab qolganlar / javob berganlar)` + (q ? `<br><i>«${esc(q.text)}»</i>${q.needs_check ? " (tekshirish kerak)" : ""}` : ""))}">` +
+          `<td>${x.rank}</td><td><b>${esc(x.label_uz)}</b>${x.fixed ? ` <span class="chip done">✅ hal qilindi</span>` : ""}</td>` +
+          `<td class="num">${x.count}</td><td class="num">${pct(x.share)} <span class="chip">${pct(x.share_ci90[0])}..${pct(x.share_ci90[1])}</span></td>` +
+          `<td class="num">${x.projected_guests == null ? "—" : "~" + n(x.projected_guests)} <span class="chip">${x.projected_ci90 ? n(x.projected_ci90[0]) + ".." + n(x.projected_ci90[1]) : ""}</span></td>` +
+          `<td><div class="som"><div class="track"><div class="fill" style="width:${100 * x.som_month / mx}%"></div>` +
+          `<div class="ci" style="left:${100 * lo / mx}%;width:${Math.max(0.5, 100 * (hi - lo) / mx)}%"></div></div><span>${som(x.som_month)} <span class="chip">${som(lo)}..${som(hi)}</span></span></div></td>` +
+          `<td class="num">${pct(x.p_first)}</td><td>${badge(x)}</td>` +
+          `<td><button onclick="openFix('${x.reason}', '${esc(x.label_uz).replace(/'/g, "\\'")}')">Hal qilindi</button></td></tr>`;
+      }).join("") + `</tbody></table>`;
+  }
+  const ctx = pr.context || [];
+  $("problems").innerHTML += `<p class="desc" style="margin-top:8px">` +
+    (ctx.length ? `Kontekst (menejer hal qila olmaydi, reytingda yo'q): ${ctx.map((x) => `${esc(x.label_uz)} ${x.count} (${pct(x.share)})`).join(", ")}. ` : "") +
+    (pr.answered ? `Proyeksiya ${n(pr.answered)} intervyudan ${n(pr.n_lapsed)} uxlab qolganga: intervyu qilinganlar hammasini aks ettiradi deb faraz qilinadi. ` : "") +
+    (pr.values_imputed ? `${pr.values_imputed} mehmonning buyurtmasi topilmadi (median olindi). ` : "") +
+    (pr.agreement != null ? `AI va kalit so'z ekstraktori mos: <b>${pct(pr.agreement)}</b> (${pr.agreement_n} ta). ` : "") +
+    (pr.order_data === "simulator" ? "Buyurtmalar — simulyator ma'lumoti." : "") + `</p>`;
+
+  // emerging
+  const em = r.emerging || {};
+  $("emerging").innerHTML = (em.alerts || []).length ? em.alerts.map((a) => `<div class="alert"><b>${esc(a.label_uz)}</b>: oxirgi 7 kunda ${a.recent}, oldingi 28 kunda ${a.base} — ${a.rate_ratio}× tezroq (p = ${a.p_value.toFixed(3).replace(".", ",")})</div>`).join("") +
+    `<p class="desc">${esc(em.recent_from)} … ${esc(em.ref)} vs ${esc(em.base_from)} dan. Sanasi aytilmagan ${em.undated} ta intervyu hisobga olinmagan.</p>`
+    : `<p class="empty">Hozircha keskin o'sish yo'q${em.ref ? ` (${esc(em.recent_from)} … ${esc(em.ref)}, sanali ${em.dated} ta intervyu)` : ""}.</p>` +
+      `<p class="desc">Demo: <code>uv run qayt winback --spike late_delivery</code></p>`;
+
+  // fixes
+  const fx = r.fixes || [];
+  $("fixes").innerHTML = fx.length ? fx.slice(0, 3).map((f) => {
+    const res = f.results || {}, per = res.per_arm || {};
+    const pmx = Math.max(0.05, ...Object.values(per).map((v) => v.ci90 ? v.ci90[1] : 0));
+    const ab = res.A_minus_B, ac = res.A_minus_C;
+    const ppf = (x) => (x > 0 ? "+" : "") + String(x).replace(".", ",");
+    const dtxt = (d, name) => d ? `${name}: <b>${ppf(d.pp)} pp</b> [${ppf(d.ci90_pp[0])}..${ppf(d.ci90_pp[1])}]${d.small_sample ? " — kichik namuna" : (d.significant ? "" : " — ishonchsiz")}` : "";
+    return `<div style="margin-bottom:12px"><div><b>${esc(f.label_uz)}</b> <span class="meta" style="color:var(--text-secondary);font-size:12px">«${esc(f.note)}» · ${esc((f.send_at || "").slice(0, 10))}${f.dry_run ? " · dry-run" : ""}</span></div>` +
+      (Object.keys(per).length ? Object.entries(per).map(([k, v]) => hbar(`${k} · n=${v.n}`, v.rate || 0, pmx, pct(v.rate), k === "C" ? "c" : (k === "A" ? "t" : ""),
+        `${k}: ${v.returned} / ${v.n} qaytdi, 90%: ${pct(v.ci90[0])}..${pct(v.ci90[1])}`)).join("") +
+        `<div class="desc">${[dtxt(ab, "A−B"), dtxt(ac, "A−C")].filter(Boolean).join(" · ")}${res.simulated ? " · simulyator (taxmin: simtruth.FIX_TELL_LIFT)" : ""}</div>`
+        : `<p class="desc">Natija: buyurtmalar promo-kod bo'yicha hali bog'lanmagan.</p>`) +
+      `<p class="desc">${esc(f.honest || "")}</p></div>`;
+  }).join("") : `<p class="empty">Hali yo'q. Yuqoridagi jadvalda «Hal qilindi» ni bosing.</p>`;
+}
+
+async function postFix(body) {
+  const go = () => fetch("/api/winback/fix", {method: "POST", headers: {"content-type": "application/json", ...(OWNER ? {"x-owner-token": OWNER} : {})}, body: JSON.stringify(body)});
+  let r = await go();
+  if (r.status === 401) {
+    OWNER = prompt("Egasi tokeni (QAYT_OWNER_TOKEN):") || "";
+    localStorage.setItem("qayt_owner_token", OWNER);
+    r = await go();
+  }
+  const j = await r.json();
+  if (!r.ok) throw new Error(j.detail || r.status);
+  return j;
+}
+
+function openFix(reason, label) {
+  FIX = reason;
+  $("fixtitle").textContent = `«Hal qilindi»: ${label}`;
+  $("fixout").innerHTML = ""; $("fixsend").disabled = true;
+  $("fixpanel").style.display = "block"; $("fixnote").focus();
+}
+$("fixclose").onclick = () => { $("fixpanel").style.display = "none"; FIX = null; };
+$("fixnote").oninput = () => { $("fixsend").disabled = true; };
+const fixBody = (send) => ({reason: FIX, note: $("fixnote").value, discount_pct: +$("fixdisc").value, send});
+function showFix(o) {
+  const a = o.arms || {};
+  let h = `<p class="desc" style="margin-top:8px">${o.guests} mehmon shu sababni aytgan va SMS'ga rozi: <b>A ${a.A}</b> «hal qildik» + chegirma, <b>B ${a.B}</b> faqat chegirma, <b>C ${a.C}</b> hech narsa. ` +
+    `Yuborish: ${esc(o.send_at.slice(0, 16).replace("T", " "))} (09:00–18:00)${o.dry_run ? ", dry-run" : ""}.` +
+    (o.excluded && o.excluded.no_sms_consent_or_opted_out ? ` Rozilik yo'q yoki voz kechgan: ${o.excluded.no_sms_consent_or_opted_out}.` : "") + `</p>` +
+    `<div class="sms"><b>A:</b> ${esc(o.samples.uz_latn.A)}</div><div class="sms"><b>B:</b> ${esc(o.samples.uz_latn.B)}</div>` +
+    `<details><summary>Кирилл / рус</summary><div class="sms">${esc(o.samples.uz_cyrl.A)}</div><div class="sms">${esc(o.samples.ru.A)}</div></details>`;
+  if (o.sent) {
+    const st = Object.entries(o.statuses || {}).map(([k, v]) => `${k} ${v}`).join(", ");
+    h += `<p class="desc">Yuborildi: ${esc(st || "—")}. Natija o'ngdagi «Hal qildik» testlari kartasida.</p>`;
+  }
+  h += `<p class="desc">${esc(o.honest)}</p>`;
+  $("fixout").innerHTML = h;
+}
+$("fixpreview").onclick = async () => {
+  try { const o = await postFix(fixBody(false)); showFix(o); $("fixsend").disabled = !o.guests; }
+  catch (e) { $("fixout").innerHTML = `<p class="desc" style="color:var(--bad)">${esc(e.message)}</p>`; }
+};
+$("fixsend").onclick = async () => {
+  $("fixsend").disabled = true;
+  try { showFix(await postFix(fixBody(true))); tick(); }
+  catch (e) { $("fixout").innerHTML = `<p class="desc" style="color:var(--bad)">${esc(e.message)}</p>`; }
+};
 
 async function tick() {
   try {

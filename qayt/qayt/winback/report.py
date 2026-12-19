@@ -9,8 +9,28 @@ from collections import Counter, defaultdict
 import httpx
 
 from ..config import env
-from . import store
+from . import problems, store
 from .reasons import LABEL_EN, LABEL_UZ, REASONS
+
+_order_cache: dict[tuple, tuple[dict, dict, dict]] = {}
+
+
+def _order_data(guest_refs: list[str]) -> tuple[dict, dict, dict, str | None]:
+    """(monthly values, last-3-order flags, chance rates, error) from DuckDB; cached per guest set (the page polls
+    every 2 s)."""
+    key = tuple(sorted(set(guest_refs)))
+    if key in _order_cache:
+        return (*_order_cache[key], None)
+    try:
+        v = problems.guest_values(list(key))
+        f = problems.order_flags(list(key))
+        c = problems.chance_rates()
+    except Exception as e:  # noqa: BLE001  (DuckDB held elsewhere, or no orders: rank without so'm)
+        return {}, {}, {}, type(e).__name__
+    if len(_order_cache) > 16:
+        _order_cache.clear()
+    _order_cache[key] = (v, f, c)
+    return v, f, c, None
 
 
 def _n(x) -> str:
@@ -79,9 +99,22 @@ def build(run_id: str | None = None) -> dict:
         "called": w2.get("called"), "answered": w2.get("answered"),
         "reasons": w2.get("interviewed"), "live_interviews": len(live),
     }
+    n_lapsed = (summary.get("lapsed") or {}).get("total")
+    values, flags, chance, order_error = _order_data([i["guest_ref"] for i in ins])
+    ranking = problems.rank(ins, n_lapsed, values, flags, chance)
+    ranking["order_data"] = "simulator" if summary.get("simulated") else "orders"
+    ranking["order_error"] = order_error
+    fixes = store.fixes()
+    fixed = {}
+    for fx in fixes:  # newest first
+        fixed.setdefault(fx["reason"], {"fix_id": fx["fix_id"], "created_at": fx["created_at"], "note": fx.get("note")})
+    for row in ranking["rows"] + ranking["context"]:
+        row["fixed"] = fixed.get(row["reason"])
     return {"run_id": run_id, "summary": summary, "funnel": funnel, "top_reasons": top, "by_branch": breakdown("branch"),
             "by_dish": breakdown("dish"), "callbacks": callbacks, "live": live[:10], "insights_total": total,
-            "proof": summary.get("proof")}
+            "proof": summary.get("proof"), "problems": ranking,
+            "problems_by_branch": problems.breakdown(ins, "branch"), "problems_by_dish": problems.breakdown(ins, "dish"),
+            "emerging": problems.emerging(ins), "fixes": fixes[:5]}
 
 
 def text(rep: dict | None = None, max_callbacks: int = 12) -> str:
@@ -125,6 +158,32 @@ def text(rep: dict | None = None, max_callbacks: int = 12) -> str:
             q = f" — «{t['quotes'][0]}»" if t["quotes"] else ""
             lv = " 🔴jonli" if t["live"] else ""
             lines.append(f"  {i}. {t['label_uz']}: {t['count']} ({_pct(t['share'])}){lv}{q}")
+    pr = rep.get("problems") or {}
+    if pr.get("rows"):
+        lines.append("")
+        lines.append("🛠 Hal qilish kerak (so'm/oy xavf ostida, barcha uxlab qolganlarga proyeksiya):")
+        for row in pr["rows"][:3]:
+            lo, hi = row["som_month_ci90"]
+            conf = (f", buyurtmalar tasdiqladi {row['confirmed']}/{row['checkable']}"
+                    + (f" (tasodifan ~{_pct(row['chance_rate'])})" if row.get("chance_rate") is not None else "")
+                    if row.get("checkable") else "")
+            fx = " ✅hal qilindi" if row.get("fixed") else ""
+            lines.append(f"  {row['rank']}. {row['label_uz']}: {row['count']} mehmon, ~{_n(row['som_month'])} so'm/oy "
+                         f"[{_n(lo)}..{_n(hi)}], #1 bo'lish ehtimoli {_pct(row['p_first'])}{conf}{fx}")
+        if pr.get("agreement") is not None:
+            lines.append(f"  AI va kalit so'z ekstraktori mos: {_pct(pr['agreement'])} ({pr['agreement_n']} ta)")
+    em = rep.get("emerging") or {}
+    for a in em.get("alerts", [])[:2]:
+        lines.append(f"⚠️ Yangi muammo o'smoqda: {a['label_uz']} — oxirgi 7 kunda {a['recent']}, "
+                     f"oldingi 28 kunda {a['base']} (p={a['p_value']:.3f})".replace(".", ","))
+    for fx in (rep.get("fixes") or [])[:1]:
+        res = fx.get("results") or {}
+        ab = res.get("A_minus_B")
+        if ab:
+            lo, hi = (f"{x:+.1f}".replace(".", ",") for x in ab["ci90_pp"])
+            lines.append(f"🔁 «Hal qildik» testi ({fx['label_uz']}): A−B {_pp(ab['pp'])} "
+                         f"[{lo}..{hi}] — oraliq, g'alaba emas"
+                         + (" (simulyator)" if res.get("simulated") else ""))
     if rep["by_branch"]:
         lines.append("")
         lines.append("Filiallar: " + "; ".join(

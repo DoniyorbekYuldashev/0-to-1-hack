@@ -207,7 +207,8 @@ class FakeMessages:
 
     def create(self, **kwargs):
         self.calls += 1
-        assert kwargs["model"] == "claude-opus-5-5"
+        assert kwargs["model"] == "claude-haiku-5-5"  # in-call default: fastest model
+        assert kwargs["thinking"] == {"type": "disabled"} and "fallbacks" not in kwargs
         assert kwargs["output_config"]["format"]["type"] == "json_schema"
         if self.error:
             raise self.error

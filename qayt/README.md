@@ -35,6 +35,9 @@ Outreach is **dry-run** by default (`QAYT_DRY_RUN=1`): launches are logged, noth
 | MCP server (HTTP, standalone) | `uv run qayt mcp --transport http --port 8710` |
 | Approve / reject a pending action | `uv run qayt approve a_1234567890` (`--reject`) |
 | Model quality vs simulator truth | `uv run qayt eval` |
+| **Proof on real randomized data** (held-out Qini, replay, MDE card; see `VALIDATION.md`) | `uv run qayt validate` (`--download` first time, `--quick` ~1 min); dashboard `/proof` |
+| Bring your own data (CSV/Parquet + column mapping) | `uv run qayt import-data --mapping qayt/adapters/byod_mapping.example.json --check` |
+| Agent eval: 15 owner questions (uz/ru) | `uv run qayt agent-eval` (offline), `--live` with Claude credentials |
 | Retrain | `uv run qayt train` |
 | **Win-back funnel** (lapsed → SMS coupon vs control → AI interview → "why guests left") | `uv run qayt winback` (see `../WINBACK.md`) |
 | SMS + call services + dashboard + voice demo | `uv run qayt up --ignore-hours` (report page: `/winback`) |

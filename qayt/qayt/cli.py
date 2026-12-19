@@ -71,12 +71,26 @@ def main(argv: list[str] | None = None) -> int:
                                                                "(in-process dry-run fallbacks)")
     wb.add_argument("--keep-services", action="store_true", help="leave services this command started running")
     wb.add_argument("--json", action="store_true", help="print the run summary as JSON too")
+    wb.add_argument("--report", action="store_true", help="only print the report of the latest run (no new run)")
+    wb.add_argument("--fix", metavar="REASON", help="closed loop: mark a problem fixed (preview the A/B/C SMS test)")
+    wb.add_argument("--note", default="", help="with --fix: one line on what was fixed (goes into the SMS)")
+    wb.add_argument("--discount", type=int, default=15, help="with --fix: offer discount, percent")
+    wb.add_argument("--send-fix", action="store_true", help="with --fix: send it (dry-run unless QAYT_DRY_RUN=0)")
+    wb.add_argument("--themes", action="store_true", help="weekly: group 'other' notes into themes with Claude "
+                                                           "(skipped without credentials)")
+    wb.add_argument("--spike", metavar="REASON", help="demo: add 5 simulated recent insights of REASON to the "
+                                                      "latest run, so the emerging-problem alert shows")
     up = sub.add_parser("up", help="start SMS (8701) + call (8702, voice demo) services and the dashboard (8700)")
     up.add_argument("--port", type=int, default=8700)
     up.add_argument("--ignore-hours", action="store_true", help="voice demo may run outside 09:00-18:00 (rehearsal)")
     up.add_argument("--no-bot", action="store_true", help="do not start the Telegram bot")
 
+    from .validation.cli import add_commands  # validate, import-data, agent-eval (proof layer)
+
+    proof_cmds = add_commands(sub)
     args = ap.parse_args(argv)
+    if args.cmd in proof_cmds:
+        return proof_cmds[args.cmd](args)
 
     if args.cmd == "winback":
         return _winback(args)
@@ -167,6 +181,48 @@ def main(argv: list[str] | None = None) -> int:
     return 1
 
 
+def _winback_extra(args) -> int:
+    """--spike (SQLite only), --fix (needs DuckDB: forwarded to the running server when it holds the file), --report."""
+    import duckdb
+    import httpx
+
+    from . import db
+    from .config import env
+    from .winback import fixloop, problems, report
+
+    if args.spike:
+        ids = problems.seed_spike(args.spike)
+        print(f"added {len(ids)} simulated '{args.spike}' insights (source sim_spike) to the latest run")
+    if args.fix:
+        dry = env("QAYT_DRY_RUN", "1") != "0"
+        try:
+            db.connect()
+            out = fixloop.mark_fixed(args.fix, args.note, discount_pct=args.discount, send=args.send_fix,
+                                     dry_run=dry)
+        except duckdb.IOException:
+            print("DuckDB is held by the running Qayt server: POST /api/winback/fix")
+            r = httpx.post("http://127.0.0.1:8700/api/winback/fix", timeout=300,
+                           json={"reason": args.fix, "note": args.note, "discount_pct": args.discount,
+                                 "send": args.send_fix},
+                           headers={"x-owner-token": env("QAYT_OWNER_TOKEN", "") or ""})
+            r.raise_for_status()
+            out = r.json()
+        print(fixloop.text(out))
+    if args.themes:
+        from .winback import store
+
+        run = store.latest_run()
+        th = problems.themes(store.insights(run["run_id"] if run else None))
+        if th["skipped"]:
+            print(f"themes skipped: {th['note']}")
+        for t in th["themes"]:
+            print(f"  {t['theme_uz']}: {t['count']} ({', '.join(t['refs'][:5])})")
+    if args.report or args.spike:
+        print()
+        print(report.text(report.build()))
+    return 0
+
+
 def _winback(args) -> int:
     import duckdb
     import httpx
@@ -175,6 +231,8 @@ def _winback(args) -> int:
     from .winback import report, services
     from .winback.funnel import FunnelParams, run
 
+    if args.spike or args.fix or args.report or args.themes:
+        return _winback_extra(args)
     params = FunnelParams(budget_uzs=args.budget, call_reserve_share=args.reserve, control_share=args.control,
                           holdout_share=args.holdout, window_days=args.window, seed=args.seed, truth_mix=args.truth,
                           use_services=not args.no_services)

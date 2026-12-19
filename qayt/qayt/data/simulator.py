@@ -218,6 +218,7 @@ def simulate(cfg: SimConfig | None = None) -> dict[str, pd.DataFrame]:
     scheduled: dict[int, list[tuple[np.ndarray, int]]] = {}
     ev_g, ev_d, ev_kind = [], [], []  # order events: guest, day, kind (0 organic, 1 induced)
     assignments, outreach = [], []
+    truth_assign = []  # per campaign guest: the hidden inputs of true_uplift at send time (for the replay check)
     camps_by_day = {(c["day"] - cfg.start).days: (i, c) for i, c in enumerate(CAMPAIGNS)}
     prices = ChannelPrices()
 
@@ -284,6 +285,10 @@ def simulate(cfg: SimConfig | None = None) -> dict[str, pd.DataFrame]:
                 codes = np.array([promo_code(c["campaign_id"], refs[g]) for g in elig])
                 codes = np.where(is_ctrl, None, codes)
             treated = variants != "control"
+            # hidden truth at send time (consumes no random numbers, so the simulated data is unchanged)
+            truth_assign.append(pd.DataFrame({
+                "campaign_id": c["campaign_id"], "guest_ref": refs[elig], "recency_days": rec[elig].astype(float),
+                "price_sensitivity": price_sens[elig], "churned": di > churn[elig], "p0_true": p0_window(elig, di)}))
             camp_codes[ci] = np.full(G, None, dtype=object)
             camp_codes[ci][elig] = codes
             camp_discs[ci] = np.zeros(G, dtype=int)
@@ -503,6 +508,7 @@ def simulate(cfg: SimConfig | None = None) -> dict[str, pd.DataFrame]:
         "guests": guests, "orders": orders, "order_items": order_items, "campaigns": campaigns,
         "campaign_assignments": camp_assign, "outreach_events": outreach_events,
         "sim_truth_uplift": sim_truth, "sim_truth_capacity": truth_cap, "sim_truth_guests": truth_guests,
+        "sim_truth_assign": pd.concat(truth_assign, ignore_index=True) if truth_assign else pd.DataFrame(),
     }
 
 
@@ -535,13 +541,18 @@ def _baskets(rng, n, g_all, fav_main, d_all, start: date):
 def write(tables: dict[str, pd.DataFrame], path=None) -> None:
     con = db.connect(path)
     extra = {"sim_truth_guests": "CREATE TABLE IF NOT EXISTS sim_truth_guests (guest_ref VARCHAR, persona VARCHAR,"
-                                 " price_sensitivity DOUBLE, churned BOOLEAN)"}
+                                 " price_sensitivity DOUBLE, churned BOOLEAN)",
+             "sim_truth_assign": "CREATE TABLE IF NOT EXISTS sim_truth_assign (campaign_id VARCHAR, guest_ref VARCHAR,"
+                                 " recency_days DOUBLE, price_sensitivity DOUBLE, churned BOOLEAN, p0_true DOUBLE)"}
     with db._lock:
         for t in list(tables) + ["approvals"]:
             con.execute(f"DROP TABLE IF EXISTS {t}")
         db.init_schema(con)
-        con.execute(extra["sim_truth_guests"])
+        for ddl in extra.values():
+            con.execute(ddl)
         for name, frame in tables.items():
+            if frame is None or not len(frame):
+                continue
             con.register("_tmp", frame)
             cols = ", ".join(frame.columns)
             con.execute(f"INSERT INTO {name} ({cols}) SELECT {cols} FROM _tmp")

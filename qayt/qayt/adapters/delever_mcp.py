@@ -233,7 +233,9 @@ def _rows(need: str, mapping: dict, fmt: dict | None = None, max_pages: int = 20
 def pseudonymize(customer_id: Any) -> str:
     """Delever customer id -> guest_ref. If the id looks like a phone number, hash it (no phones in our DB)."""
     s = str(customer_id)
-    if re.fullmatch(r"\+?\d{9,15}", s):
+    digits = re.sub(r"[\s\-().]", "", s)  # "+998 00 123-45-67" is a phone number too
+    if re.fullmatch(r"\+?\d{9,15}", digits):
+        s = digits
         salt = env("QAYT_GUEST_SALT", "qayt")
         return "dlv_h_" + hashlib.sha256(f"{salt}:{s}".encode()).hexdigest()[:16]
     return f"dlv_{s}"

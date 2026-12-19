@@ -101,7 +101,7 @@ RU: dict[str, str] = {
 # Uses greet, greet_reask, silence, q_who_are_you, close_not_interested and close_opt_out from above as well.
 IV_UZ: dict[str, str] = {
     "iv_ask_why": "Sezdikki, siz ancha vaqtdan beri {restaurant} orqali buyurtma bermayapsiz. "
-                  "Buning sababini aytib bera olasizmi?",
+                  "Buning sababini aytib bera olasizmi? Ochiq aytavering, tanqid ham biz uchun foydali.",
     "iv_ask_why_again": "Buyurtma bermay qo'yganingizga nima sabab bo'ldi?",
     "iv_listening": "Eshitaman.",
     "iv_ack_sorry": "Kechirasiz, bunday bo'lganidan afsusdamiz.",
@@ -109,7 +109,9 @@ IV_UZ: dict[str, str] = {
     "iv_ack_refused": "Tushunaman, muammo yo'q.",
     "iv_probe_food": "Qaysi taom edi, eslay olasizmi?",
     "iv_probe_delivery": "Bu taxminan qachon bo'lgan va qaysi filialdan buyurtma bergan edingiz?",
-    "iv_probe_price": "Sizningcha, qanday narx adolatli bo'lardi?",
+    "iv_probe_pull": "Hozir qayerdan buyurtma beryapsiz?",
+    "iv_probe_switch": "U yerda sizga nimasi ko'proq yoqyapti?",
+    "iv_probe_one_change": "Agar {restaurant}da bitta narsani o'zgartira olsangiz, nimani o'zgartirardingiz?",
     "iv_probe_other": "Biroz batafsilroq aytib bera olasizmi?",
     "iv_thanks": "Rahmat, buni albatta restoranga yetkazaman.",
     "iv_ask_callback": "Shu masala bo'yicha menejer siz bilan bog'lansa maylimi?",
@@ -118,10 +120,17 @@ IV_UZ: dict[str, str] = {
     "iv_close_thanks": "Fikringiz uchun katta rahmat, bu biz uchun juda muhim. Xayr!",
     "iv_close_busy": "Tushunarli, sizni bezovta qilmaymiz. Rahmat, xayr!",
     "iv_close_no_reply": "Aloqa yomon shekilli. Vaqtingiz uchun rahmat, xayr!",
+    "iv_q_robot": "Ha, men sun'iy intellekt yordamchisiman. Javoblaringizni restoran jamoasi o'qiydi.",
+    "iv_q_price": "Narxlar bo'yicha menejer aniq aytib beradi. Men faqat fikringizni bilish uchun qo'ng'iroq qildim.",
+    "iv_human_ok": "Albatta, menejerga aytaman, u siz bilan bog'lanadi.",
+    "iv_human_ask": "Unga nimani yetkazay: nega buyurtma bermay qo'ydingiz?",
+    "iv_close_human": "Rahmat, buni restoranga yetkazaman, menejer siz bilan bog'lanadi. Xayr!",
+    "iv_close_short": "Fikringiz uchun rahmat, xayr!",
 }
 
 IV_RU: dict[str, str] = {
-    "iv_ask_why": "Мы заметили, что вы давно не заказывали в «{restaurant}». Подскажите, пожалуйста, почему?",
+    "iv_ask_why": "Мы заметили, что вы давно не заказывали в «{restaurant}». Подскажите, пожалуйста, почему? "
+                  "Говорите как есть, критика нам тоже очень помогает.",
     "iv_ask_why_again": "Почему вы перестали у нас заказывать?",
     "iv_listening": "Слушаю вас.",
     "iv_ack_sorry": "Простите, нам очень жаль, что так вышло.",
@@ -129,7 +138,9 @@ IV_RU: dict[str, str] = {
     "iv_ack_refused": "Понимаю, ничего страшного.",
     "iv_probe_food": "Подскажите, какое это было блюдо?",
     "iv_probe_delivery": "Примерно когда это было и из какого филиала?",
-    "iv_probe_price": "А какая цена была бы для вас справедливой?",
+    "iv_probe_pull": "А где вы сейчас заказываете?",
+    "iv_probe_switch": "А что вам там нравится больше?",
+    "iv_probe_one_change": "А если бы вы могли изменить в «{restaurant}» одну вещь, что бы это было?",
     "iv_probe_other": "Можете рассказать чуть подробнее?",
     "iv_thanks": "Спасибо, я обязательно передам это ресторану.",
     "iv_ask_callback": "Можно, чтобы менеджер связался с вами по этому поводу?",
@@ -138,6 +149,12 @@ IV_RU: dict[str, str] = {
     "iv_close_thanks": "Большое спасибо за ваш отзыв, это очень важно для нас. До свидания!",
     "iv_close_busy": "Понимаю, не будем вас беспокоить. Спасибо, до свидания!",
     "iv_close_no_reply": "Кажется, плохая связь. Спасибо за ваше время, до свидания!",
+    "iv_q_robot": "Да, я ИИ-ассистент. Ваши ответы прочитает команда ресторана.",
+    "iv_q_price": "По ценам точно подскажет менеджер. Я звоню только узнать ваше мнение.",
+    "iv_human_ok": "Конечно, я передам менеджеру, он с вами свяжется.",
+    "iv_human_ask": "Что ему передать: почему вы перестали заказывать?",
+    "iv_close_human": "Спасибо, я передам это ресторану, и менеджер с вами свяжется. До свидания!",
+    "iv_close_short": "Спасибо за ваш отзыв, до свидания!",
 }
 
 # Lines the interview script may say (shared ones included), for tests and the TTS cache.

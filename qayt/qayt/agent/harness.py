@@ -94,6 +94,16 @@ def _check_args(name: str, args: dict) -> str | None:
                 return f"{k} must be {want}"
         if "enum" in spec and v not in spec["enum"]:
             return f"{k} must be one of {spec['enum']}"
+        if isinstance(v, (int, float)) and not isinstance(v, bool):
+            if "minimum" in spec and v < spec["minimum"]:
+                return f"{k} must be >= {spec['minimum']}"
+            if "maximum" in spec and v > spec["maximum"]:
+                return f"{k} must be <= {spec['maximum']}"
+    g = Guardrails()
+    for k in ("max_discount_pct", "discount_pct"):
+        v = args.get(k)
+        if isinstance(v, (int, float)) and not isinstance(v, bool) and v > g.max_discount_pct:
+            return f"{k} exceeds the owner's max discount of {g.max_discount_pct}%"
     if name in BUDGET_ARGS and args.get("budget_uzs") and args["budget_uzs"] > Guardrails().daily_budget_cap_uzs:
         return f"budget_uzs exceeds the owner's daily cap of {Guardrails().daily_budget_cap_uzs} so'm"
     return None

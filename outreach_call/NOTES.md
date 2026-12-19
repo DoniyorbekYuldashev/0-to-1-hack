@@ -60,11 +60,15 @@ want one; not wired.
 
 ## LLM
 
-`claude-opus-5-5` as asked, effort `low`, structured JSON output, server-side refusal fallback
-(`fallbacks="default"`, beta `server-side-fallback-2026-07-01`) enabled. Hybrid mode: clear short replies ("ha",
-"yo'q", "keyinroq") and every opt-out are decided by the keyword matcher in ~1 ms; only longer or unclear replies
-go to Claude. Any LLM error, timeout (6 s) or refusal falls back to keywords. Credentials: `ant auth login`
-(Console sign-in) or `ANTHROPIC_API_KEY` in `.env`.
+In the call (2026-12-19): `CALL_TURN_LLM_MODEL=claude-haiku-5-5`, thinking off, effort low, 2 s timeout, no
+retries (Haiku has no server-side refusal fallback; a refusal or timeout falls back to keywords). Hybrid mode: clear
+short replies ("ha", "yo'q", "keyinroq") and every opt-out are decided by the keyword matcher in ~1 ms; only longer
+or unclear replies go to Claude. Interview calls never ask Claude between turns.
+
+After the call: `CALL_LLM_MODEL=claude-opus-5-5`, structured JSON output, server-side refusal fallback
+(`fallbacks="default"`, beta `server-side-fallback-2026-07-01`). Its quote, dish and branch are checked against the
+transcript (`dialog/grounding.py`); failures are replaced or dropped and flagged `needs_check`.
+Credentials: `ant auth login` (Console sign-in) or `ANTHROPIC_API_KEY` in `.env`.
 
 ## Latency per turn (measured on this laptop)
 
@@ -76,12 +80,15 @@ go to Claude. Any LLM error, timeout (6 s) or refusal falls back to keywords. Cr
 | TTS from cache | 0-7 ms | script lines repeat; server warms demo lines at start (82/91 done) |
 | Server turn, cached, typed reply | 1-14 ms | |
 | Browser "heard after" (typed, cached) | 89-114 ms | end of reply -> first AI audio |
-| Browser end-of-speech wait (VAD) | 750 ms | setting in `web/demo.js` |
+| Browser end-of-speech wait (VAD) | 450-900 ms per question | server sends `eos_ms` per state (2026-12-19) |
+| Script + keyword NLU, 3 typed interview calls (`qayt-call latency --run 3`) | p50 2 ms, p95 2 ms | cached Edge voice, 12 turns |
+| Browser "heard after", typed interview, cached (2026-12-19) | p50 90 ms, p95 98 ms | 4 replies, uz_cyrl |
 | STT (own / ElevenLabs / Azure) | **not measured** | no endpoint or keys here; run `qayt-call bench` after filling `.env` |
 | Claude NLU | **not measured** | no credentials here |
 
-Expected with keys [estimate]: VAD 0.75 s + own STT 0.2-0.4 s + TTS cached ~0 / Azure first sentence ~0.3-0.5 s
--> about 1.2 s mouth-to-ear for clear replies; +1-2 s when Claude is asked.
+Expected with keys [estimate]: end-of-speech wait 0.45-0.9 s, of which STT now runs during the last part
+(speculative STT at the first 250 ms pause) + own STT 0.2-0.4 s + TTS cached ~0 / Azure first sentence ~0.3-0.5 s
+-> about 0.7-1.1 s mouth-to-ear for clear replies, less on the yes/no fast path; +0.5-1 s when Haiku is asked.
 
 ## Cost per talk minute (UZS)
 
@@ -114,7 +121,7 @@ Unanswered calls cost 0.
 2. Female (Madina) or male (Sardor) Uzbek voice?
 3. The greeting says "Suhbat yozib olinadi" / "Разговор записывается" (we keep text transcripts of dry runs; live
    transcripts only with `CALL_STORE_LIVE_TRANSCRIPTS=true`). Keep the notice, or not record live calls at all?
-4. Model: `claude-opus-5-5` at effort low. Want me to also try a faster model for the NLU turn? Your call.
+4. Model: settled 2026-12-19: Haiku 5.5 in the call, Opus 5.5 after the call (both are settings).
 5. Which keys will you add before the checkpoint (14:00), so I can measure real STT/LLM latency with `qayt-call bench`?
 
 ## Proposals for docs/ (coordinator decides)

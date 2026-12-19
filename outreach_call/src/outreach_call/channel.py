@@ -11,7 +11,7 @@ from datetime import datetime, timedelta
 
 from .config import Settings
 from .contacts import FakeResolver, HttpResolver, Resolver
-from .dialog.insight import keyword_insight
+from .dialog.grounding import grounded_keyword_insight
 from .dialog.interview import InterviewScript
 from .dialog.interview_sim import InterviewGuest, pick_answer
 from .dialog.llm import make_nlu
@@ -309,7 +309,8 @@ class CallChannel:
                                         now=self._now(), simulated=simulated)
         except Exception as error:  # an insight must never break the call bookkeeping
             log.error("insight extraction failed: %s", type(error).__name__)
-            return keyword_insight(transcript, language=row.request.get("language") or "uz_latn", now=self._now())
+            return grounded_keyword_insight(transcript, language=row.request.get("language") or "uz_latn",
+                                            now=self._now())
 
     def _push_result(self, row: Row) -> None:
         """POST the Result (no transcript) + guest_ref, restaurant_id, campaign_id to Qayt, in the background."""

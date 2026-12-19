@@ -1,5 +1,9 @@
 // Browser voice demo of the Qayt AI call: the browser plays the guest's phone.
 // Half duplex: the mic is ignored while the AI speaks (no barge-in), which keeps the stage demo robust.
+// Latency: the server sends an end-of-speech wait per question (short after yes/no questions, longer after "why?").
+// At the guest's first 250 ms pause the audio so far is sent as a "peek", so STT runs during the rest of the wait;
+// if the guest stays quiet the turn ends with "final_peek" (no second upload, no second STT). A short clear answer
+// ("ha", "yo'q", "да", "нет") may end the turn at once (server "fast_ok").
 (() => {
   const $ = (id) => document.getElementById(id);
   const ui = {
@@ -11,8 +15,10 @@
     avatar: $("avatar"), insight: $("insight"),
   };
 
-  const SILENCE_TIMEOUT_MS = 7000; // no speech after the AI stopped -> "silence" turn
-  const END_OF_SPEECH_MS = 750; // this much quiet ends the guest's utterance
+  const SILENCE_TIMEOUT_MS = 6000; // no speech after the AI stopped -> "silence" turn (re-ask once, then end)
+  const DEFAULT_EOS_MS = 750; // quiet that ends the guest's utterance, unless the server sent one for this question
+  const FIRST_PAUSE_MS = 250; // quiet after which the audio so far is sent for speculative STT
+  const PEEK_MAX_MS = 8000; // longer utterances are only sent whole
   const MAX_UTTERANCE_MS = 12000;
   const PREROLL_MS = 300;
 
@@ -24,6 +30,7 @@
   let playQueue = Promise.resolve();
   let playUntil = 0;
   let pendingAudio = 0;
+  let queuedClips = 0; // clips received but not finished playing
   let agentDone = false; // the AI said its last line
   let callLive = false;
   let listening = false;
@@ -35,6 +42,10 @@
   let lastAgentEl = null;
   let lastGuestEl = null;
   let utteranceEndAt = 0; // client clock: when the guest stopped speaking
+  let eosMs = DEFAULT_EOS_MS; // end-of-speech wait for the current question
+  let heardList = []; // mouth-to-ear per reply, this call
+  let serverLatency = null;
+  let latencyShown = false;
 
   // ------------------------------------------------------------------ setup
 
@@ -99,7 +110,9 @@
     if (!text || !callLive) return;
     ui.text.value = "";
     stopListening();
-    utteranceEndAt = performance.now();
+    // Typed while AI audio is still playing or queued: there is no "end of speech" to time from, so skip it.
+    const aiTalking = queuedClips > 0 || (ctx && playUntil > ctx.currentTime);
+    utteranceEndAt = aiTalking ? 0 : performance.now();
     sendJson({ type: "text", text, source: "typed" });
     showThinking();
   });
@@ -113,6 +126,10 @@
     ui.insight.innerHTML = "";
     agentDone = false;
     pendingAudio = 0;
+    queuedClips = 0;
+    heardList = [];
+    serverLatency = null;
+    latencyShown = false;
     ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
     await ctx.resume();
     if (ui.mode.value === "server") {
@@ -193,6 +210,7 @@
         hideThinking();
         lastAgentEl = bubble("agent", m.text, [`<span class="chip state">${m.state}</span>`]);
         agentDone = m.done;
+        eosMs = m.eos_ms || DEFAULT_EOS_MS;
         if (m.done && isInterview()) showInsightPending();
         setStatus("AI is speaking", "");
         ui.avatar.classList.add("speaking");
@@ -228,6 +246,12 @@
       case "timing":
         addTiming(m);
         break;
+      case "fast_ok":
+        vad.fast(m.id);
+        break;
+      case "latency":
+        serverLatency = m;
+        break;
       case "result":
         showResult(m.result);
         if (m.result.status === "blocked") finishUi("Not called");
@@ -240,7 +264,10 @@
       const meta = lastGuestEl.querySelector(".meta");
       const what = [t.intent, t.objection, t.question].filter(Boolean).join(" / ");
       meta.innerHTML += `<span class="chip intent">${escapeHtml(what)}</span>` +
-        `<span class="chip">${escapeHtml(t.nlu_source || "")} · ${t.nlu_ms} ms</span>`;
+        `<span class="chip">${escapeHtml(t.nlu_source || "")} · ${t.nlu_ms} ms</span>` +
+        (t.speculative ? `<span class="chip fast">STT during the pause${t.fast_path ? " · fast path" : ""}` +
+          ` · waited ${t.stt_wait_ms} ms</span>` : "") +
+        (t.phone_audio ? `<span class="chip">8 kHz phone audio</span>` : "");
     }
     if (lastAgentEl) {
       const meta = lastAgentEl.querySelector(".meta");
@@ -251,6 +278,22 @@
         (t.stt_provider && t.stt_provider !== "silence" ? `<span class="chip ${cls}">server turn ${turn ?? "–"} ms</span>` : "");
       lastAgentEl.dataset.serverTurn = turn;
     }
+  }
+
+  function pct(values, q) {
+    if (!values.length) return null;
+    const s = [...values].sort((a, b) => a - b);
+    return s[Math.max(0, Math.min(s.length - 1, Math.ceil((q / 100) * s.length) - 1))];
+  }
+
+  function showLatencySummary() {
+    if (!heardList.length || latencyShown) return;
+    latencyShown = true;
+    const mode = ui.mode.value === "typed" ? "typed reply" : "end of your speech";
+    const srv = serverLatency && serverLatency.server_turn_ms && serverLatency.server_turn_ms.p50 != null
+      ? ` · server part p50 ${serverLatency.server_turn_ms.p50} ms` : "";
+    system(`Reply latency (${mode} → AI voice): <b>p50 ${pct(heardList, 50)} ms</b> · p95 ${pct(heardList, 95)} ms ` +
+      `over ${heardList.length} replies${srv}`, pct(heardList, 50) <= 1000);
   }
 
   function isInterview() {
@@ -314,20 +357,28 @@
   function enqueueAudio(b64, last) {
     const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
     const decoding = ctx.decodeAudioData(bytes.buffer);
+    queuedClips += 1;
+    // Bind the measurement to this turn now: the queue may run later, after the previous clip finished playing.
+    const measureEl = utteranceEndAt && lastAgentEl && !lastAgentEl.dataset.heard ? lastAgentEl : null;
+    const endAt = utteranceEndAt;
+    const guestTurn = Number((lastGuestEl && lastGuestEl.dataset.turn) || 0);
+    if (measureEl) { measureEl.dataset.heard = "pending"; utteranceEndAt = 0; }
     playQueue = playQueue.then(async () => {
       let buffer;
-      try { buffer = await decoding; } catch { if (last) afterAgentSpoke(); return; }
+      try { buffer = await decoding; } catch { queuedClips -= 1; if (last) afterAgentSpoke(); return; }
       const src = ctx.createBufferSource();
+      src.onended = () => { queuedClips = Math.max(0, queuedClips - 1); };
       src.buffer = buffer;
       src.connect(ctx.destination);
       const at = Math.max(ctx.currentTime + 0.02, playUntil);
-      if (utteranceEndAt && lastAgentEl && !lastAgentEl.dataset.heard) {
+      if (measureEl) {
         // mouth-to-ear as the guest feels it: end of their speech -> first AI audio
-        const heardMs = Math.round(performance.now() - utteranceEndAt + (at - ctx.currentTime) * 1000);
-        lastAgentEl.dataset.heard = heardMs;
-        const cls = heardMs < 1800 ? "fast" : heardMs > 3000 ? "slow" : "";
-        lastAgentEl.querySelector(".meta").innerHTML += `<span class="chip ${cls}">heard after ${heardMs} ms</span>`;
-        utteranceEndAt = 0;
+        const heardMs = Math.max(0, Math.round(performance.now() - endAt + (at - ctx.currentTime) * 1000));
+        measureEl.dataset.heard = heardMs;
+        heardList.push(heardMs);
+        sendJson({ type: "heard", turn: guestTurn, ms: heardMs });
+        const cls = heardMs < 1000 ? "fast" : heardMs > 2000 ? "slow" : "";
+        measureEl.querySelector(".meta").innerHTML += `<span class="chip ${cls}">heard after ${heardMs} ms</span>`;
       }
       src.start(at);
       playUntil = at + buffer.duration;
@@ -341,6 +392,7 @@
   function afterAgentSpoke() {
     ui.avatar.classList.remove("speaking");
     if (agentDone) {
+      showLatencySummary();
       setTimeout(() => finishUi("Call ended"), 300);
       return;
     }
@@ -397,7 +449,11 @@
   // Energy VAD with an adaptive noise floor.
   const vad = {
     frames: [], preroll: [], speaking: false, started: 0, quietSince: 0, noise: 0.004, loud: 0,
-    reset() { this.frames = []; this.preroll = []; this.speaking = false; this.loud = 0; this.quietSince = 0; },
+    peekId: 0, peekClean: false, // peekClean: a peek was sent and the guest has said nothing since
+    reset() {
+      this.frames = []; this.preroll = []; this.speaking = false; this.loud = 0; this.quietSince = 0;
+      this.peekClean = false;
+    },
     push(frame) {
       let sum = 0;
       for (let i = 0; i < frame.length; i++) sum += frame[i] * frame[i];
@@ -422,21 +478,33 @@
         return;
       }
       this.frames.push(frame);
-      if (rms > threshold * 0.8) this.quietSince = 0;
+      if (rms > threshold * 0.8) { this.quietSince = 0; this.peekClean = false; } // speech (again): old peek is stale
       else if (!this.quietSince) this.quietSince = now;
-      if ((this.quietSince && now - this.quietSince > END_OF_SPEECH_MS) || now - this.started > MAX_UTTERANCE_MS) {
+      if (this.quietSince && !this.peekClean && now - this.quietSince >= FIRST_PAUSE_MS
+          && now - this.started <= PEEK_MAX_MS) {
+        this.peekId += 1;
+        this.peekClean = true;
+        sendJson({ type: "peek", id: this.peekId, b64: toBase64(toPcm16(this.frames, ctx.sampleRate, 16000)) });
+      }
+      if ((this.quietSince && now - this.quietSince > eosMs) || now - this.started > MAX_UTTERANCE_MS) {
         this.finish(false);
       }
     },
-    finish(manual) {
+    fast(id) { // the server heard a short clear answer in peek `id`: end the turn now if nothing new was said
+      if (listening && this.speaking && this.peekClean && id === this.peekId) this.finish(false, true);
+    },
+    finish(manual, fast = false) {
       if (!listening) return;
       if (!this.speaking && !manual) return;
       const frames = this.frames;
+      const usePeek = this.peekClean && !manual;
+      const quietAt = this.quietSince || performance.now();
       this.reset();
       stopListening();
       if (!frames.length) { startListening(); return; }
-      utteranceEndAt = performance.now() - (manual ? 0 : END_OF_SPEECH_MS);
-      ws.send(toPcm16(frames, ctx.sampleRate, 16000));
+      utteranceEndAt = manual ? performance.now() : quietAt;
+      if (usePeek) sendJson({ type: "final_peek", id: this.peekId, fast });
+      else ws.send(toPcm16(frames, ctx.sampleRate, 16000));
       lastGuestEl = bubble("guest", "…", []);
       lastGuestEl.dataset.pending = "1";
       setStatus("Thinking…", "Recognising speech and choosing the next line.");
@@ -459,6 +527,13 @@
       out[i] = v < 0 ? v * 32768 : v * 32767;
     }
     return out.buffer;
+  }
+
+  function toBase64(buffer) {
+    const bytes = new Uint8Array(buffer);
+    let s = "";
+    for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    return btoa(s);
   }
 
   function startRecognizer() {

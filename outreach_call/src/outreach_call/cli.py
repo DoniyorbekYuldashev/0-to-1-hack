@@ -1,4 +1,5 @@
-"""qayt-call: dry-run text calls, the HTTP service, the browser voice demo and a provider benchmark."""
+"""qayt-call: dry-run text calls, the HTTP service, the browser voice demo, a provider benchmark and a
+reply-latency report."""
 
 from __future__ import annotations
 
@@ -155,6 +156,75 @@ def cmd_bench(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_latency(args: argparse.Namespace) -> int:
+    """Print p50/p95 reply latency from the demo log, or measure typed calls end to end (--run N)."""
+    from .latency import print_summary, read_log, run_typed_calls, summarize
+
+    settings = Settings.from_env()
+    if args.run:
+        timings = run_typed_calls(settings, calls=args.run, sample=args.sample, language=args.language,
+                                  tts_mode=args.tts, use_llm=not args.no_llm)
+        for t in timings:
+            print(f"  call {t['call']} turn {t['turn']:2d} {t.get('state', ''):16s} turn {t.get('turn_ms')} ms  "
+                  f"nlu {t.get('nlu_ms')} ms ({t.get('nlu_source')})  tts first {t.get('tts_first_ms')} ms "
+                  f"[{t.get('tts_provider')} cached {t.get('tts_cached')}]")
+        print_summary(summarize(timings), f"\nTyped calls: {args.run} x {args.sample} (tts={args.tts}, "
+                                          f"llm={'off' if args.no_llm else settings.llm_mode})")
+        return 0
+    path = Path(args.log) if args.log else Path(settings.db_path).parent / "latency.jsonl"
+    rows = read_log(path)
+    if not rows:
+        print(f"no latency log at {path} yet: run the voice demo (qayt-call demo) or `qayt-call latency --run 3`")
+        return 1
+    print_summary(summarize(rows[-args.last:] if args.last else rows), f"{path} ({len(rows)} rows)")
+    return 0
+
+
+def cmd_simsuite(args: argparse.Namespace) -> int:
+    """Simulated guests with hidden truth cards through the interview script; exit 1 if a quality gate fails."""
+    from .simsuite import print_report, run_suite
+
+    summary, results = run_suite(limit=args.limit or None, claude=args.claude, model=args.model)
+    who = f"Claude guests ({args.model})" if args.claude else "offline guests"
+    print_report(summary, results, f"Interview simulation: {summary['calls']} calls, {who}")
+    if summary["failed_gates"]:
+        print(f"FAILED gates: {', '.join(summary['failed_gates'])}")
+        return 1
+    print("all gates passed")
+    return 0
+
+
+def cmd_werbench(args: argparse.Namespace) -> int:
+    """Guest speech -> phone line + noise -> STT: word error rate and whether the reason survives."""
+    from .voice.stt import make_stt
+    from .voice.tts import make_tts
+    from .werbench import clips_from_dir, clips_from_tts, guest_lines, print_bench, run_bench
+
+    settings = Settings.from_env()
+    stt = make_stt(settings)
+    if not stt.providers:
+        print("no STT provider configured: set UZ_STT_URL (own Whisper) or ELEVENLABS_API_KEY / AZURE_SPEECH_KEY "
+              "in .env")
+        return 1
+    langs = ("uz", "ru") if args.lang == "both" else (args.lang,)
+    if args.wav_dir:
+        clips = [c for c in clips_from_dir(Path(args.wav_dir)) if c.lang in langs]
+    else:
+        tts = make_tts(settings, cache_dir=str(Path(settings.db_path).parent / "tts_cache"))
+        if not tts.providers:
+            print("no TTS provider for synthetic clips: give --wav-dir with your own recordings, or configure TTS")
+            return 1
+        clips = clips_from_tts(tts, guest_lines(langs, per_reason=args.per_reason))
+    if args.limit:
+        clips = clips[: args.limit]
+    if not clips:
+        print("no clips (wav files need a matching .txt transcript; names start with uz_ or ru_)")
+        return 1
+    print(f"STT: {stt.names}")
+    print_bench(run_bench(stt, clips, snr_db=None if args.snr < 0 else args.snr, phone=not args.no_phone))
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
@@ -194,6 +264,33 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("bench", help="time configured TTS and STT providers on script lines")
     p.add_argument("--sample", default="uz", help="uz | ru | cyrl | nooffer")
     p.set_defaults(func=cmd_bench)
+
+    p = sub.add_parser("latency", help="reply latency p50/p95 from the demo log, or measure typed calls")
+    p.add_argument("--run", type=int, default=0, metavar="N", help="play N typed calls and time every reply")
+    p.add_argument("--sample", default="interview", help="interview | uz | ru | cyrl | nooffer (with --run)")
+    p.add_argument("--language", help="uz_latn | uz_cyrl | ru (with --run; default: the sample's)")
+    p.add_argument("--tts", default="configured", choices=("configured", "silent"),
+                   help="configured = CALL_TTS_PROVIDERS with the disk cache; silent = no voice provider")
+    p.add_argument("--no-llm", action="store_true", help="keywords only in the call (no Claude requests)")
+    p.add_argument("--log", help="latency log path (default: data/latency.jsonl)")
+    p.add_argument("--last", type=int, default=0, help="only the last N log rows")
+    p.set_defaults(func=cmd_latency)
+
+    p = sub.add_parser("simsuite", help="simulated guests with hidden truth cards: accuracy and safety gates")
+    p.add_argument("--limit", type=int, default=0, help="only the first N cases (default: all)")
+    p.add_argument("--claude", action="store_true",
+                   help="a Claude model plays each guest (needs `ant auth login` or ANTHROPIC_API_KEY; costs a little)")
+    p.add_argument("--model", default="claude-haiku-5-5", help="guest model with --claude")
+    p.set_defaults(func=cmd_simsuite)
+
+    p = sub.add_parser("werbench", help="guest speech through a phone line + noise into STT: WER, reason kept")
+    p.add_argument("--wav-dir", help="your recordings: name.wav + name.txt, names starting uz_ or ru_")
+    p.add_argument("--lang", default="both", choices=("uz", "ru", "both"))
+    p.add_argument("--snr", type=float, default=15.0, help="noise level in dB below speech (negative: no noise)")
+    p.add_argument("--no-phone", action="store_true", help="skip the 8 kHz phone-line simulation")
+    p.add_argument("--per-reason", type=int, default=1, help="synthetic clips per reason and language")
+    p.add_argument("--limit", type=int, default=0)
+    p.set_defaults(func=cmd_werbench)
 
     args = parser.parse_args(argv)
     return args.func(args)

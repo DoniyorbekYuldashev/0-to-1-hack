@@ -125,6 +125,11 @@ def train(con=None, backtest_days: int = 28) -> ForecastModel:
     branches = sorted(hist["branch_id"].unique())
     fr = _training_frame(hist, branches)
     open_hours = _open_hours(con)
+    if fr.empty:
+        raise RuntimeError("not enough history to train the hourly forecast (needs more than 7 days of orders)")
+    # short real histories (e.g. a 35-day Delever sync): back-test on the last third instead of 28 days
+    span = (fr["ts"].max() - fr["ts"].min()).days
+    backtest_days = max(3, min(backtest_days, span // 3))
     cutoff = fr["ts"].max() - pd.Timedelta(days=backtest_days)
     tr, te = fr[fr.ts <= cutoff], fr[fr.ts > cutoff]
     m_bt = _fit(tr, branches)

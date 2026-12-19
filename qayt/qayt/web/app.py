@@ -270,6 +270,54 @@ async def quiet_run_api(body: dict = Body(default_factory=dict), x_owner_token: 
     return _json(await _run(work))
 
 
+# ---------------------------------------------------------------- real Delever data (local only, read-only)
+
+def _nan_free(x):
+    if isinstance(x, float) and x != x:
+        return None
+    if isinstance(x, dict):
+        return {k: _nan_free(v) for k, v in x.items()}
+    if isinstance(x, (list, tuple)):
+        return [_nan_free(v) for v in x]
+    return x
+
+
+@app.get("/delever")
+async def delever_page():
+    return FileResponse(STATIC / "delever.html")
+
+
+@app.get("/api/delever/overview")
+async def delever_overview():
+    from ..delever import patterns as P
+    from ..tools.delever_tools import delever_schema
+
+    def work():
+        st = P.status()
+        if not st.get("synced"):
+            return {"status": st}
+        d = P.load()
+        hourly = P.hourly_load(d)[["branch", "hour", "pct_of_peak", "per_hour"]].to_dict("records")
+        return {"status": st, "patterns": P.patterns(d), "segments": P.segments(d), "hourly": hourly,
+                "quiet": P.quiet_windows(d)[:10], "schema": delever_schema()}
+
+    return _json(_nan_free(json.loads(json.dumps(await _run(work), default=str))))
+
+
+@app.get("/api/delever/plan")
+async def delever_plan(budget: int = 2_000_000, goal: str = "best", commission: float | None = None,
+                       max_discount: float = 0.20):
+    from ..delever import offers
+
+    def work():
+        try:
+            return offers.plan(budget=budget, goal=goal, commission=commission, max_level=max_discount)
+        except (FileNotFoundError, ValueError) as e:
+            return {"error": str(e)}
+
+    return _json(_nan_free(json.loads(json.dumps(await _run(work), default=str))))
+
+
 # proof layer: /proof page ("Can we prove it at your size?" card, out-of-sample validation chart)
 from ..validation.web import router as _proof_router  # noqa: E402
 

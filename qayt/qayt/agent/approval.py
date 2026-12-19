@@ -82,9 +82,6 @@ def _execute(kind: str, payload: dict, by: str) -> dict:
         set_capacity_override(payload["branch_id"], payload.get("capacity"))
         return {"branch_id": payload["branch_id"], "capacity": payload.get("capacity")}
     if kind == "delever_write":
-        from ..adapters.delever_mcp import call_tool_sync, classify
-
-        if classify(payload["tool"]) != "write":
-            raise PermissionError(f"tool {payload['tool']} is not an allowed write tool")
-        return {"result": call_tool_sync(payload["tool"], payload.get("arguments", {}), allow_write=True)}
+        # owner's rule: Qayt never writes to or deletes from Delever, not even after approval
+        raise PermissionError("Delever is read-only for Qayt: write and delete tools are never called")
     raise ValueError(kind)

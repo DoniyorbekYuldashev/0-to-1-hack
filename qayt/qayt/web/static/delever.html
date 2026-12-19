@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Qayt — real Delever data</title>
+<style>
+.viz-root {
+  color-scheme: light;
+  --surface-0: #f6f6f4; --surface-1: #ffffff; --surface-2: #efefef;
+  --text-primary: #191919; --text-secondary: #666666; --grid: #e6e6e6;
+  --series-1: #257de0; --series-2: #f47230; --neutral: #a3a3a3;
+  --good: #0a7d24; --bad: #c8312f;
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) .viz-root {
+    color-scheme: dark;
+    --surface-0: #111111; --surface-1: #191919; --surface-2: #262626;
+    --text-primary: #efefef; --text-secondary: #9c9c9c; --grid: #2e2e2e;
+    --series-1: #338ced; --series-2: #e76624; --neutral: #6b6b6b;
+    --good: #3fbf5c; --bad: #eb6263;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+.viz-root { background: var(--surface-0); color: var(--text-primary); min-height: 100vh; padding: 20px 24px 48px; }
+header { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; margin-bottom: 16px; }
+header h1 { font-size: 22px; margin: 0; }
+header a { color: var(--series-1); text-decoration: none; font-size: 13px; }
+.badge { font-size: 12px; padding: 2px 8px; border-radius: 99px; background: var(--surface-2); color: var(--text-secondary); }
+.badge.fx { background: #fff1e8; color: #a0450f; }
+.card { background: var(--surface-1); border-radius: 12px; padding: 14px 16px; margin-bottom: 12px; }
+.card h2 { font-size: 15px; margin: 0 0 2px; }
+.desc { color: var(--text-secondary); font-size: 13px; margin: 0 0 10px; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin: 10px 0; }
+.tile { background: var(--surface-2); border-radius: 10px; padding: 10px 12px; }
+.tile .label { color: var(--text-secondary); font-size: 12.5px; }
+.tile .value { font-size: 22px; font-weight: 600; margin-top: 2px; font-variant-numeric: tabular-nums; }
+.tile .note { color: var(--text-secondary); font-size: 12px; }
+.good { color: var(--good); } .bad { color: var(--bad); }
+.pat { border-top: 1px solid var(--grid); padding: 9px 0; }
+.pat:first-of-type { border-top: 0; }
+.pat b { display: block; font-size: 14px; }
+.pat .act { color: var(--text-secondary); font-size: 12.5px; }
+table { border-collapse: collapse; width: 100%; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 5px 6px; border-bottom: 1px solid var(--grid); vertical-align: top; }
+th { color: var(--text-secondary); font-weight: 500; }
+td.num, th.num { text-align: right; }
+.heat td { text-align: center; padding: 3px 0; font-size: 11px; min-width: 26px; border-bottom: 0; }
+.heat td.bn { text-align: left; padding-right: 8px; white-space: nowrap; }
+.controls { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; font-size: 13px; margin: 6px 0 4px; }
+input, select, button { font: inherit; padding: 5px 8px; border-radius: 8px; border: 1px solid var(--grid);
+  background: var(--surface-1); color: var(--text-primary); }
+button { background: var(--series-1); color: #fff; border: 0; cursor: pointer; padding: 6px 14px; }
+.range { height: 10px; background: var(--surface-2); border-radius: 6px; position: relative; margin: 8px 0 2px; }
+.range i { position: absolute; top: 0; bottom: 0; background: var(--series-1); opacity: .35; border-radius: 6px; }
+.range b { position: absolute; top: -3px; width: 3px; height: 16px; background: var(--series-1); }
+.range .zero { position: absolute; top: -4px; width: 1px; height: 18px; background: var(--text-secondary); }
+.muted { color: var(--text-secondary); font-size: 12.5px; }
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 900px) { .cols { grid-template-columns: 1fr; } }
+code { font-size: 12px; }
+</style>
+</head>
+<body>
+<div class="viz-root">
+<header>
+  <h1>Qayt on Delever</h1>
+  <span id="who" class="badge">loading…</span>
+  <span class="badge">read-only · no personal data stored</span>
+  <a href="/">Dashboard</a> <a href="/quiet">Quiet hours</a> <a href="/proof">Proof</a>
+</header>
+
+<div id="nosync" class="card" style="display:none">
+  <h2>No Delever data yet</h2>
+  <p class="desc">On this computer: <code>uv run qayt delever-login</code> (browser sign-in), then
+  <code>uv run qayt delever-sync</code>. Demo without sign-in: <code>uv run qayt delever-sync --fixture</code>.</p>
+</div>
+
+<div id="main" style="display:none">
+<div class="card">
+  <h2>What Qayt read</h2>
+  <p class="desc" id="period"></p>
+  <div class="tiles" id="stat"></div>
+  <details><summary class="muted">Delever structure learned (tools, fields, personal data dropped at sync)</summary>
+    <table id="schema"></table></details>
+</div>
+
+<div class="cols">
+  <div class="card">
+    <h2>Patterns found</h2>
+    <p class="desc">From this restaurant's own orders, not a template.</p>
+    <div id="pats"></div>
+  </div>
+  <div class="card">
+    <h2>Load by hour (share of each branch's peak)</h2>
+    <p class="desc">Darker = busier. Light daytime cells are the quiet windows the offers fill.</p>
+    <div style="overflow-x:auto"><table class="heat" id="heat"></table></div>
+    <h2 style="margin-top:12px">Guests</h2>
+    <table id="segs"></table>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Personal offers within a budget</h2>
+  <p class="desc">Per guest: reminder or 10/15/20% on their usual dish, only if it pays. Nothing is sent from here.</p>
+  <div class="controls">
+    Budget <input id="budget" type="number" value="2000000" step="100000" style="width:130px"> so'm
+    Goal <select id="goal"><option value="best">best per guest</option><option value="winback">win back drifting</option>
+      <option value="frequency">regulars more often</option><option value="quiet_hours">fill quiet hours</option>
+      <option value="direct">move to own channel</option></select>
+    Aggregator commission <input id="comm" type="number" value="0.20" step="0.01" min="0" max="0.5" style="width:70px">
+    Max discount <select id="maxd"><option value="0.2">20%</option><option value="0.15">15%</option>
+      <option value="0.1">10%</option><option value="0">reminders only</option></select>
+    <button id="go">Plan</button> <span id="busy" class="muted"></span>
+  </div>
+  <div id="planout"></div>
+</div>
+</div>
+</div>
+<script>
+const $ = s => document.querySelector(s);
+const fmt = v => v == null ? '—' : Math.round(v).toLocaleString('ru-RU').replace(/,/g, ' ');
+const mln = v => v == null ? '—' : (Math.abs(v) >= 1e6 ? (v / 1e6).toFixed(2).replace('.', ',') + ' mln' : fmt(v));
+const pct = v => v == null ? '—' : Math.round(v * 100) + '%';
+const esc = s => String(s ?? '').replace(/[&<>]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;'}[c]));
+const tile = (l, v, n, cls) => `<div class="tile"><div class="label">${l}</div><div class="value ${cls || ''}">${v}</div>${n ? `<div class="note">${n}</div>` : ''}</div>`;
+
+async function overview() {
+  const r = await fetch('/api/delever/overview').then(r => r.json());
+  if (!r.status || !r.status.synced) { $('#nosync').style.display = ''; $('#who').textContent = 'not synced'; return; }
+  $('#main').style.display = '';
+  const s = r.status;
+  $('#who').textContent = s.restaurant + (s.fixture ? ' · fixture (fake data)' : '');
+  if (s.fixture) $('#who').classList.add('fx');
+  $('#period').textContent = `${r.patterns.period} · synced ${s.synced_at} · ${s.read_calls} read calls`;
+  $('#stat').innerHTML = tile('Orders read', fmt(s.orders)) + tile('Real guests', fmt(r.patterns.guests), `${fmt(s.pseudo_guests)} shared aggregator accounts excluded`)
+    + tile('Active branches', s.branches_active) + tile('Reachable in own channels', fmt(r.segments.flags.reachable_own_channel), 'Telegram bot or app');
+  $('#schema').innerHTML = '<tr><th>tool</th><th>grain</th><th>fields</th><th>dropped (personal)</th></tr>' +
+    Object.entries(r.schema.tools).map(([k, v]) => `<tr><td><code>${k}</code></td><td>${esc(v.grain)}</td><td>${v.fields.length}</td><td>${esc((v.pii_dropped || []).join(', '))}</td></tr>`).join('');
+  $('#pats').innerHTML = r.patterns.patterns.map(p => `<div class="pat"><b>${esc(p.title)}</b>${esc(p.finding)}<div class="act">→ ${esc(p.action)}</div></div>`).join('');
+  const hours = [...Array(24).keys()].filter(h => r.hourly.some(x => x.hour === h));
+  const byB = {};
+  r.hourly.forEach(x => { (byB[x.branch] = byB[x.branch] || {})[x.hour] = x.pct_of_peak; });
+  $('#heat').innerHTML = '<tr><td class="bn"></td>' + hours.map(h => `<td class="muted">${h}</td>`).join('') + '</tr>' +
+    Object.entries(byB).sort().map(([b, m]) => `<tr><td class="bn">${esc(b)}</td>` + hours.map(h => {
+      const v = m[h] || 0; return `<td title="${pct(v)}" style="background:rgba(37,125,224,${(0.08 + 0.92 * v).toFixed(2)});color:${v > .55 ? '#fff' : 'inherit'}">${v ? Math.round(v * 100) : ''}</td>`;
+    }).join('') + '</tr>').join('');
+  $('#segs').innerHTML = '<tr><th>segment</th><th class="num">guests</th><th class="num">avg check</th><th class="num">reachable</th></tr>' +
+    r.segments.segments.map(x => `<tr><td>${x.segment}</td><td class="num">${fmt(x.guests)}</td><td class="num">${fmt(x.avg_check)}</td><td class="num">${fmt(x.reachable)}</td></tr>`).join('') +
+    `<tr><td colspan="4" class="muted">discount hunters ${fmt(r.segments.flags.discount_hunters)} · full-price regulars ${fmt(r.segments.flags.full_price_regulars)} · order both ways ${fmt(r.segments.flags.mixed_channel)} · aggregator-only ${fmt(r.segments.flags.aggregator_only)}</td></tr>`;
+}
+
+function rangeBar(lo, mid, hi) {
+  const min = Math.min(lo, 0), max = Math.max(hi, 0), w = (max - min) || 1, x = v => ((v - min) / w * 100).toFixed(1) + '%';
+  return `<div class="range"><i style="left:${x(lo)};width:calc(${x(hi)} - ${x(lo)})"></i><b style="left:${x(mid)}"></b><span class="zero" style="left:${x(0)}"></span></div>`;
+}
+
+async function plan() {
+  $('#busy').textContent = 'planning…';
+  const q = new URLSearchParams({budget: $('#budget').value, goal: $('#goal').value, commission: $('#comm').value, max_discount: $('#maxd').value});
+  const p = await fetch('/api/delever/plan?' + q).then(r => r.json());
+  $('#busy').textContent = '';
+  if (p.error) { $('#planout').innerHTML = `<p class="bad">${esc(p.error)}</p>`; return; }
+  const f = p.forecast, n = p.vs_send_everyone_15pct, bm = p.base_model;
+  $('#planout').innerHTML =
+    `<div class="tiles">` +
+    tile('Guests who get an offer', fmt(p.treated), `of ${fmt(p.guests_considered)} reachable · ${fmt(p.local_control)} kept as control`) +
+    tile('Extra orders (7 days)', `+${f.extra_orders}`, `range ${f.extra_orders_p10} … ${f.extra_orders_p90}`) +
+    tile('Net payback', `${mln(f.net_expected)}`, `range ${mln(f.net_p10)} … ${mln(f.net_p90)} so'm`, f.net_expected >= 0 ? 'good' : 'bad') +
+    tile('Chance it pays off', pct(f.chance_pays_off), esc(f.break_even_text)) +
+    tile('Budget used', `${mln(f.spend_expected)}`, `of ${mln(p.budget)}: the rest would lose money`) +
+    `</div>${rangeBar(f.net_p10, f.net_expected, f.net_p90)}<div class="muted">net payback range (10th–90th percentile); line = zero</div>` +
+    `<p style="margin:10px 0 4px"><b>Same budget, 15% to everyone reachable:</b> net ${mln(n.net_expected)} so'm (range ${mln(n.net_p10)} … ${mln(n.net_p90)}), chance it pays off ${pct(n.chance_pays_off)}, discounts ${mln(n.spend_expected)}.</p>` +
+    `<p class="muted">"Orders anyway" model: trained on this restaurant's earlier weeks, tested on the week of ${bm.test_week_start || '—'} it never saw: AUC ${bm.auc ?? '—'}, predicted ${pct(bm.predicted_rate)} vs actual ${pct(bm.actual_rate)}; top 20% of guests caught ${pct(bm.top20_capture)} of next-week orderers. Offer effect = prior from public randomized tests until the local control group measures it. ${esc(p.measurement)}</p>` +
+    `<h2 style="margin-top:10px">By offer</h2><table><tr><th>goal</th><th>offer</th><th class="num">guests</th><th class="num">chance anyway</th><th class="num">+chance from offer</th><th class="num">exp. discount</th><th class="num">exp. net</th></tr>` +
+    p.by_offer.map(x => `<tr><td>${x.goal}</td><td>${x.level ? Math.round(x.level * 100) + '% on usual dish' : 'reminder'}</td><td class="num">${fmt(x.guests)}</td><td class="num">${pct(x.avg_p0)}</td><td class="num">+${(x.avg_uplift * 100).toFixed(1)} pp</td><td class="num">${fmt(x.exp_spend)}</td><td class="num">${fmt(x.exp_gain)}</td></tr>`).join('') + '</table>' +
+    `<h2 style="margin-top:10px">Top offers (guests are hashes)</h2><table><tr><th>guest</th><th>segment</th><th>offer</th><th>dish</th><th class="num">anyway</th><th class="num">+offer</th><th class="num">exp. net</th><th>why</th></tr>` +
+    p.top_offers.map(x => `<tr><td><code>${x.guest_ref.slice(0, 12)}</code></td><td>${x.segment}</td><td>${x.goal}${x.level ? ' · ' + Math.round(x.level * 100) + '%' : ' · reminder'}${x.window ? ' · ' + x.window + 'h' : ''}</td><td>${esc(x.product || '—')}</td><td class="num">${pct(x.p0)}</td><td class="num">+${(x.uplift * 100).toFixed(1)} pp</td><td class="num">${fmt(x.exp_gain)}</td><td class="muted">${esc(x.why)}</td></tr>`).join('') + '</table>' +
+    `<details style="margin-top:8px"><summary class="muted">Assumptions</summary><pre class="muted" style="white-space:pre-wrap">${esc(JSON.stringify(p.assumptions, null, 1))}</pre></details>`;
+}
+$('#go').onclick = plan;
+overview().then(() => { if ($('#main').style.display === '') plan(); });
+</script>
+</body>
+</html>

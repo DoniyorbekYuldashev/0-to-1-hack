@@ -1,0 +1,104 @@
+{
+  "_about": "Delever data structure as read through mcp.delever.uz (read-only tools only), 2026-12-19. Field names and types only: no customer values. pii=true fields are dropped in memory during sync and never stored.",
+  "_conventions": {
+    "money": "integer UZS",
+    "dates": "search_orders/get_branch_orders_with_products: 'YYYY-MM-DD HH:MM:SS' Asia/Tashkent; get_order_report: 'DD.MM.YYYY HH:MM:SS'",
+    "day_boundary": "a date without time means 05:00 Tashkent (business day 05:00 -> 05:00)",
+    "discounts": "discount_price values are negative (amount taken off)",
+    "paging": "page is 1-based; search_* max 100, get_branch_orders_with_products max 50 (has_more flag)"
+  },
+  "statuses": {
+    "e665273d-5415-4243-a329-aee410e39465": "finished",
+    "b5d1aa93-bccd-40bb-ae29-ea5a85a2b1d1": "cancelled"
+  },
+  "tools": {
+    "get_restaurant": {
+      "grain": "one tenant",
+      "fields": {"id": "uuid", "name": "str", "crm": "str", "work_hour_start": "HH:MM", "work_hour_end": "HH:MM",
+                 "max_delivery_time": "int min", "vat_percent": "int", "country.currency": "str", "rating": "float",
+                 "rating_count": "int", "auto_acceptance_sources": "uuid[]"},
+      "skip": ["phone", "tin", "referral_code", "call_center_tg"]
+    },
+    "get_branches": {
+      "grain": "branch",
+      "fields": {"id": "uuid", "name": "str", "location.lat": "float", "location.long": "float",
+                 "open_time": "HH:MM", "close_time": "HH:MM", "work_hour_start": "HH:MM", "work_hour_end": "HH:MM",
+                 "delivery_time": "int min", "orders_limit": "int", "menu_id": "uuid", "order_type_ids": "uuid[]",
+                 "is_active": "bool", "is_work": "bool", "seats_count": "int?", "has_parking": "bool?"},
+      "skip": ["phones", "tg_chat_id", "iiko_id", "iiko_terminal_id", "iiko_hall_terminal_id"]
+    },
+    "get_sources": {
+      "grain": "order source",
+      "fields": {"source_id": "uuid", "name": "str", "names": "{uz,ru,en}", "aggregator": "slug",
+                 "type": "ios|android|bot|website|admin_panel|kiosk|hall|kassa|aggregator", "active": "bool"}
+    },
+    "get_order_types": {
+      "grain": "order type",
+      "fields": {"order_type_id": "uuid", "name": "str", "type": "delivery|self-pickup|hall|external|aggregator",
+                 "external_type": "str?", "active": "bool"}
+    },
+    "get_payment_types": {
+      "grain": "payment type",
+      "fields": {"payment_type_id": "uuid", "name": "str", "type": "cash|card|online", "integration": "str?",
+                 "active": "bool"},
+      "note": "aggregator payouts appear as payment types named after the aggregator (type cash)"
+    },
+    "search_orders": {
+      "grain": "order header", "page_max": 100, "filters": ["from", "to", "status", "branch_id"],
+      "fields": {"order_id": "uuid", "external_order_id": "int", "status_id": "uuid", "branch_id": "uuid",
+                 "client_id": "uuid", "order_amount": "int", "delivery_price": "int", "delivery_distance_km": "float?",
+                 "paid": "bool", "source": "aggregator|bot|app|website|admin_panel|...",
+                 "aggregator_order_id": "str?", "created_at": "datetime", "courier_id": "uuid?"},
+      "pii": ["client_name", "client_phone_number", "to_address"]
+    },
+    "get_branch_orders_with_products": {
+      "grain": "order with lines", "page_max": 50, "filters": ["branch_id (required)", "from", "to", "status"],
+      "fields": {"order_id": "uuid", "status_id": "uuid", "created_at": "datetime",
+                 "delivery_type": "aggregator|delivery|self-pickup|hall", "client_id": "uuid",
+                 "payment_type": "str (name)", "paid": "bool", "order_amount": "int", "delivery_price": "int",
+                 "discount_price": "int (<=0, whole order)",
+                 "products[].product_id": "uuid", "products[].name": "str", "products[].quantity": "int",
+                 "products[].price": "int (unit)", "products[].total_amount": "int",
+                 "products[].discount_price": "int (<=0)", "products[].discounts[]": "{discount_id, name, price}",
+                 "products[].modifiers[]": "{modifier_id, name, quantity, price, total_price}"},
+      "pii": ["client_name", "client_phone_number", "to_address", "comment"]
+    },
+    "get_order_report": {
+      "grain": "finished/cancelled order with timings", "page_max": 100,
+      "filters": ["from", "to", "branch_ids", "customer_id", "order_type_id", "payment_type_id", "source",
+                  "utm_source", "utm_campaign", "range_time_from", "range_time_to"],
+      "fields": {"id": "uuid (order)", "delivery_type": "str (ru label)", "pre_order": "yes|no", "source": "str",
+                 "payment_type": "str", "order_amount": "int", "discounts": "str (discount names)",
+                 "discount_price": "int?", "created_at": "DD.MM.YYYY HH:MM:SS",
+                 "vendor_accepted_time_amount": "HH:MM:SS", "vendor_ready_time_amount": "HH:MM:SS (kitchen time)",
+                 "courier_delivered_time_amount": "HH:MM:SS", "total_time": "HH:MM:SS", "status": "str (ru label)"},
+      "pii": ["client_name", "client_phone", "courier_name", "order_comment"],
+      "note": "customer_id filter returns one guest's whole order history"
+    },
+    "search_clients": {
+      "grain": "customer", "page_max": 100, "filters": ["search", "phone"],
+      "fields": {"client_id": "uuid", "created_at": "datetime", "registration_source.value": "bot|android|ios|website|yandex-eats|..."},
+      "pii": ["name", "phone"]
+    },
+    "get_main_report": {
+      "grain": "business day (last row = period total)",
+      "fields": {"date": "DD.MM.YYYY", "total_price": "int", "product_price": "int", "order_count": "int",
+                 "canceled_orders": "int", "order_types": "{label: {count, total_price}}"}
+    },
+    "get_branch_report": {
+      "grain": "branch x period",
+      "fields": {"branch_id": "uuid", "admin_panel_orders_count": "int?", "bot_orders_count": "int?",
+                 "app_orders_count": "int?", "website_orders_count": "int?", "hall_orders_count": "int?",
+                 "*_average_sum": "float", "total_orders_count": "int", "total_orders_sum": "int",
+                 "total_orders_average": "float", "<payment_type_id>": "int (sum by payment type)"}
+    },
+    "get_menu": {"grain": "menu", "fields": {"id": "uuid", "name": "str", "created_at": "str"}},
+    "get_menu_products": {
+      "grain": "product in one menu", "page_max": 100, "filters": ["menu_id (required)", "status", "search", "category_id"],
+      "fields": {"product_id": "uuid", "title": "{uz,ru,en}", "price": "int", "hall_price": "int", "base_price": "int",
+                 "aggregators": "{source_id: price}", "is_active": "bool (false = on stop list now)",
+                 "off_always": "bool", "type": "simple|combo|modifier|...", "weekdays": "int[]",
+                 "available_from_time": "HH:MM?", "available_to_time": "HH:MM?", "stock": "int"}
+    }
+  }
+}

@@ -7,8 +7,10 @@ Morning checklist (once the key is in .env):
   3. `uv run qayt delever-sync`      -> pulls branches, menu, orders, customers into var/qayt_delever.duckdb
   4. `QAYT_SOURCE=delever uv run qayt brief` (or set QAYT_SOURCE=delever in .env)
 
-Safety: read tools are free; write tools only run through the owner's approval gate;
-anything that deletes/removes is blocked outright. The key is never printed or logged.
+Safety (owner's rule): read-only. Only the exact tool names in qayt/delever/guard.py READ_ALLOW can be called;
+every write or delete tool is refused in code, with or without approval. The key/token is never printed or logged.
+Auth: DELEVER_MCP_KEY (Bearer) if set, otherwise the OAuth sign-in from `uv run qayt delever-login`.
+The real-data pipeline lives in qayt/delever/ (sync, patterns, offers); this module keeps discovery.
 """
 from __future__ import annotations
 
@@ -52,11 +54,8 @@ def _url() -> str:
     return env("DELEVER_MCP_URL", "https://mcp.delever.uz/mcp")
 
 
-def _key() -> str:
-    k = env("DELEVER_MCP_KEY")
-    if not k:
-        raise RuntimeError("DELEVER_MCP_KEY is not set: add it to qayt/.env (the server answers 401 without it)")
-    return k
+def _key() -> str | None:
+    return env("DELEVER_MCP_KEY")
 
 
 async def _with_client(fn):
@@ -64,7 +63,11 @@ async def _with_client(fn):
     from mcp.client.streamable_http import streamable_http_client
     from mcp.shared._httpx_utils import create_mcp_http_client
 
-    http = create_mcp_http_client(headers={"Authorization": f"Bearer {_key()}"})
+    if _key():
+        http = create_mcp_http_client(headers={"Authorization": f"Bearer {_key()}"})
+    else:
+        from ..delever.auth import provider
+        http = create_mcp_http_client(auth=provider(_url(), interactive=False))
     async with http:
         async with Client(streamable_http_client(_url(), http_client=http)) as client:
             return await fn(client)
@@ -107,6 +110,9 @@ def discover_sync() -> dict:
 
 
 async def call_tool(name: str, arguments: dict | None = None, allow_write: bool = False) -> Any:
+    from ..delever import guard
+
+    guard.check(name)  # exact read allowlist; allow_write cannot override it
     kinds = {t["name"]: t["kind"] for t in _known_tools()}
     kind = kinds.get(name) or classify(name)
     # the owner may mark a misclassified tool as read in delever_mapping.json ("_read_overrides": [...]);

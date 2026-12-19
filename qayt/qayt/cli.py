@@ -39,7 +39,16 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--goal", default="sleeping")
 
     sub.add_parser("delever-discover", help="connect to Delever MCP, save tool schemas to qayt/data/delever_tools.json")
-    sub.add_parser("delever-sync", help="pull data from Delever MCP into the local DB")
+    sub.add_parser("delever-login", help="sign in to Delever MCP in the browser (OAuth); tokens stay in var/")
+    ds = sub.add_parser("delever-sync", help="pull real orders from Delever (read-only, no personal data) into var/")
+    ds.add_argument("--days", type=int, default=35)
+    ds.add_argument("--concurrency", type=int, default=4)
+    ds.add_argument("--fixture", action="store_true", help="use the built-in fake Delever (no sign-in)")
+    sub.add_parser("delever-patterns", help="print patterns found in the synced Delever data")
+    do = sub.add_parser("delever-offers", help="plan personal offers within a budget on the synced Delever data")
+    do.add_argument("--budget", type=int, default=2_000_000)
+    do.add_argument("--goal", default="best", choices=["best", "winback", "frequency", "quiet_hours", "direct"])
+    do.add_argument("--commission", type=float, default=None)
 
     a = sub.add_parser("ask", help="ask the agent a question (needs Claude credentials)")
     a.add_argument("question", nargs="+")
@@ -138,10 +147,33 @@ def main(argv: list[str] | None = None) -> int:
 
         print(json.dumps(discover_sync(), ensure_ascii=False, indent=1))
         return 0
-    if args.cmd == "delever-sync":
-        from .adapters.delever_mcp import DeleverSource
+    if args.cmd == "delever-login":
+        import asyncio
 
-        print(json.dumps(DeleverSource().load(), ensure_ascii=False, indent=1))
+        from .delever.client import whoami
+
+        print(json.dumps(asyncio.run(whoami(interactive=True)), ensure_ascii=False, indent=1))
+        return 0
+    if args.cmd == "delever-sync":
+        import asyncio
+
+        from .delever.sync import sync
+
+        out = asyncio.run(sync(days=args.days, fixture=args.fixture, concurrency=args.concurrency, progress=print))
+        print(json.dumps(out, ensure_ascii=False, indent=1, default=str))
+        return 0
+    if args.cmd == "delever-patterns":
+        from .delever.patterns import patterns
+
+        r = patterns()
+        print(f"{r['restaurant']}  {r['period']}  orders {r['orders']}  guests {r['guests']}")
+        for p in r["patterns"]:
+            print(f"- {p['title']}: {p['finding']}")
+        return 0
+    if args.cmd == "delever-offers":
+        from .delever.offers import plan
+
+        print(json.dumps(plan(args.budget, args.goal, args.commission), ensure_ascii=False, indent=1, default=str))
         return 0
     if args.cmd == "ask":
         from .agent.harness import ask_or_fallback

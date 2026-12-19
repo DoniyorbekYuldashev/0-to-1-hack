@@ -400,3 +400,5 @@ def campaign_review() -> dict:
 
 # proof layer: proof_at_your_size, model_validation, guest_rhythm (qayt/validation/tools.py)
 from ..validation import tools as _proof_tools  # noqa: E402,F401
+# real Delever data: delever_status, delever_patterns, delever_plan_offers, ... (qayt/tools/delever_tools.py)
+from . import delever_tools as _delever_tools  # noqa: E402,F401

@@ -165,6 +165,36 @@ days, so a guest who just got a win-back SMS gets no SMS offer.
 Before the pitch: `uv run qayt simulate` (if the data is older than today's code), then `uv run qayt quiet` and
 `uv run qayt winback` once, then `uv run qayt up`.
 
+## Real Delever data (read-only)
+
+Qayt connects to `mcp.delever.uz` with the owner's own sign-in and reads the restaurant's real orders. It never
+writes: only allowlisted `get_*` / `search_*` tools can be called (`qayt/delever/guard.py`). Names and phones are
+dropped in memory, and guests are salted hashes. Structure and mapping: `docs/delever-schema.md`.
+
+In the `qayt` folder, on the laptop (PowerShell):
+
+```powershell
+uv run qayt delever-login
+```
+
+```powershell
+uv run qayt delever-sync --days 35
+```
+
+Then open `http://127.0.0.1:8700/delever`, which works on the local dashboard only. The page shows:
+- what was read, and the Delever structure learned;
+- the patterns found: aggregator vs own channel, quiet hours per branch, drifting regulars, who needs a discount and
+  who does not, promo-day spikes, dishes sold together, stop-list conflicts;
+- personal offers within a budget, with each guest's chance to order anyway, the extra chance from the offer, the
+  plan's payoff range, the chance it pays off, break-even, control groups, and the "15% to everyone" comparison.
+
+What is measured and what is assumed:
+- The "orders anyway" model is trained on the restaurant's own earlier weeks and back-tested on the latest week.
+- The offer effect is a prior from public randomized tests until the local control group measures it.
+- Aggregator commission is an assumption, editable on the page.
+
+For a demo without signing in, run `uv run qayt delever-sync --fixture`, which uses fake people in the real data shape.
+
 ## What is simulated and what is real
 
 | Part | Status |
@@ -177,6 +207,7 @@ Before the pitch: `uv run qayt simulate` (if the data is older than today's code
 | Who orders after an offer, who returns after an SMS | **simulated** from hidden truth tables (`quiet/simtruth.py`, `winback/simtruth.py`); the measurement never reads them |
 | Planner's expected orders | planning assumptions (listed in each plan's `assumptions`), calibrated on the simulator |
 | Costs | dry-run "would-be" costs from the channel price config; never counted as spend |
+| Real Delever orders (patterns, guest rhythm, "orders anyway" model, offer plan) | **real**, read-only sync (`qayt delever-sync`); offer effect is a prior until a control group measures it |
 | Result matching on real data | by promo code from Delever orders: not built yet (the simulator draws outcomes) |
 | AI interview calls | removed. `outreach_call/` is kept but unused |
 

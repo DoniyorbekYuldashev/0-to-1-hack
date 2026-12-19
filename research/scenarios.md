@@ -496,7 +496,7 @@ This is background research, not legal advice. The primary texts were read on le
 
 **Chosen:** 1 Price switch, 2 Taste match, 3 Quiet here, active elsewhere, 12 Moved, not left, 16 The dish that vanished, 14 The big table, 21 Away, not gone.
 
-**Built in** `qayt/qayt/delever/network.py`. To run it, use `uv run qayt delever-sync --fixture network`. On the 8 GB laptop this takes about 3 minutes, including a demo plan and the simulated week, and peak memory is 1.8 GB. The old `--fixture` is unchanged.
+**Built in** `refill/refill/delever/network.py`. To run it, use `uv run refill delever-sync --fixture network`. On the 8 GB laptop this takes about 3 minutes, including a demo plan and the simulated week, and peak memory is 1.8 GB. The old `--fixture` is unchanged.
 
 **Size:**
 - Scale 1.0 is the demo: 420,713 orders and 1.10 million order lines in 90 days, plus 26,451 orders from a year ago, by 45,640 people. Planted groups are 4 times the base sizes in E4.

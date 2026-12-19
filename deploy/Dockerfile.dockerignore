@@ -8,7 +8,7 @@
 **/*.pyc
 **/.pytest_cache
 **/.ruff_cache
-qayt/var
+refill/var
 outreach_sms/data
 outreach_call/data
 site/var

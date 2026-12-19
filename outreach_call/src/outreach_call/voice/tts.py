@@ -61,7 +61,7 @@ class AzureTTS:
             "Ocp-Apim-Subscription-Key": key,
             "Content-Type": "application/ssml+xml",
             "X-Microsoft-OutputFormat": "riff-16khz-16bit-mono-pcm",
-            "User-Agent": "qayt-call",
+            "User-Agent": "refill-call",
         }
         self.voices = {"uz": voice_uz, "ru": voice_ru}
         self.client = httpx.Client(timeout=timeout)

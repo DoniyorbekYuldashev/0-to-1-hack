@@ -22,7 +22,7 @@ free-tts = ["edge-tts>=7.0"]
 local-stt = ["faster-whisper>=1.1"]
 
 [project.scripts]
-qayt-call = "outreach_call.cli:main"
+refill-call = "outreach_call.cli:main"
 
 [dependency-groups]
 dev = ["pytest>=8"]

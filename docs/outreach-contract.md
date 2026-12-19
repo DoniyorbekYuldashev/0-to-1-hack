@@ -12,7 +12,7 @@ optional request fields, the full reason list, opt-out events, and the dry-run c
 - **v1.2 (2026-12-19, win-back funnel)**: request `purpose` (`offer` | `interview`); `restaurant_name` is used by the
   call too; `simulate.now` (dry-run clock) and `simulate` interview keys; Result `purpose`, interview outcomes and an
   `insight` object; channels post finished results to Refill (`POST /internal/outreach_result`); price defaults aligned
-  (Refill's all-in call price is now `QAYT_CALL_PRICE_UZS_PER_MIN`, so it no longer shares a name with the call
+  (Refill's all-in call price is now `REFILL_CALL_PRICE_UZS_PER_MIN`, so it no longer shares a name with the call
   service's telephony-only `CALL_PRICE_UZS_PER_MIN`). Everything new is optional: v1.1 requests behave as before.
 - v1.1: resolver, `now` in `/check`, reasons, opt-out events, dry-run cost rule.
 
@@ -29,7 +29,7 @@ class Channel:
 
 Each channel also ships an HTTP wrapper (FastAPI) with the same operations:
 `POST /estimate`, `POST /check`, `POST /send`, `GET /status/{request_id}`, and `POST /events` (provider callbacks
-and opt-out events). Ports: qayt 8700, sms 8701, call 8702.
+and opt-out events). Ports: refill 8700, sms 8701, call 8702.
 
 - `POST /check` body: the request, plus optional `"now"` (ISO time) sent by Refill so every service judges quiet
   hours on the same clock. Without `now`, the service uses its own clock.
@@ -87,7 +87,7 @@ body {"restaurant_id": "...", "guest_ref": "..."}
 -> 200 {"phone": "+998..."}   or   404 (unknown guest)
 ```
 
-- Localhost only. If `QAYT_INTERNAL_TOKEN` is set, send it as header `X-Qayt-Token` (preferred) or `?token=`.
+- Localhost only. If `REFILL_INTERNAL_TOKEN` is set, send it as header `X-Refill-Token` (preferred) or `?token=`.
   Note: the query string shows up in uvicorn's access log.
 - Channels set it as `SMS_CONTACT_RESOLVER_URL` / the call equivalent.
 - In dry-run and tests, use a fake resolver with fake numbers (`+998 00 ...`, not a real operator code).
@@ -142,8 +142,8 @@ body: the Result + "guest_ref", "restaurant_id", "campaign_id"  (no transcript, 
 -> 200 {"ok": true, "stored": bool}
 ```
 
-Localhost only; same `QAYT_INTERNAL_TOKEN` rule as the resolver (header `X-Qayt-Token`). The call service posts
-interview results from the voice demo and live calls when `CALL_RESULT_WEBHOOK_URL` is set (`CALL_QAYT_TOKEN` for the
+Localhost only; same `REFILL_INTERNAL_TOKEN` rule as the resolver (header `X-Refill-Token`). The call service posts
+interview results from the voice demo and live calls when `CALL_RESULT_WEBHOOK_URL` is set (`CALL_REFILL_TOKEN` for the
 token). Simulated dry-run calls are read from the `/send` response instead.
 
 ### Reason list
@@ -178,7 +178,7 @@ returned guest per channel. Researched starting values (to confirm with real con
 | `SMS_PRICE_UZS_PER_SEGMENT` | 175 (Uzmobile may be 350) | Eskiz advertising price, see `outreach_sms/NOTES.md` |
 | `CALL_PRICE_UZS_PER_MIN` (call service, telephony only) | 250; about 225 via OnlinePBX, about 2,443 via Twilio | `outreach_call/NOTES.md` |
 | `CALL_AI_PRICE_UZS_PER_MIN` (call service) | 350 (STT + TTS + LLM) | `outreach_call/config.py` |
-| `QAYT_SMS_PRICE_UZS_PER_SEGMENT` / `QAYT_CALL_PRICE_UZS_PER_MIN` (Refill planning) | 175 / 600 all-in, `CALL_AVG_MIN` 1.5 | v1.2 alignment |
+| `REFILL_SMS_PRICE_UZS_PER_SEGMENT` / `REFILL_CALL_PRICE_UZS_PER_MIN` (Refill planning) | 175 / 600 all-in, `CALL_AVG_MIN` 1.5 | v1.2 alignment |
 
 Cyrillic SMS often take 2 segments; the SMS service's `/estimate` is the source of truth (Refill's win-back funnel
 calls `/estimate` per message and per call when the services run).

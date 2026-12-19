@@ -5,12 +5,12 @@ import httpx
 import pytest
 from fastapi.testclient import TestClient
 
-from qayt_site import demo_data
-from qayt_site.app import create_app, validate_pilot
-from qayt_site.config import Settings
-from qayt_site.proxy import rewrite_html, route
-from qayt_site.ratelimit import Limiter, Slots
-from qayt_site.store import Store
+from refill_site import demo_data
+from refill_site.app import create_app, validate_pilot
+from refill_site.config import Settings
+from refill_site.proxy import rewrite_html, route
+from refill_site.ratelimit import Limiter, Slots
+from refill_site.store import Store
 
 BROWSER = {"user-agent": "Mozilla/5.0 (Windows NT 10.0) Chrome/140 Safari/537.36"}
 PAGE_HTML = '<html><body><a href="/">x</a></body></html>'
@@ -64,12 +64,12 @@ def test_route_blocks_everything_off_the_list(path):
 
 def test_route_allows_read_only_pages():
     assert route("/dashboard").path == "/"
-    assert route("/winback").upstream == "qayt"
+    assert route("/winback").upstream == "refill"
     assert route("/quiet").path == "/quiet" and route("/quiet").page == "/quiet"
     assert route("/api/quiet").ttl > 0
     assert route("/api/winback/report").ttl > 0
     assert route("/proof").path == "/proof"
-    assert route("/proof/chart.svg").upstream == "qayt"
+    assert route("/proof/chart.svg").upstream == "refill"
 
 
 def test_gateway_is_read_only(make):

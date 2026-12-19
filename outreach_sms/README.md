@@ -15,7 +15,7 @@ uv sync
 Dry-run the sample batch. It prints each message with its segments and cost:
 
 ```powershell
-uv run qayt-sms dry-run samples/requests.json --now 2026-12-19T14:00:00+05:00
+uv run refill-sms dry-run samples/requests.json --now 2026-12-19T14:00:00+05:00
 ```
 
 `--now` simulates the clock. Without it the real time is used, so outside 09:00-18:00 messages are blocked
@@ -24,19 +24,19 @@ or queued.
 All templates in the three languages, with segments and cost:
 
 ```powershell
-uv run qayt-sms preview --restaurant "Demo Osh" --dish "Osh" --discount 15
+uv run refill-sms preview --restaurant "Demo Osh" --dish "Osh" --discount 15
 ```
 
 Texts to submit for provider moderation:
 
 ```powershell
-uv run qayt-sms templates
+uv run refill-sms templates
 ```
 
 HTTP service on `http://127.0.0.1:8701`:
 
 ```powershell
-uv run qayt-sms serve
+uv run refill-sms serve
 ```
 
 Tests:
@@ -67,7 +67,7 @@ ANDROID_SMS_PASSWORD=<password>
 5. Send. It asks for the number and for a `yes` before sending:
 
 ```powershell
-uv run qayt-sms send-test
+uv run refill-sms send-test
 ```
 
 Add `--language ru` or `--language uz_cyrl`, or `--text "..."` for your own text.

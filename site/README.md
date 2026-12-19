@@ -20,19 +20,19 @@ the call service were removed from the site in the Mindbox pivot (`outreach_call
 ## Run the whole thing locally
 
 ```powershell
-cd site; uv run qayt-site stack
+cd site; uv run refill-site stack
 ```
 
 Open http://localhost:8703/. The command starts its own isolated copy of everything (data in `site/var/stack/`,
 ports 8710-8711, all dry-run), generates simulator data and runs the quiet-hours and win-back campaigns once on
 first start, then serves the
-gateway. `Ctrl+C` stops everything. `--fresh` starts over with new data. It does not touch `qayt/var` or a Refill you
+gateway. `Ctrl+C` stops everything. `--fresh` starts over with new data. It does not touch `refill/var` or a Refill you
 already run on 8700.
 
 Only the gateway, against services you already run on 8700/8701:
 
 ```powershell
-cd site; uv run qayt-site serve
+cd site; uv run refill-site serve
 ```
 
 Settings: copy `.env.example` to `.env` (git-ignored). Set `SITE_ADMIN_TOKEN` to open http://localhost:8703/admin.

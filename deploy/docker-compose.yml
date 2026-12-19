@@ -4,18 +4,18 @@
 #   cd deploy && cp .env.example .env    (fill it in)
 #   docker compose up -d --build
 #
-# qayt, sms and site share ONE network namespace (network_mode: service:qayt), so they talk over
+# refill, sms and site share ONE network namespace (network_mode: service:refill), so they talk over
 # 127.0.0.1 exactly like on the laptop, and only the site gateway (0.0.0.0:8703) is reachable by Caddy.
 # Nothing but Caddy publishes a port. Settings under `environment:` override .env: dry-run cannot be turned off here.
-name: qayt
+name: refill
 
 # Forced in every app container, whatever .env says: nothing can be sent or dialed from this deploy.
 x-dry-run: &dry-run
-  QAYT_DRY_RUN: "1"
+  REFILL_DRY_RUN: "1"
   SMS_DRY_RUN: "true"
 
 x-app: &app
-  image: qayt-demo:${QAYT_IMAGE_TAG:-latest}
+  image: refill-demo:${REFILL_IMAGE_TAG:-latest}
   restart: unless-stopped
   init: true
   env_file: .env
@@ -24,18 +24,18 @@ x-app: &app
     options: {max-size: "10m", max-file: "3"}
 
 services:
-  qayt:
+  refill:
     <<: *app
     build:
       context: ..
       dockerfile: deploy/Dockerfile
-    command: ["/app/deploy/qayt-entrypoint.sh"]
+    command: ["/app/deploy/refill-entrypoint.sh"]
     environment:
       <<: *dry-run
-      QAYT_VAR_DIR: /data/qayt
-      QAYT_SMS_URL: http://127.0.0.1:8701
+      REFILL_VAR_DIR: /data/refill
+      REFILL_SMS_URL: http://127.0.0.1:8701
     volumes:
-      - qayt_var:/data/qayt
+      - refill_var:/data/refill
     healthcheck:
       test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8700/api/health"]
       interval: 30s
@@ -45,32 +45,32 @@ services:
 
   sms:
     <<: *app
-    network_mode: "service:qayt"
-    depends_on: [qayt]
-    command: ["/app/outreach_sms/.venv/bin/qayt-sms", "serve", "--host", "127.0.0.1", "--port", "8701"]
+    network_mode: "service:refill"
+    depends_on: [refill]
+    command: ["/app/outreach_sms/.venv/bin/refill-sms", "serve", "--host", "127.0.0.1", "--port", "8701"]
     environment:
       <<: *dry-run
       SMS_DB_PATH: /data/sms/sms.sqlite3
-      SMS_CONTACT_RESOLVER_URL: "http://127.0.0.1:8700/internal/resolve_contact?token=${QAYT_INTERNAL_TOKEN:-}"
+      SMS_CONTACT_RESOLVER_URL: "http://127.0.0.1:8700/internal/resolve_contact?token=${REFILL_INTERNAL_TOKEN:-}"
     volumes:
       - sms_data:/data/sms
 
   site:
     <<: *app
-    network_mode: "service:qayt"
-    depends_on: [qayt]
-    command: ["/app/site/.venv/bin/qayt-site", "serve", "--host", "0.0.0.0", "--port", "8703"]
+    network_mode: "service:refill"
+    depends_on: [refill]
+    command: ["/app/site/.venv/bin/refill-site", "serve", "--host", "0.0.0.0", "--port", "8703"]
     environment:
       <<: *dry-run
       SITE_PUBLIC_MODE: "1"
       SITE_TRUST_PROXY: "1"
-      SITE_QAYT_URL: http://127.0.0.1:8700
+      SITE_REFILL_URL: http://127.0.0.1:8700
       SITE_SMS_URL: http://127.0.0.1:8701
       SITE_DB: /data/site/site.sqlite3
-      SITE_CAMPAIGNS_DB: /data/qayt/campaigns.sqlite3
+      SITE_CAMPAIGNS_DB: /data/refill/campaigns.sqlite3
     volumes:
       - site_data:/data/site
-      - qayt_var:/data/qayt:ro
+      - refill_var:/data/refill:ro
     healthcheck:
       test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8703/healthz"]
       interval: 30s
@@ -87,7 +87,7 @@ services:
       - "443:443"
       - "443:443/udp"
     environment:
-      QAYT_DOMAIN: ${QAYT_DOMAIN:?set QAYT_DOMAIN in deploy/.env}
+      REFILL_DOMAIN: ${REFILL_DOMAIN:?set REFILL_DOMAIN in deploy/.env}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data
@@ -97,7 +97,7 @@ services:
       options: {max-size: "10m", max-file: "3"}
 
 volumes:
-  qayt_var:
+  refill_var:
   sms_data:
   site_data:
   caddy_data:

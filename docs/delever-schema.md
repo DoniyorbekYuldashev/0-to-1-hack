@@ -1,16 +1,16 @@
 # Delever data structure and how Refill uses it
 
 Read through `mcp.delever.uz` with **read-only tools only** on 2026-12-19. Machine-readable version:
-`qayt/qayt/data/delever_schema.json`. This page lists field names and types, never customer values.
+`refill/refill/data/delever_schema.json`. This page lists field names and types, never customer values.
 
 ## Rules in code
 
 | Rule | Where |
 |---|---|
-| Only exact allowlisted `get_*` / `search_*` tools can be called. Every write and delete tool (`update_*`, `upsert_*`, `create_*`, `delete_*`, `activate_product`, `deactivate_product`, password changes) is refused, even after owner approval. | `qayt/delever/guard.py`, `adapters/delever_mcp.py`, `agent/approval.py` |
+| Only exact allowlisted `get_*` / `search_*` tools can be called. Every write and delete tool (`update_*`, `upsert_*`, `create_*`, `delete_*`, `activate_product`, `deactivate_product`, password changes) is refused, even after owner approval. | `refill/delever/guard.py`, `adapters/delever_mcp.py`, `agent/approval.py` |
 | Reads that return secrets, staff or bulk personal data are never called: `get_tg_bot`, `get_bot_settings`, `get_kiosk(s)`, `get_website_settings*`, `search_shipper_users`, `get_courier_report`, `search_clients`, `get_client`. | `guard.NEVER_READ` |
-| Names, phones, addresses and order comments are dropped in memory during sync. Guests are stored as `dlv_` + salted HMAC of the Delever client id. Shared aggregator accounts (one client id behind many people, e.g. "UZUM Tezkor") are flagged `guest_pseudo` and excluded from guest analysis. | `qayt/delever/sync.py` |
-| Real data stays in `qayt/var/` (git-ignored) and on the local dashboard only (`/delever`). The public site does not proxy it. | `.gitignore`, `site/` proxy |
+| Names, phones, addresses and order comments are dropped in memory during sync. Guests are stored as `dlv_` + salted HMAC of the Delever client id. Shared aggregator accounts (one client id behind many people, e.g. "UZUM Tezkor") are flagged `guest_pseudo` and excluded from guest analysis. | `refill/delever/sync.py` |
+| Real data stays in `refill/var/` (git-ignored) and on the local dashboard only (`/delever`). The public site does not proxy it. | `.gitignore`, `site/` proxy |
 
 ## Tools used and what they give
 
@@ -53,26 +53,26 @@ Conventions:
 
 ## Run it
 
-On the laptop, in the `qayt` folder (PowerShell):
+On the laptop, in the `refill` folder (PowerShell):
 
 ```powershell
-uv run qayt delever-login
+uv run refill delever-login
 ```
 
 This opens Delever sign-in in the browser. You sign in yourself, and the tokens stay in `var/`.
 
 ```powershell
-uv run qayt delever-sync --days 60
+uv run refill delever-sync --days 60
 ```
 
 This makes about 110 read calls per synced day and takes about 15-25 minutes. 60 days give habits enough visits to have a rhythm.
 
 ```powershell
-uv run qayt delever-patterns
+uv run refill delever-patterns
 ```
 
 ```powershell
-uv run qayt delever-offers --budget 2000000
+uv run refill delever-offers --budget 2000000
 ```
 
-The dashboard page is `http://127.0.0.1:8700/delever`. For a demo without signing in, run `uv run qayt delever-sync --fixture`, which uses fake people and fake numbers in the real data shape.
+The dashboard page is `http://127.0.0.1:8700/delever`. For a demo without signing in, run `uv run refill delever-sync --fixture`, which uses fake people and fake numbers in the real data shape.

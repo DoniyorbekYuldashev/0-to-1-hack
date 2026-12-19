@@ -9,7 +9,7 @@ real effect, and sends a morning brief in Telegram with one-tap approval.
 
 | Folder | Owner session | What it is |
 |---|---|---|
-| `qayt/` | Refill core | Data model, simulator, analytics, agent harness, skills, Refill MCP server, Delever adapter, Telegram bot, dashboard, push/Telegram outreach channels |
+| `refill/` | Refill core | Data model, simulator, analytics, agent harness, skills, Refill MCP server, Delever adapter, Telegram bot, dashboard, push/Telegram outreach channels |
 | `outreach_sms/` | SMS outreach | SMS channel (Eskiz / PlayMobile), implements the outreach contract |
 | `outreach_call/` | AI call outreach | Outbound AI call channel (Uzbek/Russian voice), implements the outreach contract |
 | `docs/` | Coordinator session only | This file and `outreach-contract.md`. Others read, never edit; propose changes in your own folder's `NOTES.md` |
@@ -19,7 +19,7 @@ Each folder is its own Python project (`pyproject.toml`, managed with `uv`). The
 ## Data flow
 
 ```
-Delever MCP (https://mcp.delever.uz/mcp, Bearer API key) --data--> qayt adapter --> our data model (DuckDB)
+Delever MCP (https://mcp.delever.uz/mcp, Bearer API key) --data--> refill adapter --> our data model (DuckDB)
                                                                             |
                                     analytics (forecast, guests, uplift, budget, experiments)
                                                                             |

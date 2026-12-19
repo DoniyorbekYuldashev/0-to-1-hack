@@ -14,7 +14,7 @@ dependencies = [
 ]
 
 [project.scripts]
-qayt-sms = "outreach_sms.cli:main"
+refill-sms = "outreach_sms.cli:main"
 
 [dependency-groups]
 dev = ["pytest>=8"]

@@ -102,7 +102,7 @@ For real sends:
 3. `Copy-Item .env.example .env`, type the keys yourself.
 4. Set `SMS_PROVIDER`, `SMS_SENDER`, `SMS_PRICE_UZS_PER_SEGMENT`.
 5. Replace `SMS_OPT_OUT_CONTACT` with something a guest can really use.
-6. Submit templates for moderation: `uv run qayt-sms templates`.
+6. Submit templates for moderation: `uv run refill-sms templates`.
 7. Live contacts: Refill core serves the resolver, put its address in `SMS_CONTACT_RESOLVER_URL`.
 8. Delivery callbacks: a public HTTPS address in `SMS_PUBLIC_BASE_URL` (Eskiz) or give PlayMobile
    `https://…/events/<secret>`; set `SMS_CALLBACK_SECRET` **and** `SMS_API_KEY` before exposing the port.

@@ -300,7 +300,7 @@ class CallChannel:
         if self._webhook is None:
             from .webhook import ResultWebhook
 
-            self._webhook = ResultWebhook(self.settings.result_webhook_url, self.settings.qayt_token)
+            self._webhook = ResultWebhook(self.settings.result_webhook_url, self.settings.refill_token)
         return self._webhook
 
     def _extract_insight(self, row: Row, transcript: list[dict], *, simulated: bool) -> dict | None:

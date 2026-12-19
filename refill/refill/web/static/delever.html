@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Refill — real Delever data</title>
+<style>
+.viz-root {
+  color-scheme: light;
+  --surface-0: #f6f6f4; --surface-1: #ffffff; --surface-2: #efefef;
+  --text-primary: #191919; --text-secondary: #666666; --grid: #e6e6e6;
+  --series-1: #257de0; --series-2: #f47230; --neutral: #a3a3a3;
+  --good: #0a7d24; --bad: #c8312f;
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) .viz-root {
+    color-scheme: dark;
+    --surface-0: #111111; --surface-1: #191919; --surface-2: #262626;
+    --text-primary: #efefef; --text-secondary: #9c9c9c; --grid: #2e2e2e;
+    --series-1: #338ced; --series-2: #e76624; --neutral: #6b6b6b;
+    --good: #3fbf5c; --bad: #eb6263;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+.viz-root { background: var(--surface-0); color: var(--text-primary); min-height: 100vh; padding: 20px 24px 48px; }
+header { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; margin-bottom: 16px; }
+header h1 { font-size: 22px; margin: 0; }
+header a { color: var(--series-1); text-decoration: none; font-size: 13px; }
+.badge { font-size: 12px; padding: 2px 8px; border-radius: 99px; background: var(--surface-2); color: var(--text-secondary); }
+.badge.fx { background: #fff1e8; color: #a0450f; }
+.card { background: var(--surface-1); border-radius: 12px; padding: 14px 16px; margin-bottom: 12px; }
+.card h2 { font-size: 15px; margin: 0 0 2px; }
+.desc { color: var(--text-secondary); font-size: 13px; margin: 0 0 10px; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin: 10px 0; }
+.tile { background: var(--surface-2); border-radius: 10px; padding: 10px 12px; }
+.tile .label { color: var(--text-secondary); font-size: 12.5px; }
+.tile .value { font-size: 22px; font-weight: 600; margin-top: 2px; font-variant-numeric: tabular-nums; }
+.tile .note { color: var(--text-secondary); font-size: 12px; }
+.good { color: var(--good); } .bad { color: var(--bad); }
+.pat { border-top: 1px solid var(--grid); padding: 9px 0; }
+.pat:first-of-type { border-top: 0; }
+.pat b { display: block; font-size: 14px; }
+.pat .act { color: var(--text-secondary); font-size: 12.5px; }
+table { border-collapse: collapse; width: 100%; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 5px 6px; border-bottom: 1px solid var(--grid); vertical-align: top; }
+th { color: var(--text-secondary); font-weight: 500; }
+td.num, th.num { text-align: right; }
+.heat td { text-align: center; padding: 3px 0; font-size: 11px; min-width: 26px; border-bottom: 0; }
+.heat td.bn { text-align: left; padding-right: 8px; white-space: nowrap; }
+.controls { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; font-size: 13px; margin: 6px 0 4px; }
+input, select, button { font: inherit; padding: 5px 8px; border-radius: 8px; border: 1px solid var(--grid);
+  background: var(--surface-1); color: var(--text-primary); }
+button { background: var(--series-1); color: #fff; border: 0; cursor: pointer; padding: 6px 14px; }
+.range { height: 10px; background: var(--surface-2); border-radius: 6px; position: relative; margin: 8px 0 2px; }
+.range i { position: absolute; top: 0; bottom: 0; background: var(--series-1); opacity: .35; border-radius: 6px; }
+.range b { position: absolute; top: -3px; width: 3px; height: 16px; background: var(--series-1); }
+.range .zero { position: absolute; top: -4px; width: 1px; height: 18px; background: var(--text-secondary); }
+.muted { color: var(--text-secondary); font-size: 12.5px; }
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 900px) { .cols { grid-template-columns: 1fr; } }
+code { font-size: 12px; }
+.simbanner { background: #fff1e8; color: #7a3409; border-radius: 10px; padding: 8px 14px; margin-bottom: 14px; font-size: 13.5px; }
+@media (prefers-color-scheme: dark) { :root:where(:not([data-theme="light"])) .simbanner { background: #3a1f0e; color: #f3c3a1; } }
+.sc-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin: 4px 0 10px; }
+.sc-head h2 { font-size: 18px; margin: 0; }
+.qs { display: flex; gap: 6px; flex-wrap: wrap; }
+.q { font-size: 12px; padding: 2px 9px; border-radius: 99px; background: var(--surface-2); color: var(--text-secondary); }
+.scgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(440px, 1fr)); gap: 12px; }
+@media (max-width: 520px) { .scgrid { grid-template-columns: 1fr; } }
+.sc { background: var(--surface-1); border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; }
+.sc .top { display: flex; align-items: baseline; gap: 8px; }
+.sc .num { font-size: 12px; font-weight: 600; width: 22px; height: 22px; border-radius: 50%; display: inline-grid; place-items: center; background: var(--surface-2); flex: none; }
+.sc h3 { font-size: 15px; margin: 0; }
+.sc .top .q { margin-left: auto; }
+.hl { display: flex; gap: 28px; flex-wrap: wrap; }
+.hl div { display: flex; flex-direction: column; }
+.hl b { font-size: 26px; font-weight: 600; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.hl span { color: var(--text-secondary); font-size: 12.5px; }
+.why { font-size: 13px; }
+.tl { position: relative; }
+.tl svg { width: 100%; height: auto; display: block; overflow: visible; }
+.tl .lane { font-size: 12px; fill: var(--text-secondary); }
+.tl .ax { font-size: 11px; fill: var(--text-secondary); }
+.tl .ev { stroke: var(--text-secondary); stroke-dasharray: 2 3; stroke-width: 1; }
+.tl .evt { font-size: 11px; fill: var(--text-secondary); }
+.tl .band { fill: var(--surface-2); }
+.tl .base { stroke: var(--grid); stroke-width: 1; }
+.tip { position: absolute; pointer-events: none; background: var(--text-primary); color: var(--surface-1); font-size: 11.5px; padding: 4px 7px; border-radius: 6px; white-space: nowrap; transform: translate(-50%, -130%); display: none; z-index: 2; }
+.offer { background: var(--surface-2); border-radius: 10px; padding: 9px 11px; font-size: 13px; }
+.offer .msg { margin-top: 5px; font-size: 13px; }
+.offer .msg i { color: var(--text-secondary); font-style: normal; font-size: 12px; }
+.steps { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+.step { font-size: 11.5px; padding: 2px 8px; border-radius: 6px; background: var(--surface-1); }
+.res { font-size: 12.5px; }
+.bars { display: grid; grid-template-columns: 86px 1fr 44px; gap: 3px 8px; align-items: center; margin-top: 4px; }
+.bars .bar { height: 10px; border-radius: 0 4px 4px 0; }
+.bars .t { background: var(--series-1); } .bars .c { background: var(--neutral); }
+.bars .v { text-align: right; font-variant-numeric: tabular-nums; }
+.small { font-size: 12px; color: var(--text-secondary); }
+.legend { display: flex; gap: 14px; font-size: 12px; color: var(--text-secondary); align-items: center; }
+.legend i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; vertical-align: -1px; }
+</style>
+</head>
+<body>
+<div class="viz-root">
+<header>
+  <h1>Refill on Delever</h1>
+  <span id="who" class="badge">loading…</span>
+  <span class="badge">read-only · no personal data stored</span>
+  <a href="/">Dashboard</a> <a href="/quiet">Quiet hours</a> <a href="/proof">Proof</a>
+</header>
+
+<div id="nosync" class="card" style="display:none">
+  <h2>No Delever data yet</h2>
+  <p class="desc">On this computer: <code>uv run refill delever-login</code> (browser sign-in), then
+  <code>uv run refill delever-sync</code>. Demo without sign-in: <code>uv run refill delever-sync --fixture</code>.</p>
+</div>
+
+<div id="simbanner" class="simbanner" style="display:none"><b>Simulated network:</b> invented restaurants, guests and numbers.
+  Demo Burger and Chains B, C, D, E and F do not exist; the 7-day results come from invented response rates.</div>
+
+<div id="scen" style="display:none">
+  <div class="sc-head"><h2>Seven scenarios: why a guest went quiet, and what to send</h2>
+    <div class="legend"><span><i style="background:var(--series-1)"></i>order here</span><span><i style="background:var(--series-2)"></i>order elsewhere (not named)</span><span>large dot = big order</span></div></div>
+  <p class="desc" id="scdesc"></p>
+  <div class="card" style="padding:10px 14px"><table id="nettab"></table></div>
+  <div class="scgrid" id="scgrid"></div>
+</div>
+
+<div id="main" style="display:none">
+<div class="card">
+  <h2>What Refill read</h2>
+  <p class="desc" id="period"></p>
+  <div class="tiles" id="stat"></div>
+  <details><summary class="muted">Delever structure learned (tools, fields, personal data dropped at sync)</summary>
+    <table id="schema"></table></details>
+</div>
+
+<div class="cols">
+  <div class="card">
+    <h2>Patterns found</h2>
+    <p class="desc">From this restaurant's own orders, not a template.</p>
+    <div id="pats"></div>
+  </div>
+  <div class="card">
+    <h2>Load by hour (share of each branch's peak)</h2>
+    <p class="desc">Darker = busier. Light daytime cells are the quiet windows the offers fill.</p>
+    <div style="overflow-x:auto"><table class="heat" id="heat"></table></div>
+    <h2 style="margin-top:12px">Guests</h2>
+    <table id="segs"></table>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Personal offers within a budget</h2>
+  <p class="desc">Per guest: a reminder or 10/15/20% on their usual dish, or aimed at a habit they dropped (weekday lunch, a dish they always added, your own bot), only if it pays. Each offer gets a personal promo code and a message. Nothing is sent from here.</p>
+  <div class="controls">
+    Budget <input id="budget" type="number" value="2000000" step="100000" style="width:130px"> so'm
+    Goal <select id="goal"><option value="best">best per guest</option><option value="routine">bring back a dropped habit</option><option value="winback">win back drifting</option>
+      <option value="frequency">regulars more often</option><option value="quiet_hours">fill quiet hours</option>
+      <option value="direct">move to own channel</option>
+      <optgroup label="network scenarios (simulated)" id="scgoals" disabled><option value="scenarios">all seven scenarios</option>
+      <option value="price_switch">1 price switch</option><option value="taste_match">2 taste match</option>
+      <option value="network_gap">3 quiet here, active elsewhere</option><option value="moved">12 moved, not left</option>
+      <option value="dish_back">16 the dish that vanished</option><option value="big_table">14 the big table</option>
+      <option value="away">21 away, not gone</option></optgroup></select>
+    Aggregator commission <input id="comm" type="number" value="0.20" step="0.01" min="0" max="0.5" style="width:70px">
+    Max discount <select id="maxd"><option value="0.2">20%</option><option value="0.15">15%</option>
+      <option value="0.1">10%</option><option value="0">reminders only</option></select>
+    <button id="go">Plan</button> <span id="busy" class="muted"></span>
+  </div>
+  <div id="planout"></div>
+</div>
+</div>
+</div>
+<script>
+const $ = s => document.querySelector(s);
+const fmt = v => v == null ? '—' : Math.round(v).toLocaleString('ru-RU').replace(/,/g, ' ');
+const mln = v => v == null ? '—' : Math.abs(v) >= 1e9 ? (v / 1e9).toFixed(2).replace('.', ',') + ' mlrd'
+  : Math.abs(v) >= 1e8 ? fmt(Math.round(v / 1e6)) + ' mln'
+  : Math.abs(v) >= 1e6 ? (v / 1e6).toFixed(1).replace('.', ',') + ' mln' : fmt(v);
+const pct = v => v == null ? '—' : Math.round(v * 100) + '%';
+const esc = s => String(s ?? '').replace(/[&<>]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;'}[c]));
+const tile = (l, v, n, cls) => `<div class="tile"><div class="label">${l}</div><div class="value ${cls || ''}">${v}</div>${n ? `<div class="note">${n}</div>` : ''}</div>`;
+
+async function overview() {
+  const r = await fetch('/api/delever/overview').then(r => r.json());
+  if (!r.status || !r.status.synced) { $('#nosync').style.display = ''; $('#who').textContent = 'not synced'; return; }
+  $('#main').style.display = '';
+  const s = r.status;
+  $('#who').textContent = s.restaurant + (s.fixture ? ' · fixture (fake data)' : '');
+  if (s.fixture) $('#who').classList.add('fx');
+  $('#period').textContent = `${r.patterns.period} · synced ${s.synced_at} · ${s.read_calls} read calls`;
+  $('#stat').innerHTML = tile('Orders read', fmt(s.orders)) + tile('Real guests', fmt(r.patterns.guests), `${fmt(s.pseudo_guests)} shared aggregator accounts excluded`)
+    + tile('Active branches', s.branches_active) + tile('Reachable in own channels', fmt(r.segments.flags.reachable_own_channel), 'Telegram bot or app');
+  $('#schema').innerHTML = '<tr><th>tool</th><th>grain</th><th>fields</th><th>dropped (personal)</th></tr>' +
+    Object.entries(r.schema.tools).map(([k, v]) => `<tr><td><code>${k}</code></td><td>${esc(v.grain)}</td><td>${v.fields.length}</td><td>${esc((v.pii_dropped || []).join(', '))}</td></tr>`).join('');
+  $('#pats').innerHTML = r.patterns.patterns.map(p => `<div class="pat"><b>${esc(p.title)}</b>${esc(p.finding)}<div class="act">→ ${esc(p.action)}</div></div>`).join('');
+  const hours = [...Array(24).keys()].filter(h => r.hourly.some(x => x.hour === h));
+  const byB = {};
+  r.hourly.forEach(x => { (byB[x.branch] = byB[x.branch] || {})[x.hour] = x.pct_of_peak; });
+  $('#heat').innerHTML = '<tr><td class="bn"></td>' + hours.map(h => `<td class="muted">${h}</td>`).join('') + '</tr>' +
+    Object.entries(byB).sort().map(([b, m]) => `<tr><td class="bn">${esc(b)}</td>` + hours.map(h => {
+      const v = m[h] || 0; return `<td title="${pct(v)}" style="background:rgba(37,125,224,${(0.08 + 0.92 * v).toFixed(2)});color:${v > .55 ? '#fff' : 'inherit'}">${v ? Math.round(v * 100) : ''}</td>`;
+    }).join('') + '</tr>').join('');
+  $('#segs').innerHTML = '<tr><th>segment</th><th class="num">guests</th><th class="num">avg check</th><th class="num">reachable</th></tr>' +
+    r.segments.segments.map(x => `<tr><td>${x.segment}</td><td class="num">${fmt(x.guests)}</td><td class="num">${fmt(x.avg_check)}</td><td class="num">${fmt(x.reachable)}</td></tr>`).join('') +
+    `<tr><td colspan="4" class="muted">discount hunters ${fmt(r.segments.flags.discount_hunters)} · full-price regulars ${fmt(r.segments.flags.full_price_regulars)} · order both ways ${fmt(r.segments.flags.mixed_channel)} · aggregator-only ${fmt(r.segments.flags.aggregator_only)}</td></tr>`;
+}
+
+function rangeBar(lo, mid, hi) {
+  const min = Math.min(lo, 0), max = Math.max(hi, 0), w = (max - min) || 1, x = v => ((v - min) / w * 100).toFixed(1) + '%';
+  return `<div class="range"><i style="left:${x(lo)};width:calc(${x(hi)} - ${x(lo)})"></i><b style="left:${x(mid)}"></b><span class="zero" style="left:${x(0)}"></span></div>`;
+}
+
+// ---------------------------------------------------------------- seven scenarios
+const Q = {'Did he go to a rival?': 'went to a rival?', 'Did his life change?': 'life changed?', 'Did the restaurant change something?': 'we changed something?'};
+const DAY = 864e5;
+const d0 = s => new Date(String(s).slice(0, 10) + 'T00:00:00');
+const dshort = t => t.toLocaleDateString('en-GB', {day: 'numeric', month: 'short'});
+
+function strip(rows, ex, card) {
+  // one SVG: a lane for "here" and one for "elsewhere" per row; rows = [{label, from, to, dots, bands, events}]
+  const W = 520, L = 70, R = 8, laneH = 18, rowH = 2 * laneH + 30;
+  const H = rows.length * rowH + 4;
+  let g = '';
+  rows.forEach((row, k) => {
+    const y0 = k * rowH + 14, span = row.to - row.from, X = t => L + (W - L - R) * (t - row.from) / span;
+    g += `<text class="lane" x="0" y="${y0 - 4}" style="font-weight:600">${esc(row.label)}</text>`;
+    (row.bands || []).forEach(b => { g += `<rect class="band" x="${X(b.from)}" y="${y0}" width="${Math.max(2, X(b.to) - X(b.from))}" height="${2 * laneH}" rx="3"/>` +
+      `<text class="evt" x="${(X(b.from) + X(b.to)) / 2}" y="${y0 + 2 * laneH + 11}" text-anchor="middle">${esc(b.label)}</text>`; });
+    ['here', 'elsewhere'].forEach((w, i) => {
+      const y = y0 + laneH * i + laneH / 2;
+      g += `<text class="lane" x="0" y="${y + 4}">${w}</text><line class="base" x1="${L}" x2="${W - R}" y1="${y}" y2="${y}"/>`;
+    });
+    (row.events || []).forEach(e => { const x = X(e.t); g += `<line class="ev" x1="${x}" x2="${x}" y1="${y0 - 2}" y2="${y0 + 2 * laneH + 2}"/>` +
+      (e.label ? `<text class="evt" x="${Math.min(x + 3, W - R)}" y="${y0 - 4}" text-anchor="${x > W - 120 ? 'end' : 'start'}">${esc(e.label)}</text>` : ''); });
+    row.dots.forEach(p => {
+      const t = new Date(p.t), x = X(t), y = y0 + laneH * (p.where === 'here' ? 0 : 1) + laneH / 2, r = p.big ? 6 : 4;
+      const tip = `${dshort(t)} · ${p.where}${p.dish ? ' · ' + p.dish : ''} · ${fmt(p.uzs)} so'm`;
+      g += `<g class="dot" data-tip="${esc(tip)}"><circle cx="${x}" cy="${y}" r="${r}" fill="var(--series-${p.where === 'here' ? 1 : 2})" stroke="var(--surface-1)" stroke-width="2"/>` +
+        `<circle cx="${x}" cy="${y}" r="10" fill="transparent"/></g>`;
+    });
+    g += `<text class="ax" x="${L}" y="${y0 + 2 * laneH + 11}">${dshort(row.from)}</text><text class="ax" x="${W - R}" y="${y0 + 2 * laneH + 11}" text-anchor="end">${row.endLabel || dshort(row.to)}</text>`;
+  });
+  return `<div class="tl"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="order timeline of one example guest">${g}</svg><div class="tip"></div></div>`;
+}
+
+function rowsFor(c, ex, asof) {
+  const today = d0(asof), from = new Date(today - 90 * DAY), f = ex.facts || {};
+  const recent = ex.timeline.filter(p => p.period === 'recent'), ya = ex.timeline.filter(p => p.period === 'year_ago');
+  const ev = [];
+  if (c.id === 1 && f.price_changed) ev.push({t: d0(f.price_changed), label: `your price ${fmt(f.home_price_before)} → ${fmt(f.home_price)}`});
+  if (c.id === 16) (f.dates_iso || []).forEach((t, i) => ev.push({t: d0(t), label: i === 0 ? `${f.dish} on stop list` : ''}));
+  if (c.id === 14 && f.next_due) ev.push({t: d0(f.next_due), label: 'next big order due'});
+  const rows = [{label: 'last 90 days', from, to: new Date(+today + DAY), endLabel: 'today', dots: recent, events: ev}];
+  if (ya.length) {
+    const yf = new Date(today - 391 * DAY), yt = new Date(today - 323 * DAY), bands = [];
+    if (c.id === 21 && f.paused_last_year) { const [a, b] = f.paused_last_year.split(' .. '); bands.push({from: d0(a), to: d0(b), label: 'away: school break'}); }
+    if (c.id === 14) bands.push({from: new Date(today.getFullYear() - 1, 11, 28), to: new Date(today.getFullYear(), 0, 1), label: 'New Year'});
+    rows.push({label: 'a year ago', from: yf, to: yt, dots: ya, bands});
+  }
+  return rows;
+}
+
+function resultHtml(c) {
+  const r = c.result;
+  if (!r) return '<div class="res small">Result: after the simulated week.</div>';
+  if (r.held != null) return `<div class="res"><b>7 days later:</b> ${fmt(r.held)} guests held (nothing sent while away); only ${pct(r.ordered_while_held)} ordered, so the hold saved about ${mln(r.spend_avoided_uzs)} so'm of discounts. Most welcome-backs go out on ${esc(c.welcome_back || '')}.</div>`;
+  const mx = Math.max(r.ordered_treated, r.ordered_control, 0.01);
+  return `<div class="res"><b>7 days later</b> <span class="small">(simulated)</span>: ${r.proven ? '<b class="good">✓ proven</b>' : '<span class="small">not proven yet (small group)</span>'} · +${r.lift_pp} pp (95% ${r.lift_ci95_pp[0]} … ${r.lift_ci95_pp[1]})${r.net_kept_uzs != null ? ` · kept ${mln(r.net_kept_uzs)} so'm` : ''}
+    <div class="bars"><span>with offer (${fmt(r.treated)})</span><div class="bar t" style="width:${(r.ordered_treated / mx * 100).toFixed(1)}%"></div><span class="v">${pct(r.ordered_treated)}</span>
+    <span>control (${fmt(r.control)})</span><div class="bar c" style="width:${(r.ordered_control / mx * 100).toFixed(1)}%"></div><span class="v">${pct(r.ordered_control)}</span></div></div>`;
+}
+
+function extraLine(c) {
+  const g = c.groups || {};
+  if (c.id === 1 && c.coverage) return `${fmt(g.price_ladder)} get a price ladder · ${fmt(g.rival_dearer_reminder)} only a reminder: where they eat now costs more, so price is not why they left. Of ${fmt(c.coverage.quiet_regulars)} quiet regulars, the seven scenarios explain ${fmt(c.coverage.explained_any)}; ${fmt(c.coverage.unlinkable)} of the rest order only via aggregators here (no phone, no link), so Refill says it does not know.`;
+  if (c.id === 2) return `For ${esc((c.sender || '').replace(' (simulated)', ''))}: ${fmt(c.eligible)} nearby guests who agreed to partner offers · ${fmt(c.blocked_no_consent)} left out (no consent) · ${fmt(c.outside_area)} too far · donors never named.`;
+  if (c.id === 3 && c.by_restaurant) return 'Seen by: ' + Object.entries(c.by_restaurant).map(([k, v]) => `${esc(k.replace(' (simulated)', ''))} ${fmt(v)}`).join(' · ') + ' (each restaurant sees only its own quiet guests).' + (c.rival_dearer ? ` ${fmt(c.rival_dearer)} now eat only where it costs more: a reminder, no discount.` : '');
+  if (c.id === 12) return `${fmt(g.near_branch)} near another branch (free delivery) · ${fmt(g.out_of_reach)} out of reach · ${fmt(g.other_city)} in another city: nothing sent, ${mln(c.money_lost_30d - c.money_30d)} so'm a month written off honestly.`;
+  if (c.id === 16 && c.branch_losses && c.branch_losses.length) return '<b>For the owner:</b> ' + esc(c.branch_losses[0].text) + '.' + (c.rival_dearer ? ` ${fmt(c.rival_dearer)} of them pay more for it there, so they get no code at any step.` : '');
+  if (c.id === 14) return `${fmt(g.two_rhythms)} order big here · ${fmt(g.big_elsewhere)} take the big table elsewhere · ${fmt(g.new_year)} ordered a New Year table last year.`;
+  if (c.id === 21) return `${fmt(g.left_early)} already away · ${fmt(g.still_here)} still ordering, leaving 21 Dec.`;
+  return '';
+}
+
+function scCard(c, asof) {
+  const ex = c.example || {}, o = ex.offer || {};
+  const blk = (v, l) => `<div><b>${v}</b><span>${l}</span></div>`;
+  const money = c.id === 21 ? blk(fmt(c.guests), 'guests on hold') + blk(mln(c.money_30d), "so'm a month when they are back")
+    : c.id === 2 ? blk(fmt(c.guests), 'new guests to invite') + blk(mln(c.money_30d), "so'm a month they spend on plov")
+    : blk(fmt(c.guests), `guests · ${fmt(c.reachable)} reachable`) + blk(mln(c.money_30d), "so'm a month at stake");
+  const steps = (o.ladder || []).map(s => `<span class="step">${s.step}. ${esc(s.when)}: ${s.price ? fmt(s.price) + " so'm" : esc(s.action || '')}</span>`).join('');
+  return `<div class="sc"><div class="top"><span class="num">${c.id}</span><h3>${esc(c.title)}</h3><span class="q">${esc(Q[c.question] || c.question)}</span></div>
+    <div class="hl">${money}</div>
+    ${ex.timeline ? strip(rowsFor(c, ex, asof), ex, c) : ''}
+    <div class="why"><span class="small">Example guest · </span>${esc(ex.reason || '')}</div>
+    <div class="offer"><b>Offer:</b> ${esc(ex.offer_label || o.note || o.kind || '')}${ex.code ? ` · code <code>${esc(ex.code)}</code>` : ''}${ex.send_at ? ` · sends ${esc(ex.send_at.slice(5))}` : ''}
+      ${ex.text_uz ? `<div class="msg" title="${esc(ex.text_ru)}">“${esc(ex.text_uz)}” <i>uz · hover for ru</i></div>` : '<div class="msg small">Nothing sent: no branch can deliver there.</div>'}
+      ${steps ? `<div class="steps">${steps}</div>` : ''}</div>
+    <div class="small">${extraLine(c)}</div>
+    ${resultHtml(c)}</div>`;
+}
+
+async function scenarios() {
+  const r = await fetch('/api/delever/scenarios').then(r => r.json()).catch(() => ({}));
+  if (!r.network) return;
+  if (r.simulated) $('#simbanner').style.display = '';
+  $('#scen').style.display = '';
+  $('#scgoals').disabled = false;
+  const tot = r.scenarios.reduce((a, c) => a + (c.id === 21 ? 0 : c.money_30d), 0);
+  $('#scdesc').innerHTML = `Refill asks three questions about every quiet guest: did they go to a rival, did their life change, did we change something? Across ${(r.restaurants || []).length || 'all'} restaurants it found the reason for ${fmt(r.scenarios.reduce((a, c) => a + c.guests, 0))} guests, about ${mln(tot)} so'm a month. Each gets a different offer, or none; half of each small group gets nothing, to measure.`;
+  $('#nettab').innerHTML = '<tr><th>restaurant (all simulated)</th><th>type</th><th class="num">branches</th><th class="num">orders, 90 days</th><th class="num">guests</th><th class="num">menu price vs Demo Burger</th></tr>' +
+    (r.restaurants || []).map(x => `<tr><td>${x.home ? '<b>' : ''}${esc(x.restaurant.replace(' (simulated)', ''))}${x.home ? '</b> (Refill works here)' : ''}</td><td>${esc(x.type)}</td><td class="num">${x.branches}</td><td class="num">${fmt(x.orders)}</td><td class="num">${fmt(x.guests)}</td><td class="num">${x.home ? '—' : x.price_vs_home == null ? 'other cuisine' : (x.price_vs_home < 1 ? '' : '+') + Math.round((x.price_vs_home - 1) * 100) + '%'}</td></tr>`).join('');
+  $('#scgrid').innerHTML = r.scenarios.map(c => scCard(c, r.as_of)).join('');
+  document.querySelectorAll('.tl').forEach(tl => {
+    const tip = tl.querySelector('.tip');
+    tl.addEventListener('mouseover', e => { const g = e.target.closest('.dot'); if (!g) return;
+      const b = tl.getBoundingClientRect(), c = g.firstElementChild.getBoundingClientRect();
+      tip.textContent = g.dataset.tip; tip.style.left = (c.left + c.width / 2 - b.left) + 'px'; tip.style.top = (c.top - b.top) + 'px'; tip.style.display = 'block'; });
+    tl.addEventListener('mouseout', e => { if (e.target.closest('.dot')) tip.style.display = 'none'; });
+  });
+}
+
+function scenarioPlan(p) {
+  const f = p.forecast || {};
+  const by = {};
+  p.by_offer.forEach(x => { const k = x.scenario; by[k] = by[k] || {goal: x.goal, t: 0, c: 0, spend: 0, gain: 0}; by[k][x.control ? 'c' : 't'] += x.guests; if (!x.control) { by[k].spend += x.exp_spend; by[k].gain += x.exp_gain; } });
+  $('#planout').innerHTML = `<div class="tiles">` +
+    tile('Guests who get an offer', fmt(p.treated), `${fmt(p.local_control)} kept as control · ${fmt(p.hold)} on hold · ${fmt(p.frequency_capped)} capped`) +
+    tile('Extra orders (7 days)', f.extra_orders != null ? `+${f.extra_orders}` : '—', f.extra_orders_p10 != null ? `range ${f.extra_orders_p10} … ${f.extra_orders_p90}` : '') +
+    tile('Net payback', mln(f.net_expected), f.net_p10 != null ? `range ${mln(f.net_p10)} … ${mln(f.net_p90)} so'm` : '', (f.net_expected || 0) >= 0 ? 'good' : 'bad') +
+    tile('Budget used', mln(f.spend_expected), `of ${mln(p.budget)} ${esc(p.budget_note || '')}`) + `</div>` +
+    `<p class="muted">${esc(p.measurement)} Rules: ${Object.entries(p.rules).map(([k, v]) => `${k.replace('_', ' ')} ${v}`).join(' · ')}.</p>` +
+    `<p style="margin:8px 0"><a href="/api/delever/send_list/${encodeURIComponent(p.plan_id)}.csv">Download send list (CSV: code, send time, text; dry-run)</a></p>` +
+    `<table><tr><th>scenario</th><th class="num">offered</th><th class="num">control</th><th class="num">exp. spend</th><th class="num">exp. net</th></tr>` +
+    Object.entries(by).map(([k, x]) => `<tr><td>${k} ${x.goal}</td><td class="num">${fmt(x.t)}</td><td class="num">${fmt(x.c)}</td><td class="num">${fmt(x.spend)}</td><td class="num">${fmt(x.gain)}</td></tr>`).join('') + '</table>' +
+    `<h2 style="margin-top:10px">Top offers (guests are hashes)</h2><table><tr><th>guest</th><th>offer</th><th>code</th><th>send</th><th>why</th><th>message (hover: Russian)</th></tr>` +
+    p.top_offers.map(x => `<tr><td><code>${x.guest_ref.slice(0, 12)}</code><br><span class="muted">${esc((x.sender || '').replace(' (simulated)', ''))}</span></td><td>${esc(x.offer)}</td><td><code>${x.code || '—'}</code></td><td class="muted">${esc(x.send_at)}</td><td class="muted">${esc(x.why)}</td><td title="${esc(x.text_ru)}">${esc(x.text_uz)}</td></tr>`).join('') + '</table>';
+}
+
+async function plan() {
+  $('#busy').textContent = 'planning…';
+  const q = new URLSearchParams({budget: $('#budget').value, goal: $('#goal').value, commission: $('#comm').value, max_discount: $('#maxd').value});
+  const p = await fetch('/api/delever/plan?' + q).then(r => r.json());
+  $('#busy').textContent = '';
+  if (p.error) { $('#planout').innerHTML = `<p class="bad">${esc(p.error)}</p>`; return; }
+  if (p.kind === 'scenarios') { scenarioPlan(p); return; }
+  const f = p.forecast, n = p.vs_send_everyone_15pct, bm = p.base_model;
+  $('#planout').innerHTML =
+    `<div class="tiles">` +
+    tile('Guests who get an offer', fmt(p.treated), `of ${fmt(p.guests_considered)} reachable · ${fmt(p.local_control)} kept as control`) +
+    tile('Extra orders (7 days)', `+${f.extra_orders}`, `range ${f.extra_orders_p10} … ${f.extra_orders_p90}`) +
+    tile('Net payback', `${mln(f.net_expected)}`, `range ${mln(f.net_p10)} … ${mln(f.net_p90)} so'm`, f.net_expected >= 0 ? 'good' : 'bad') +
+    tile('Chance it pays off', pct(f.chance_pays_off), esc(f.break_even_text)) +
+    tile('Budget used', `${mln(f.spend_expected)}`, `of ${mln(p.budget)}: the rest would lose money`) +
+    `</div>${rangeBar(f.net_p10, f.net_expected, f.net_p90)}<div class="muted">net payback range (10th–90th percentile); line = zero</div>` +
+    `<p style="margin:8px 0"><a href="/api/delever/send_list/${encodeURIComponent(p.plan_id)}.csv">Download send list (CSV: code, send time, text; dry-run)</a> · <a href="#" id="measure">Check measured result</a> <span id="mout" class="muted"></span></p>` +
+    `<p style="margin:10px 0 4px"><b>Same budget, 15% to everyone reachable:</b> net ${mln(n.net_expected)} so'm (range ${mln(n.net_p10)} … ${mln(n.net_p90)}), chance it pays off ${pct(n.chance_pays_off)}, discounts ${mln(n.spend_expected)}.</p>` +
+    `<p class="muted">"Orders anyway" model: trained on this restaurant's earlier weeks, tested on the week of ${bm.test_week_start || '—'} it never saw: AUC ${bm.auc ?? '—'}, predicted ${pct(bm.predicted_rate)} vs actual ${pct(bm.actual_rate)}; top 20% of guests caught ${pct(bm.top20_capture)} of next-week orderers. Offer effect = prior from public randomized tests until the local control group measures it. ${esc(p.measurement)}</p>` +
+    `<h2 style="margin-top:10px">By offer</h2><table><tr><th>goal</th><th>offer</th><th class="num">guests</th><th class="num">chance anyway</th><th class="num">+chance from offer</th><th class="num">exp. discount</th><th class="num">exp. net</th></tr>` +
+    p.by_offer.map(x => `<tr><td>${x.goal}${x.routine_kind ? ': ' + x.routine_kind : ''}</td><td>${x.level ? Math.round(x.level * 100) + (x.routine_kind === 'dish' ? '% on the dropped dish' : x.routine_kind === 'occasion' ? '% at that time only' : '% on usual dish') : 'reminder'}</td><td class="num">${fmt(x.guests)}</td><td class="num">${pct(x.avg_p0)}</td><td class="num">+${(x.avg_uplift * 100).toFixed(1)} pp</td><td class="num">${fmt(x.exp_spend)}</td><td class="num">${fmt(x.exp_gain)}</td></tr>`).join('') + '</table>' +
+    `<h2 style="margin-top:10px">Top offers (guests are hashes)</h2><table><tr><th>guest</th><th>offer</th><th>code</th><th>send</th><th class="num">anyway</th><th class="num">+offer</th><th class="num">exp. net</th><th>why</th><th>message (hover: Russian)</th></tr>` +
+    p.top_offers.map(x => `<tr><td><code>${x.guest_ref.slice(0, 12)}</code></td><td>${x.goal}${x.routine_kind ? ': ' + x.routine_kind : ''}<br><span class="muted">${esc(x.offer)}</span></td><td><code>${x.code || '—'}</code></td><td class="muted">${esc(x.send_at)}<br>${esc(x.reach || '')}</td><td class="num">${pct(x.p0)}</td><td class="num">+${(x.uplift * 100).toFixed(1)} pp</td><td class="num">${fmt(x.exp_gain)}</td><td class="muted">${esc(x.why)}</td><td title="${esc(x.text_ru)}">${esc(x.text_uz)}</td></tr>`).join('') + '</table>' +
+    `<details style="margin-top:8px"><summary class="muted">Assumptions</summary><pre class="muted" style="white-space:pre-wrap">${esc(JSON.stringify(p.assumptions, null, 1))}</pre></details>`;
+}
+$('#go').onclick = plan;
+document.addEventListener('click', async e => {
+  if (e.target.id !== 'measure') return;
+  e.preventDefault();
+  const id = (e.target.previousElementSibling.getAttribute('href').match(/send_list\/(.+)\.csv/) || [])[1];
+  const m = await fetch('/api/delever/measure/' + id).then(r => r.json());
+  $('#mout').textContent = m.error ? m.error : m.status === 'waiting' ? `waiting: ${m.note}` :
+    `${m.status}: ordered ${pct(m.ordered_treated)} with the offer vs ${pct(m.ordered_control)} without (${m.lift_pp} pp, 95% ${m.lift_ci95_pp[0]} … ${m.lift_ci95_pp[1]}), extra orders ${m.extra_orders}, money kept ${mln(m.net_kept_uzs)} so'm`;
+});
+overview().then(() => { if ($('#main').style.display === '') scenarios().then(plan); });
+</script>
+</body>
+</html>

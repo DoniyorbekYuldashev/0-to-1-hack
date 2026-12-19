@@ -191,7 +191,7 @@ LANGUAGE_TEXT = {"uz_latn": "Uzbek, Latin script", "uz_cyrl": "Uzbek, Cyrillic s
 
 
 class ClaudeGuest:
-    """A Claude model plays the guest from the truth card. Only for manual runs (`qayt-call simsuite --claude`)."""
+    """A Claude model plays the guest from the truth card. Only for manual runs (`refill-call simsuite --claude`)."""
 
     def __init__(self, case: Case, client, model: str = "claude-haiku-5-5") -> None:
         from .dialog.llm import request_options

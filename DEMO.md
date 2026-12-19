@@ -27,17 +27,17 @@ passing, but no flow, command, page or deploy service uses it.
 
 ## Commands (Windows PowerShell)
 
-One-time demo data: 12 months, 18k guests, 3 branches, stop-list included. Stop `qayt up`/`qayt web` first.
+One-time demo data: 12 months, 18k guests, 3 branches, stop-list included. Stop `refill up`/`refill web` first.
 
 ```powershell
-cd qayt; uv run qayt simulate
+cd refill; uv run refill simulate
 ```
 
 **Quiet hours, end to end.** It plans tomorrow, sends dry-run, simulates the day from the hidden truth, measures
 against the controls, and prints the brief lines plus the results:
 
 ```powershell
-cd qayt; uv run qayt quiet
+cd refill; uv run refill quiet
 ```
 
 Options:
@@ -51,12 +51,12 @@ Options:
 - `--no-services`: no SMS service, in-process dry-run.
 - `--json`
 
-If `qayt up` holds the database, the command runs inside the server (`POST /api/quiet/run`).
+If `refill up` holds the database, the command runs inside the server (`POST /api/quiet/run`).
 
 **Win-back** (SMS only):
 
 ```powershell
-cd qayt; uv run qayt winback
+cd refill; uv run refill winback
 ```
 
 Options:
@@ -71,13 +71,13 @@ Options:
 **Morning brief.** Quiet-hours plan first, then win-back and "Refill earned you":
 
 ```powershell
-cd qayt; uv run qayt brief
+cd refill; uv run refill brief
 ```
 
 **SMS service + dashboard** (Ctrl+C stops both):
 
 ```powershell
-cd qayt; uv run qayt up
+cd refill; uv run refill up
 ```
 
 - Dashboard: <http://127.0.0.1:8700/>
@@ -91,7 +91,7 @@ cd qayt; uv run qayt up
 **Public walkthrough** (isolated copy of everything, dry-run, read-only gateway):
 
 ```powershell
-cd site; uv run qayt-site stack
+cd site; uv run refill-site stack
 ```
 
 Open <http://localhost:8703/>. The page goes problem → analysis → offers (shown, not sent) → results vs control groups
@@ -100,7 +100,7 @@ Open <http://localhost:8703/>. The page goes problem → analysis → offers (sh
 Tests:
 
 ```powershell
-cd qayt; uv run pytest -q
+cd refill; uv run pytest -q
 ```
 
 ```powershell
@@ -162,23 +162,23 @@ days, so a guest who just got a win-back SMS gets no SMS offer.
      the truth is inside our interval. Win-back: true +14.4, measured +14.7."
    - "The forecast and rhythm were also validated on a real public order log, out of sample."
 
-Before the pitch: `uv run qayt simulate` (if the data is older than today's code), then `uv run qayt quiet` and
-`uv run qayt winback` once, then `uv run qayt up`.
+Before the pitch: `uv run refill simulate` (if the data is older than today's code), then `uv run refill quiet` and
+`uv run refill winback` once, then `uv run refill up`.
 
 ## Real Delever data (read-only)
 
 Refill connects to `mcp.delever.uz` with the owner's own sign-in and reads the restaurant's real orders. It never
-writes: only allowlisted `get_*` / `search_*` tools can be called (`qayt/delever/guard.py`). Names and phones are
+writes: only allowlisted `get_*` / `search_*` tools can be called (`refill/delever/guard.py`). Names and phones are
 dropped in memory, and guests are salted hashes. Structure and mapping: `docs/delever-schema.md`.
 
-In the `qayt` folder, on the laptop (PowerShell):
+In the `refill` folder, on the laptop (PowerShell):
 
 ```powershell
-uv run qayt delever-login
+uv run refill delever-login
 ```
 
 ```powershell
-uv run qayt delever-sync --days 60
+uv run refill delever-sync --days 60
 ```
 
 60 days give each habit enough visits to have a rhythm (about 110 read calls per day of history). Then open `http://127.0.0.1:8700/delever`, which works on the local dashboard only. The page shows:
@@ -196,19 +196,19 @@ uv run qayt delever-sync --days 60
 - "Check measured result": after the next sync, guests who got the offer vs the control group (who ordered, 95%
   interval, extra orders, money kept after food cost and discounts).
 
-The habit engine (`qayt/delever/routines.py`) treats every place a guest returns to the same way: a time of day, a
+The habit engine (`refill/delever/routines.py`) treats every place a guest returns to the same way: a time of day, a
 dish, a channel, and, once Delever gives data from several restaurants, each restaurant ("orders from A every week
 and B every 10 days; C used to be monthly and is now two months late"). Only the place kinds change.
 
-Commands: `uv run qayt delever-offers --goal routine --export send_list.csv`, then after the offers went out and a
-new sync, `uv run qayt delever-measure`.
+Commands: `uv run refill delever-offers --goal routine --export send_list.csv`, then after the offers went out and a
+new sync, `uv run refill delever-measure`.
 
 What is measured and what is assumed:
 - The "orders anyway" model is trained on the restaurant's own earlier weeks and back-tested on the latest week.
 - The offer effect is a prior from public randomized tests until the local control group measures it.
 - Aggregator commission is an assumption, editable on the page.
 
-For a demo without signing in, run `uv run qayt delever-sync --fixture`, which uses fake people in the real data shape.
+For a demo without signing in, run `uv run refill delever-sync --fixture`, which uses fake people in the real data shape.
 
 ## What is simulated and what is real
 
@@ -222,7 +222,7 @@ For a demo without signing in, run `uv run qayt delever-sync --fixture`, which u
 | Who orders after an offer, who returns after an SMS | **simulated** from hidden truth tables (`quiet/simtruth.py`, `winback/simtruth.py`); the measurement never reads them |
 | Planner's expected orders | planning assumptions (listed in each plan's `assumptions`), calibrated on the simulator |
 | Costs | dry-run "would-be" costs from the channel price config; never counted as spend |
-| Real Delever orders (patterns, guest rhythm, "orders anyway" model, offer plan) | **real**, read-only sync (`qayt delever-sync`); offer effect is a prior until a control group measures it |
+| Real Delever orders (patterns, guest rhythm, "orders anyway" model, offer plan) | **real**, read-only sync (`refill delever-sync`); offer effect is a prior until a control group measures it |
 | Result matching on real data | by promo code from Delever orders: not built yet (the simulator draws outcomes) |
 | AI interview calls | removed. `outreach_call/` is kept but unused |
 

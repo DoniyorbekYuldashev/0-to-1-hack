@@ -21,7 +21,7 @@ uv sync --extra free-tts
 **(a) Dry-run text call from a sample request** (simulated guest; nothing is dialed, no keys needed):
 
 ```powershell
-uv run qayt-call dry-run samples/request_uz.json --persona objection_then_yes
+uv run refill-call dry-run samples/request_uz.json --persona objection_then_yes
 ```
 
 Other samples: `request_ru.json`, `request_cyrl.json`, `request_nooffer.json`, `request_interview.json`
@@ -30,13 +30,13 @@ Other samples: `request_ru.json`, `request_cyrl.json`, `request_nooffer.json`, `
 `no_answer` (omit `--persona` for a pick based on `request_id`). Type the guest's replies yourself:
 
 ```powershell
-uv run qayt-call dry-run samples/request_uz.json --interactive --ignore-hours
+uv run refill-call dry-run samples/request_uz.json --interactive --ignore-hours
 ```
 
 **(b) Voice demo call in the browser** (the browser plays the guest's phone, no phone line):
 
 ```powershell
-uv run --extra free-tts qayt-call demo --ignore-hours
+uv run --extra free-tts refill-call demo --ignore-hours
 ```
 
 It opens <http://localhost:8702/demo>. Press **Call me**, listen, and answer like the guest. Under "Guest speaks
@@ -62,7 +62,7 @@ shows "heard after N ms" (end of your speech -> AI voice playing); the call ends
 goes to `data/latency.jsonl`:
 
 ```powershell
-uv run qayt-call latency
+uv run refill-call latency
 ```
 
 `--run 3` plays three typed calls through the real app and times every reply (`--tts silent` leaves the voice
@@ -75,7 +75,7 @@ Without any key the demo uses the keyword NLU and the free Edge voices (demo onl
 ## The HTTP service
 
 ```powershell
-uv run qayt-call serve
+uv run refill-call serve
 ```
 
 | Endpoint | What it does |
@@ -159,8 +159,8 @@ transcript is sent; any failure (no credentials, timeout, refusal, bad output) f
 refusal fallbacks are on (`fallbacks: "default"`). Credentials: `ant auth login`, or `ANTHROPIC_API_KEY` in `.env`.
 
 **Push to Refill**: with `CALL_RESULT_WEBHOOK_URL` set, every finished voice-demo or live interview is POSTed there
-(the Result plus `guest_ref`, `restaurant_id`, `campaign_id`; no transcript), with header `X-Qayt-Token` when
-`CALL_QAYT_TOKEN` is set. It runs in the background with a 3 s timeout and never fails the call. Simulated dry
+(the Result plus `guest_ref`, `restaurant_id`, `campaign_id`; no transcript), with header `X-Refill-Token` when
+`CALL_REFILL_TOKEN` is set. It runs in the background with a 3 s timeout and never fails the call. Simulated dry
 runs are not pushed (Refill reads their Result from `/send`).
 
 **Dry-run extras** (`simulate`, dry runs only):
@@ -177,11 +177,11 @@ runs are not pushed (Refill reads their Result from `/send`).
 Try it:
 
 ```powershell
-uv run qayt-call dry-run samples/request_interview.json --persona interview --reason late_delivery
+uv run refill-call dry-run samples/request_interview.json --persona interview --reason late_delivery
 ```
 
 `--answer declined` (or `no_answer`, `opt_out`) changes how the guest answers. In the browser demo
-(`uv run --extra free-tts qayt-call demo --ignore-hours`) pick **Interview: why did you leave?**, any of the
+(`uv run --extra free-tts refill-call demo --ignore-hours`) pick **Interview: why did you leave?**, any of the
 three languages, and answer as the guest; after the goodbye an insight card (reason, summary, quote, callback,
 source) appears under the transcript.
 
@@ -206,7 +206,7 @@ in-process instead (`uv sync --extra local-stt`; CPU int8, slow).
 ## Check providers, quality and tests
 
 ```powershell
-uv run qayt-call bench --sample uz
+uv run refill-call bench --sample uz
 ```
 
 Simulated guests with a hidden truth card (reason x language x wording, plus robot / price / person questions,
@@ -215,7 +215,7 @@ and 100 % for opt-outs honoured, agent lines from templates only, no offer words
 `--claude` lets a Claude model (`--model`, default Haiku 5.5) play the guests instead; it costs a little.
 
 ```powershell
-uv run qayt-call simsuite
+uv run refill-call simsuite
 ```
 
 Speech through a phone line and noise into your STT: word error rate per language, STT p50/p95, and whether the
@@ -223,7 +223,7 @@ reason survives. Your own recordings are the honest test (`--wav-dir`: `uz_01.wa
 them the configured TTS reads the simulated guests' answers. Needs an STT provider in `.env`.
 
 ```powershell
-uv run qayt-call werbench --wav-dir D:\recordings\guests --snr 15
+uv run refill-call werbench --wav-dir D:\recordings\guests --snr 15
 ```
 
 ```powershell
@@ -245,9 +245,9 @@ src/outreach_call/
   dialog/insight.py        keyword insight: reason, dish, branch, date, summary, quote
   dialog/insight_llm.py    Claude insight extractor + CALL_INSIGHT_LLM modes
   dialog/grounding.py      quote / dish / branch checks against the transcript, needs_check flag
-  simsuite.py       simulated-caller suite and gates (qayt-call simsuite)
-  werbench.py       audio-loop STT accuracy bench (qayt-call werbench)
-  latency.py        reply-latency log summary and typed-call timing (qayt-call latency)
+  simsuite.py       simulated-caller suite and gates (refill-call simsuite)
+  werbench.py       audio-loop STT accuracy bench (refill-call werbench)
+  latency.py        reply-latency log summary and typed-call timing (refill-call latency)
   webhook.py        pushes finished interview Results to Refill core
   voice/            STT chain (own Whisper, ElevenLabs, Azure), TTS chain (Azure, ElevenLabs, Edge), browser session
   telephony.py      carrier interface (none wired yet)

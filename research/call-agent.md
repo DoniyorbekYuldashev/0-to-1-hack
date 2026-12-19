@@ -231,7 +231,7 @@ Tools if we outgrow our own runner: [Pipecat Evals](https://docs.pipecat.ai/pipe
 
 ## 8. Build plan to checkpoint 2 (Sun 10:00), priority order
 
-Two tracks can run in parallel because they touch different folders: **A = `outreach_call/`**, **B = `qayt/`**.
+Two tracks can run in parallel because they touch different folders: **A = `outreach_call/`**, **B = `refill/`**.
 
 | # | Track | Item | Hours (est.) | Done when |
 |---|---|---|---|---|
@@ -252,7 +252,7 @@ Items 1-5 are the core (~10 h of work, ~5-6 h of wall time on two tracks). After
 
 | Item | Why | When |
 |---|---|---|
-| Claude credentials: `ant auth login` (or `ANTHROPIC_API_KEY` in `outreach_call/.env` and `qayt/.env`) | Claude extraction, Haiku turns, simulated callers | before item 2 |
+| Claude credentials: `ant auth login` (or `ANTHROPIC_API_KEY` in `outreach_call/.env` and `refill/.env`) | Claude extraction, Haiku turns, simulated callers | before item 2 |
 | GPU box running `tools/uz_stt_server.py`, its URL + `UZ_STT_TOKEN`; tell us the base model and whether it handles Russian and Uzbek-Russian mixing | Primary STT, latency numbers | before item 1 |
 | Azure Speech key + region (Uzbek/Russian voices, STT fallback); optional ElevenLabs key | Stage voices, fallback | before item 1 |
 | **25-30 own recordings**: 10 Uzbek, 10 Russian, 5-10 mixed answers to "why did you stop ordering?", half quiet, half noisy (street, kitchen), ideally recorded over a real phone call, each with its text | Real WER anchor, end-of-turn tests | before item 8 |

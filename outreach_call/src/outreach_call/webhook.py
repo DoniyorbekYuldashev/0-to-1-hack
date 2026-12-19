@@ -33,13 +33,13 @@ class ResultWebhook:
         if not self.enabled:
             return None
         payload = {key: value for key, value in payload.items() if key != "transcript"}
-        thread = threading.Thread(target=self._send, args=(payload,), name="qayt-webhook", daemon=True)
+        thread = threading.Thread(target=self._send, args=(payload,), name="refill-webhook", daemon=True)
         self.last_thread = thread
         thread.start()
         return thread
 
     def _send(self, payload: dict) -> None:
-        headers = {"X-Qayt-Token": self.token} if self.token else {}
+        headers = {"X-Refill-Token": self.token} if self.token else {}
         try:
             if self.client is not None:
                 response = self.client.post(self.url, json=payload, headers=headers, timeout=TIMEOUT_SEC)

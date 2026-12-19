@@ -6,7 +6,7 @@ set -e
 cd "$(dirname "$0")"
 mkdir -p backups
 stamp=$(date +%Y%m%d-%H%M%S)
-for v in qayt_var sms_data call_data site_data; do
-  docker run --rm -v "qayt_${v}:/v:ro" -v "$(pwd)/backups:/b" alpine tar czf "/b/${v}-${stamp}.tgz" -C /v .
+for v in refill_var sms_data call_data site_data; do
+  docker run --rm -v "refill_${v}:/v:ro" -v "$(pwd)/backups:/b" alpine tar czf "/b/${v}-${stamp}.tgz" -C /v .
   echo "backups/${v}-${stamp}.tgz"
 done

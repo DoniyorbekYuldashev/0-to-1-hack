@@ -1,6 +1,6 @@
-# Automatic HTTPS (Let's Encrypt) for the domain in deploy/.env (QAYT_DOMAIN). The microphone in the voice demo
+# Automatic HTTPS (Let's Encrypt) for the domain in deploy/.env (REFILL_DOMAIN). The microphone in the voice demo
 # only works over HTTPS. No access log: pilot requests and visits are counted by the site itself, without raw IPs.
-{$QAYT_DOMAIN} {
+{$REFILL_DOMAIN} {
 	encode zstd gzip
 
 	header {
@@ -16,5 +16,5 @@
 
 	# Everything goes through the site gateway: it serves the walkthrough and forwards only the read-only
 	# dashboard and the voice demo (with per-IP limits). The services' own ports are not reachable from here.
-	reverse_proxy qayt:8703
+	reverse_proxy refill:8703
 }

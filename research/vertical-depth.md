@@ -196,4 +196,4 @@ Snippet-level or unverified items are marked as the notes mark them.
 36. Ramadan 2027 (snippet): https://www.halaltrip.com/prayer-tools/prayer-times/uzbekistan/tashkent/ramadan · Holidays 2027: https://www.officeholidays.com/countries/uzbekistan/2027
 
 **Repo files (what Refill already has)**
-37. D:/All codes/0_to_1_hack/docs/ARCHITECTURE.md · D:/All codes/0_to_1_hack/qayt/README.md · D:/All codes/0_to_1_hack/qayt/NOTES.md
+37. D:/All codes/0_to_1_hack/docs/ARCHITECTURE.md · D:/All codes/0_to_1_hack/refill/README.md · D:/All codes/0_to_1_hack/refill/NOTES.md

@@ -1,4 +1,4 @@
-"""qayt-sms: dry-run a batch, preview templates, send a test SMS, run the service."""
+"""refill-sms: dry-run a batch, preview templates, send a test SMS, run the service."""
 
 from __future__ import annotations
 
@@ -164,7 +164,7 @@ def serve(host: str, port: int) -> None:
 def main(argv: list[str] | None = None) -> None:
     # The Windows console may not be UTF-8; Cyrillic must still print.
     sys.stdout.reconfigure(encoding="utf-8")
-    parser = argparse.ArgumentParser(prog="qayt-sms")
+    parser = argparse.ArgumentParser(prog="refill-sms")
     commands = parser.add_subparsers(dest="command", required=True)
 
     batch = commands.add_parser("dry-run", help="run a JSON list of requests without sending")

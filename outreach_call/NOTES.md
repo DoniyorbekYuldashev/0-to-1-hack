@@ -13,7 +13,7 @@ official page. FX: 1 USD = 12,118.67 UZS (CBU, 19.12.2026).
 - Script state machine in code (greet + AI disclosure + recording notice -> offer -> one objection -> confirm ->
   close), Uzbek Latin / Cyrillic and Russian. All facts come from `offer`; the LLM only classifies the reply and
   may add one fact-free sentence (digits and offer words are refused by a guard).
-- Browser voice demo (`qayt-call demo`), checked end to end in typed mode with Edge voices: full call, opt-out,
+- Browser voice demo (`refill-call demo`), checked end to end in typed mode with Edge voices: full call, opt-out,
   result. Mic paths (server STT and browser STT) are written but **not yet tried with a real microphone** (the
   test browser has none): please try them on your laptop.
 - 122 tests (`uv run pytest -q`): check() rules, idempotency, queue, opt-out, privacy, script transitions, keyword
@@ -81,9 +81,9 @@ Credentials: `ant auth login` (Console sign-in) or `ANTHROPIC_API_KEY` in `.env`
 | Server turn, cached, typed reply | 1-14 ms | |
 | Browser "heard after" (typed, cached) | 89-114 ms | end of reply -> first AI audio |
 | Browser end-of-speech wait (VAD) | 450-900 ms per question | server sends `eos_ms` per state (2026-12-19) |
-| Script + keyword NLU, 3 typed interview calls (`qayt-call latency --run 3`) | p50 2 ms, p95 2 ms | cached Edge voice, 12 turns |
+| Script + keyword NLU, 3 typed interview calls (`refill-call latency --run 3`) | p50 2 ms, p95 2 ms | cached Edge voice, 12 turns |
 | Browser "heard after", typed interview, cached (2026-12-19) | p50 90 ms, p95 98 ms | 4 replies, uz_cyrl |
-| STT (own / ElevenLabs / Azure) | **not measured** | no endpoint or keys here; run `qayt-call bench` after filling `.env` |
+| STT (own / ElevenLabs / Azure) | **not measured** | no endpoint or keys here; run `refill-call bench` after filling `.env` |
 | Claude NLU | **not measured** | no credentials here |
 
 Expected with keys [estimate]: end-of-speech wait 0.45-0.9 s, of which STT now runs during the last part
@@ -122,7 +122,7 @@ Unanswered calls cost 0.
 3. The greeting says "Suhbat yozib olinadi" / "Разговор записывается" (we keep text transcripts of dry runs; live
    transcripts only with `CALL_STORE_LIVE_TRANSCRIPTS=true`). Keep the notice, or not record live calls at all?
 4. Model: settled 2026-12-19: Haiku 5.5 in the call, Opus 5.5 after the call (both are settings).
-5. Which keys will you add before the checkpoint (14:00), so I can measure real STT/LLM latency with `qayt-call bench`?
+5. Which keys will you add before the checkpoint (14:00), so I can measure real STT/LLM latency with `refill-call bench`?
 
 ## Proposals for docs/ (coordinator decides)
 

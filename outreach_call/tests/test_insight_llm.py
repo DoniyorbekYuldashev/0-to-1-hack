@@ -105,11 +105,11 @@ def test_modes_and_no_reason():
         Settings(insight_llm="sometimes")
 
 
-def test_voice_demo_interview_uses_claude_and_pushes_to_qayt(make_channel, req):
+def test_voice_demo_interview_uses_claude_and_pushes_to_refill(make_channel, req):
     seen = []
 
     def handler(request: httpx.Request) -> httpx.Response:
-        seen.append((request.headers.get("x-qayt-token"), json.loads(request.content)))
+        seen.append((request.headers.get("x-refill-token"), json.loads(request.content)))
         return httpx.Response(200, json={"ok": True})
 
     webhook = ResultWebhook("http://127.0.0.1:8700/internal/outreach_result", "tok",

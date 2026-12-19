@@ -1,7 +1,7 @@
 """Reply latency: summarize the voice demo's latency log, or measure typed calls end to end.
 
-`qayt-call latency` reads data/latency.jsonl (written by the browser demo) and prints p50/p95 per stage.
-`qayt-call latency --run 3` plays three typed calls through the real WebSocket app (throwaway database, no
+`refill-call latency` reads data/latency.jsonl (written by the browser demo) and prints p50/p95 per stage.
+`refill-call latency --run 3` plays three typed calls through the real WebSocket app (throwaway database, no
 phone numbers, dry-run) and times every reply from "guest finished" to "first AI audio ready" on the server.
 With --tts silent no voice provider is called, so it measures script + NLU only; otherwise the configured
 TTS chain and its disk cache are used (the first call fills the cache, later calls show the cached path).
@@ -107,7 +107,7 @@ def run_typed_calls(settings, *, calls: int, sample: str, language: str | None, 
     from .voice.tts import FallbackTTS, make_tts
 
     real_data = Path(settings.db_path).parent
-    tmp = Path(tempfile.mkdtemp(prefix="qayt-latency-"))
+    tmp = Path(tempfile.mkdtemp(prefix="refill-latency-"))
     run_settings = dataclasses.replace(settings, db_path=str(tmp / "call.sqlite3"), insight_llm="off",
                                        llm_mode=settings.llm_mode if use_llm else "off")
     channel = CallChannel(run_settings, store=Store(":memory:"))

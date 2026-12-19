@@ -1,4 +1,4 @@
-"""qayt-call: dry-run text calls, the HTTP service, the browser voice demo, a provider benchmark and a
+"""refill-call: dry-run text calls, the HTTP service, the browser voice demo, a provider benchmark and a
 reply-latency report."""
 
 from __future__ import annotations
@@ -174,7 +174,7 @@ def cmd_latency(args: argparse.Namespace) -> int:
     path = Path(args.log) if args.log else Path(settings.db_path).parent / "latency.jsonl"
     rows = read_log(path)
     if not rows:
-        print(f"no latency log at {path} yet: run the voice demo (qayt-call demo) or `qayt-call latency --run 3`")
+        print(f"no latency log at {path} yet: run the voice demo (refill-call demo) or `refill-call latency --run 3`")
         return 1
     print_summary(summarize(rows[-args.last:] if args.last else rows), f"{path} ({len(rows)} rows)")
     return 0
@@ -229,7 +229,7 @@ def main(argv: list[str] | None = None) -> int:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
     logging.basicConfig(level=logging.WARNING, format="%(levelname)s %(name)s: %(message)s")
-    parser = argparse.ArgumentParser(prog="qayt-call", description="Refill AI call outreach channel")
+    parser = argparse.ArgumentParser(prog="refill-call", description="Refill AI call outreach channel")
     sub = parser.add_subparsers(dest="command", required=True)
 
     p = sub.add_parser("dry-run", help="simulate one call from a request JSON as a text dialog")

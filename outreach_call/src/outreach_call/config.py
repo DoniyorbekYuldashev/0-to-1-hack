@@ -74,7 +74,7 @@ class Settings:
 
     # ---- push finished interview results to Refill core ----
     result_webhook_url: str = ""  # e.g. http://127.0.0.1:8700/internal/outreach_result
-    qayt_token: str = field(default="", repr=False)  # sent as X-Qayt-Token
+    refill_token: str = field(default="", repr=False)  # sent as X-Refill-Token
 
     # ---- STT ----
     stt_providers: list[str] = field(default_factory=lambda: ["own", "elevenlabs", "azure"])
@@ -154,7 +154,7 @@ class Settings:
             anthropic_api_key=get("ANTHROPIC_API_KEY"),
             insight_llm=get("CALL_INSIGHT_LLM", "hybrid").lower(),
             result_webhook_url=get("CALL_RESULT_WEBHOOK_URL"),
-            qayt_token=get("CALL_QAYT_TOKEN"),
+            refill_token=get("CALL_REFILL_TOKEN"),
             stt_providers=_list(get("CALL_STT_PROVIDERS"), "own,elevenlabs,azure"),
             uz_stt_url=get("UZ_STT_URL"),
             uz_stt_token=get("UZ_STT_TOKEN"),

@@ -32,7 +32,7 @@ Lines marked **[cut if long]** can go if a rehearsal runs over 3:45.
 
 **On the slide:**
 - **4,917** regulars went quiet
-- **1.21 bn so'm** a month at stake
+- **1.21 bn so'm** a month they used to spend
 - small: Demo Burger, 6 branches · simulated
 
 **Show:** the slide only.
@@ -92,7 +92,7 @@ Hook A sets up the demo: you show that same guest at 1:00. Hook B states the pro
 
 **0:50–1:00 · Who** (Today)
 > Sunday morning. The owner of Demo Burger opens Refill.
-> 4,917 guests to win back, and the money at stake.
+> 4,917 guests to win back, and what they used to spend each month.
 
 **1:00–1:30 · What Refill found** (Scenarios → Price switch card)
 > Refill sorts them into seven reasons. Here's price switch.

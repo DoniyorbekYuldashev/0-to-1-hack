@@ -340,6 +340,8 @@ h1, h2, h3, h4 { margin: 0; letter-spacing: -.01em; }
 .pilot-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
 .conn .pill { flex: none; white-space: nowrap; }
 .conn .logo { width: 36px; height: 36px; border-radius: 10px; background: #fff; border: 1px solid var(--line); display: grid; place-items: center; font-weight: 750; font-size: 14px; color: var(--text); flex: none; }
+.signin-wait { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.signin-wait .btn[disabled] { cursor: not-allowed; opacity: .55; }
 
 /* ------------------------------------------------------------ drawer (side panel) */
 .drawer-scrim { position: fixed; inset: 0; background: rgba(18, 22, 28, .28); z-index: 60; opacity: 0; transition: opacity .18s; }

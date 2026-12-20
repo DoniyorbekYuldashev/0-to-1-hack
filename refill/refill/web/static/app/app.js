@@ -100,7 +100,8 @@ const I18N = {
     days: 'kun', f_window: 'Yuborish vaqti', f_window_h: 'Qonun bo\'yicha: faqat 09:00 dan 18:00 gacha. O\'zgartirib bo\'lmaydi.', f_control: 'Nazorat guruhi',
     f_control_h: 'Shuncha mehmon hech narsa olmaydi: natija shu bilan isbotlanadi.', f_channels: 'Kanallar', ch_telegram: 'Telegram bot', ch_sms: 'SMS',
     ch_telegram_h: 'Restoraningiz boti orqali', ch_sms_h: 'Faqat bot bo\'lmasa', save: 'Saqlash', saving: 'Saqlanmoqda…', saved: 'Saqlandi',
-    g_delever: 'Delever\'ni ulash', delever_pilot: 'Pilot: restoraningizni Delever bilan biz o\'zimiz ulaymiz. Parol kerak emas.',
+    g_delever: 'Delever\'ni ulash', signin_btn: 'Delever orqali kirish', signin_wait: 'Delever tasdig\'ini kutmoqda',
+    signin_note: 'Bir tugma: odatdagi Delever login bilan kirasiz va faqat o\'qish uchun ruxsat berasiz. Delever tasdiqlagach ishga tushadi.', delever_pilot: 'Pilot: restoraningizni Delever bilan biz o\'zimiz ulaymiz. Parol kerak emas.',
     delever_on: 'Ulangan', delever_sim: 'Hozir simulyatsiya ma\'lumoti ko\'rsatilmoqda', f_rest: 'Restoran', f_contact: 'Ism', f_phone: 'Telefon',
     send_request: 'Ulashni so\'rash', request_sent: 'So\'rov qabul qilindi. Tez orada bog\'lanamiz.', req_error: 'Restoran nomi va telefonni kiriting.',
     g_pay: 'To\'lov', pay_click: 'Click orqali obuna', soon: 'tez orada', pay_note: 'Hozircha pilot bepul.',
@@ -204,7 +205,8 @@ const I18N = {
     days: 'дн.', f_window: 'Время отправки', f_window_h: 'По закону: только с 09:00 до 18:00. Изменить нельзя.', f_control: 'Контрольная группа',
     f_control_h: 'Столько гостей ничего не получают: так доказывается результат.', f_channels: 'Каналы', ch_telegram: 'Telegram-бот', ch_sms: 'SMS',
     ch_telegram_h: 'Через бот вашего ресторана', ch_sms_h: 'Только если нет бота', save: 'Сохранить', saving: 'Сохраняю…', saved: 'Сохранено',
-    g_delever: 'Подключить Delever', delever_pilot: 'Пилот: мы сами подключим ваш ресторан к Delever. Пароль не нужен.',
+    g_delever: 'Подключить Delever', signin_btn: 'Войти через Delever', signin_wait: 'Ждём одобрения Delever',
+    signin_note: 'В один клик: вход обычным логином Delever и доступ только на чтение. Заработает после одобрения Delever.', delever_pilot: 'Пилот: мы сами подключим ваш ресторан к Delever. Пароль не нужен.',
     delever_on: 'Подключено', delever_sim: 'Сейчас показаны симулированные данные', f_rest: 'Ресторан', f_contact: 'Имя', f_phone: 'Телефон',
     send_request: 'Запросить подключение', request_sent: 'Заявка принята. Скоро свяжемся.', req_error: 'Укажите ресторан и телефон.',
     g_pay: 'Оплата', pay_click: 'Подписка через Click', soon: 'скоро', pay_note: 'Пока пилот бесплатный.',
@@ -308,7 +310,8 @@ const I18N = {
     days: 'days', f_window: 'Send window', f_window_h: 'The law: only 09:00 to 18:00. It cannot be changed.', f_control: 'Control group',
     f_control_h: 'This share of guests gets nothing: that is how the result is proven.', f_channels: 'Channels', ch_telegram: 'Telegram bot', ch_sms: 'SMS',
     ch_telegram_h: 'Through your restaurant\'s bot', ch_sms_h: 'Only when there is no bot', save: 'Save', saving: 'Saving…', saved: 'Saved',
-    g_delever: 'Connect Delever', delever_pilot: 'Pilot: we connect your restaurant with Delever for you. No password needed.',
+    g_delever: 'Connect Delever', signin_btn: 'Sign in with Delever', signin_wait: 'Waiting for Delever\'s approval',
+    signin_note: 'One click: log in with your usual Delever account and allow read-only access. It opens once Delever approves it.', delever_pilot: 'Pilot: we connect your restaurant with Delever for you. No password needed.',
     delever_on: 'Connected', delever_sim: 'Showing simulated data now', f_rest: 'Restaurant', f_contact: 'Name', f_phone: 'Phone',
     send_request: 'Ask to connect', request_sent: 'Request received. We will be in touch soon.', req_error: 'Enter the restaurant and a phone number.',
     g_pay: 'Payments', pay_click: 'Subscription via Click', soon: 'coming soon', pay_note: 'The pilot is free for now.',
@@ -1205,6 +1208,9 @@ async function pageSettings(v, args, alive) {
         <div class="card"><h3>${t('g_delever')}</h3>
           <div class="conn"><span class="logo">D</span><div><b>Delever</b><div class="small ${connected ? 'good' : 'faint'}">${connected ? t('delever_on') : t('delever_sim')}</div></div>
             ${connected ? '<span class="pill measured" style="margin-left:auto">' + t('delever_on') + '</span>' : ''}</div>
+          ${connected ? '' : `<div class="signin-wait"><button class="btn" type="button" disabled aria-disabled="true">${t('signin_btn')}</button>
+            <span class="pill draft">${t('signin_wait')}</span></div>
+          <p class="small faint" style="margin:8px 0 14px">${t('signin_note')}</p>`}
           <p class="small muted" style="margin:0 0 14px">${t('delever_pilot')}</p>
           <form class="form" id="pilotForm" style="gap:12px">
             <div class="field"><label for="pRest">${t('f_rest')}</label><input class="inp" id="pRest" autocomplete="organization" required maxlength="120"></div>

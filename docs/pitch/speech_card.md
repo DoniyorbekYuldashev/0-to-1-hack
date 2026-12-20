@@ -33,7 +33,7 @@ Numbers in words: "thirty-six thousand", "three hundred thirty-five thousand".
 | 1:02 Result | "A week later: sixteen percent ordered with the offer. Under six without it. About ten more guests in every hundred." |
 | 1:16 End card | *(pause, next slide)* |
 
-**If the video won't play:** unmute nothing, just say the same lines over the slide. Don't open the browser.
+**If the video won't play:** say the same lines over the slide. Don't open the browser.
 **If you get nervous:** play it with its own voice and stay quiet until the end card.
 
 ## Proof · 2:20–3:00

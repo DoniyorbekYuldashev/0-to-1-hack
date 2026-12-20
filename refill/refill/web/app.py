@@ -411,6 +411,30 @@ async def app_file(path: str):
     return FileResponse(f, headers={"Cache-Control": "no-cache"})
 
 
+# public landing page. The router (deploy/Caddyfile.local) serves it at the site root; "/" here stays the dashboard.
+LANDING_DIR = STATIC / "landing"
+
+
+@app.get("/landing")
+async def landing_redirect():
+    from fastapi.responses import RedirectResponse
+
+    return RedirectResponse("/landing/")
+
+
+@app.get("/landing/")
+async def landing_index():
+    return FileResponse(LANDING_DIR / "index.html", headers={"Cache-Control": "no-cache"})
+
+
+@app.get("/landing/{path:path}")
+async def landing_file(path: str):
+    f = (LANDING_DIR / path).resolve()
+    if not str(f).startswith(str(LANDING_DIR.resolve())) or not f.is_file():
+        return JSONResponse(status_code=404, content={"error": "not found"})
+    return FileResponse(f, headers={"Cache-Control": "no-cache"})
+
+
 # proof layer: /proof page ("Can we prove it at your size?" card, out-of-sample validation chart)
 from ..validation.web import router as _proof_router  # noqa: E402
 

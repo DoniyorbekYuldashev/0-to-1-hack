@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fbf6ea">
+<title>Refill · Bring your regulars back</title>
+<meta name="description" content="Refill is an AI growth agent for restaurants on Delever. It finds why each regular stopped ordering, sends each one their own offer within budget, and proves the result against a control group.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%234A6CF7'/%3E%3Cpath d='M21.5 11.5A7 7 0 1 0 23 17' fill='none' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3Cpath d='M19 8.5l3.2 3.2-3.6 2.6' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800;900&display=swap">
+<style>
+  :root {
+    --cream: #fbf6ea; --cream-2: #f4ecd8; --ink: #111111; --ink-2: #3d3d3d; --ink-3: #6e6a60;
+    --blue: #4a6cf7; --blue-ink: #2f4fd6; --blue-soft: #e8edff;
+    --yellow: #ffd84d; --white: #ffffff; --line: #111111;
+    --head: "Montserrat", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    --body: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --r: 18px; --wrap: 1120px;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+  body { margin: 0; background: var(--cream); color: var(--ink); font: 17px/1.55 var(--body); -webkit-font-smoothing: antialiased; }
+  a { color: inherit; }
+  :focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; border-radius: 8px; }
+  h1, h2, h3 { font-family: var(--head); margin: 0; letter-spacing: -.02em; line-height: 1.08; }
+  p { margin: 0; }
+  .wrap { max-width: var(--wrap); margin: 0 auto; padding: 0 24px; }
+  .hl { background: linear-gradient(transparent 52%, var(--yellow) 52%, var(--yellow) 92%, transparent 92%); padding: 0 .08em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+
+  /* top bar */
+  .top { position: sticky; top: 0; z-index: 20; background: rgba(251, 246, 234, .9); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 2px solid var(--ink); }
+  .top .wrap { display: flex; align-items: center; gap: 14px; height: 64px; }
+  .brand { display: flex; align-items: center; gap: 10px; font: 900 22px/1 var(--head); letter-spacing: -.03em; text-decoration: none; }
+  .mark { width: 32px; height: 32px; border-radius: 10px; background: var(--blue); display: grid; place-items: center; flex: none; border: 2px solid var(--ink); }
+  .mark svg { width: 18px; height: 18px; }
+  .spacer { flex: 1; }
+  .seg { display: inline-flex; border: 2px solid var(--ink); border-radius: 12px; padding: 2px; gap: 2px; background: var(--white); }
+  .seg button { border: 0; background: transparent; padding: 4px 10px; border-radius: 8px; cursor: pointer; font: 700 13px/1.4 var(--head); color: var(--ink-3); }
+  .seg button.on { background: var(--ink); color: var(--white); }
+  .seg button:hover:not(.on) { color: var(--ink); }
+  .top .btn { padding: 8px 14px; font-size: 14px; }
+
+  /* buttons */
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 14px 22px; border-radius: 14px; border: 2px solid var(--ink);
+    font: 800 16px/1.2 var(--head); text-decoration: none; cursor: pointer; transition: transform .12s ease, box-shadow .12s ease; }
+  .btn-primary { background: var(--blue); color: var(--white); box-shadow: 4px 4px 0 var(--ink); }
+  .btn-primary:hover { transform: translate(-1px, -1px); box-shadow: 5px 5px 0 var(--ink); }
+  .btn-primary:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--ink); }
+  .btn-off { background: var(--cream-2); color: var(--ink-3); border-color: #b9b2a2; border-style: dashed; cursor: not-allowed; font-weight: 700; }
+  .btn svg { width: 18px; height: 18px; flex: none; }
+
+  /* hero */
+  .hero { padding: 72px 0 64px; }
+  .eyebrow { display: inline-flex; align-items: center; gap: 8px; font: 800 13px/1 var(--head); text-transform: uppercase; letter-spacing: .08em; color: var(--blue-ink);
+    background: var(--blue-soft); border: 2px solid var(--ink); border-radius: 99px; padding: 7px 12px; }
+  .hero .name { font: 900 clamp(22px, 3vw, 28px)/1 var(--head); letter-spacing: -.03em; margin: 26px 0 12px; display: flex; align-items: center; gap: 10px; }
+  .hero h1 { font-size: clamp(40px, 8.4vw, 96px); font-weight: 900; max-width: 13ch; }
+  html[lang="uz"] .hero h1 { font-size: clamp(28px, 7.4vw, 88px); max-width: 15ch; }
+  h1, h2 { overflow-wrap: break-word; hyphens: manual; }
+  .hero .lead { font-size: clamp(18px, 2.2vw, 22px); color: var(--ink-2); margin-top: 22px; max-width: 40ch; }
+  .cta { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 34px; align-items: center; }
+  .note { font-size: 14px; color: var(--ink-3); margin-top: 14px; max-width: 60ch; }
+
+  /* sections */
+  section { padding: 64px 0; }
+  section.alt { background: var(--white); border-top: 2px solid var(--ink); border-bottom: 2px solid var(--ink); }
+  .kicker { font: 800 13px/1 var(--head); text-transform: uppercase; letter-spacing: .1em; color: var(--blue-ink); margin-bottom: 14px; }
+  h2 { font-size: clamp(30px, 4.6vw, 52px); font-weight: 900; max-width: 22ch; }
+  .sub { font-size: 18px; color: var(--ink-2); margin-top: 16px; max-width: 58ch; }
+
+  /* number boxes */
+  .nums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin-top: 36px; }
+  .nums.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .box { background: var(--white); border: 2px solid var(--ink); border-radius: var(--r); padding: 22px 22px 20px; box-shadow: 4px 4px 0 var(--ink); }
+  .box .n { font: 900 clamp(30px, 3.6vw, 44px)/1.05 var(--head); letter-spacing: -.03em; }
+  .box .n small { font-size: .5em; font-weight: 800; letter-spacing: 0; }
+  .box .l { margin-top: 8px; color: var(--ink-2); font-size: 15.5px; line-height: 1.4; }
+  .box.blue { background: var(--blue); color: var(--white); }
+  .box.blue .l { color: #e9edff; }
+  .box.yellow { background: var(--yellow); }
+  .story { margin-top: 26px; font-size: clamp(18px, 2.1vw, 21px); max-width: 52ch; color: var(--ink); }
+
+  /* steps */
+  .steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin-top: 36px; counter-reset: s; }
+  .step { position: relative; background: var(--cream); border: 2px solid var(--ink); border-radius: var(--r); padding: 26px 22px 22px; }
+  .step .num { width: 42px; height: 42px; border-radius: 12px; border: 2px solid var(--ink); background: var(--yellow); display: grid; place-items: center; font: 900 20px/1 var(--head); }
+  .step h3 { font-size: 26px; font-weight: 900; margin: 16px 0 8px; }
+  .step p { color: var(--ink-2); font-size: 16px; }
+  .step + .step::before { content: ""; position: absolute; left: -15px; top: 42px; width: 12px; height: 2px; background: var(--ink); }
+
+  /* reasons */
+  .reasons { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-top: 36px; padding: 0; list-style: none; }
+  .reason { background: var(--white); border: 2px solid var(--ink); border-radius: 16px; padding: 18px 18px 16px; display: flex; gap: 14px; align-items: flex-start; }
+  .reason .i { flex: none; width: 32px; height: 32px; border-radius: 10px; background: var(--blue-soft); color: var(--blue-ink); border: 2px solid var(--ink); display: grid; place-items: center; font: 900 15px/1 var(--head); }
+  .reason h3 { font-size: 17px; font-weight: 800; letter-spacing: -.01em; line-height: 1.2; }
+  .reason p { color: var(--ink-2); font-size: 15px; line-height: 1.42; margin-top: 4px; }
+
+  /* proof */
+  .sim { display: inline-flex; align-items: center; gap: 8px; margin-top: 18px; background: #fff3e3; color: #8a4a0b; border: 2px dashed #d99a52; border-radius: 99px; padding: 6px 12px; font: 700 13.5px/1.3 var(--body); }
+  .bars { margin-top: 30px; display: grid; gap: 12px; max-width: 760px; }
+  .bar { display: grid; grid-template-columns: 150px 1fr; gap: 14px; align-items: center; font-size: 15px; }
+  .bar .track { height: 34px; background: var(--cream-2); border: 2px solid var(--ink); border-radius: 10px; overflow: hidden; }
+  .bar .fill { height: 100%; display: flex; align-items: center; justify-content: flex-end; padding: 0 10px; font: 900 15px/1 var(--head); border-right: 2px solid var(--ink); }
+  .bar .fill.a { width: 80%; background: var(--blue); color: var(--white); }
+  .bar .fill.b { width: 27.5%; background: #c9c3b4; color: var(--ink); }
+
+  /* safe */
+  .safe { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; margin-top: 36px; padding: 0; list-style: none; }
+  .safe li { background: var(--white); border: 2px solid var(--ink); border-radius: 16px; padding: 18px; }
+  .safe .ck { width: 30px; height: 30px; border-radius: 99px; background: var(--ink); color: var(--yellow); display: grid; place-items: center; margin-bottom: 12px; }
+  .safe .ck svg { width: 16px; height: 16px; }
+  .safe b { display: block; font: 800 17px/1.25 var(--head); letter-spacing: -.01em; }
+  .safe span { display: block; color: var(--ink-2); font-size: 15px; margin-top: 4px; line-height: 1.4; }
+
+  /* final */
+  .final { text-align: center; padding: 72px 0; }
+  .final h2 { margin: 0 auto; }
+  .final .cta { justify-content: center; }
+
+  footer { border-top: 2px solid var(--ink); background: var(--ink); color: #d9d4c7; padding: 34px 0 40px; font-size: 14.5px; }
+  footer .wrap { display: flex; flex-wrap: wrap; gap: 14px 28px; align-items: center; }
+  footer .brand { color: var(--white); font-size: 19px; }
+  footer .mark { border-color: var(--white); width: 28px; height: 28px; }
+  footer a { color: var(--white); text-underline-offset: 3px; }
+  footer .links { display: flex; flex-wrap: wrap; gap: 8px 22px; }
+  footer .simnote { flex-basis: 100%; color: #b4ae9f; }
+
+  @media (max-width: 860px) {
+    .nums, .nums.four, .steps { grid-template-columns: 1fr 1fr; }
+    .step + .step::before { display: none; }
+    .reasons, .safe { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 560px) {
+    body { font-size: 16px; }
+    .wrap { padding: 0 18px; }
+    .top .wrap { height: 58px; gap: 10px; }
+    .top .btn { display: none; }
+    .hero { padding: 44px 0 48px; }
+    section { padding: 48px 0; }
+    .nums, .nums.four, .steps, .reasons, .safe { grid-template-columns: 1fr; gap: 14px; }
+    .cta .btn { width: 100%; }
+    .btn-off { flex-direction: column; gap: 2px; text-align: center; }
+    .btn-off .dot { display: none; }
+    h2 { font-size: clamp(26px, 7.6vw, 40px); }
+    .bar { grid-template-columns: 1fr; gap: 6px; }
+    .final { padding: 56px 0; }
+  }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .btn { transition: none; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="Refill">
+      <span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17.2 7.6A7 7 0 1 0 19 13"/><path d="M14.6 4.6l3 3-3.4 2.4"/></svg></span>
+      <span>Refill</span>
+    </a>
+    <span class="spacer"></span>
+    <div class="seg" id="langs" role="group" aria-label="Language">
+      <button type="button" data-lang="uz">UZ</button><button type="button" data-lang="ru">RU</button><button type="button" data-lang="en">EN</button>
+    </div>
+    <a class="btn btn-primary demo-link" href="/app/" data-i18n="nav_demo">Live demo</a>
+  </div>
+</header>
+
+<main>
+  <div class="hero">
+    <div class="wrap">
+      <span class="eyebrow" data-i18n="eyebrow">AI growth agent · built on Delever</span>
+      <div class="name"><span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17.2 7.6A7 7 0 1 0 19 13"/><path d="M14.6 4.6l3 3-3.4 2.4"/></svg></span>Refill</div>
+      <h1 data-i18n-html="h1">Bring your <span class="hl">regulars</span> back.</h1>
+      <p class="lead" data-i18n="lead">An AI growth agent for restaurants on Delever.</p>
+      <div class="cta">
+        <a class="btn btn-primary demo-link" href="/app/">
+          <span data-i18n="demo_btn">Open the live demo</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+        <button class="btn btn-off" type="button" disabled aria-disabled="true"><span data-i18n="signin_btn">Sign in with Delever</span><span class="dot" aria-hidden="true">·</span><span data-i18n="signin_wait">Waiting for Delever's approval</span></button>
+      </div>
+      <p class="note" data-i18n="signin_note">One click: log in with your usual Delever account and allow read-only access. It opens once Delever approves it.</p>
+    </div>
+  </div>
+
+  <section class="alt" id="problem">
+    <div class="wrap">
+      <div class="kicker" data-i18n="p_kicker">The problem</div>
+      <h2 data-i18n-html="p_h">Regulars stop ordering. <span class="hl">Nobody tells the owner why.</span></h2>
+      <p class="story" data-i18n="p_story">One guest ordered the same lavash every 5 days. Then the price went from 36,000 to 39,000 so'm. The orders stopped, and nobody told the owner why.</p>
+      <div class="nums">
+        <div class="box"><div class="n" data-i18n="p_n1">every 5 days</div><div class="l" data-i18n="p_l1">the same lavash, like clockwork</div></div>
+        <div class="box"><div class="n" data-i18n-html="p_n2">36,000 → 39,000</div><div class="l" data-i18n="p_l2">so'm: +3,000 on their lavash, and they stopped</div></div>
+        <div class="box yellow"><div class="n" data-i18n-html="p_n3">≈335,000 <small>so'm</small></div><div class="l" data-i18n="p_l3">a month, lost from that one regular</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="how">
+    <div class="wrap">
+      <div class="kicker" data-i18n="h_kicker">How it works</div>
+      <h2 data-i18n-html="h_h">Why <span aria-hidden="true">→</span> Offer <span aria-hidden="true">→</span> <span class="hl">Proof</span></h2>
+      <div class="steps">
+        <div class="step"><div class="num">1</div><h3 data-i18n="h_1t">Why</h3><p data-i18n="h_1p">Finds why each guest stopped: a cheaper rival, a missing dish, a move.</p></div>
+        <div class="step"><div class="num">2</div><h3 data-i18n="h_2t">Offer</h3><p data-i18n="h_2p">Sends each guest their own offer, within your budget and above your margin floor.</p></div>
+        <div class="step"><div class="num">3</div><h3 data-i18n="h_3t">Proof</h3><p data-i18n="h_3p">Proves the result against a control group that gets nothing.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="alt" id="reasons">
+    <div class="wrap">
+      <div class="kicker" data-i18n="r_kicker">Seven reasons</div>
+      <h2 data-i18n-html="r_h">Every quiet regular has a <span class="hl">reason</span>.</h2>
+      <p class="sub" data-i18n="r_sub">Refill sorts them into seven, and plans a different offer for each, or sends nothing.</p>
+      <ul class="reasons">
+        <li class="reason"><span class="i">1</span><div><h3 data-i18n="r1t">Price switch</h3><p data-i18n="r1p">Orders the same dish at a rival for less.</p></div></li>
+        <li class="reason"><span class="i">2</span><div><h3 data-i18n="r2t">Taste match</h3><p data-i18n="r2p">Orders plov at two places, never from you, though you deliver to them.</p></div></li>
+        <li class="reason"><span class="i">3</span><div><h3 data-i18n="r3t">Quiet here, active elsewhere</h3><p data-i18n="r3p">Overdue here by their own rhythm, still ordering elsewhere.</p></div></li>
+        <li class="reason"><span class="i">4</span><div><h3 data-i18n="r4t">Moved, not left</h3><p data-i18n="r4p">Moved home; another branch can reach the new address.</p></div></li>
+        <li class="reason"><span class="i">5</span><div><h3 data-i18n="r5t">The dish that vanished</h3><p data-i18n="r5p">Their usual dish was on the stop list at their usual time.</p></div></li>
+        <li class="reason"><span class="i">6</span><div><h3 data-i18n="r6t">The big table</h3><p data-i18n="r6p">Places a big order about once a month; the next one is due.</p></div></li>
+        <li class="reason"><span class="i">7</span><div><h3 data-i18n="r7t">Away, not gone</h3><p data-i18n="r7p">Away for the school break: on hold, not chased, welcomed back later.</p></div></li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="proof">
+    <div class="wrap">
+      <div class="kicker" data-i18n="pr_kicker">Proof</div>
+      <h2 data-i18n-html="pr_h">Not a promise. <span class="hl">A control group.</span></h2>
+      <span class="sim" data-i18n="pr_sim">Simulated data from the demo network</span>
+      <div class="bars" role="img" data-i18n-aria="pr_aria" aria-label="Ordered within 7 days: 16% with an offer, 5.5% in the control group">
+        <div class="bar"><span data-i18n="pr_ba">With an offer</span><div class="track"><div class="fill a" data-i18n="pr_va">16%</div></div></div>
+        <div class="bar"><span data-i18n="pr_bb">Control group</span><div class="track"><div class="fill b" data-i18n="pr_vb">5.5%</div></div></div>
+      </div>
+      <div class="nums four">
+        <div class="box blue"><div class="n" data-i18n="pr_va">16%</div><div class="l" data-i18n="pr_l1">ordered within 7 days, with an offer</div></div>
+        <div class="box"><div class="n" data-i18n="pr_vb">5.5%</div><div class="l" data-i18n="pr_l2">in the control group, which got nothing</div></div>
+        <div class="box yellow"><div class="n" data-i18n="pr_n3">≈10</div><div class="l" data-i18n="pr_l3">more guests in every 100 came back</div></div>
+        <div class="box"><div class="n" data-i18n-html="pr_n4">11.9 <small>mln so'm</small></div><div class="l" data-i18n="pr_l4">kept, after discounts</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="alt" id="safe">
+    <div class="wrap">
+      <div class="kicker" data-i18n="s_kicker">Safe by design</div>
+      <h2 data-i18n-html="s_h">Guests stay <span class="hl">guests</span>, not targets.</h2>
+      <ul class="safe">
+        <li><div class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><b data-i18n="s1b">Dry run</b><span data-i18n="s1s">Nothing is sent in the demo.</span></li>
+        <li><div class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><b data-i18n="s2b">Consent only</b><span data-i18n="s2s">Only guests who agreed to hear from the restaurant.</span></li>
+        <li><div class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><b data-i18n="s3b">09:00–18:00 only</b><span data-i18n="s3s">Messages go out only in these hours (law PP-265).</span></li>
+        <li><div class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><b data-i18n="s4b">One a week, at most</b><span data-i18n="s4s">No guest gets more than one message a week.</span></li>
+        <li><div class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><b data-i18n="s5b">Read-only on Delever</b><span data-i18n="s5s">Refill reads orders. It never changes your menu or prices.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <div class="final">
+    <div class="wrap">
+      <h2 data-i18n-html="f_h">See it on a <span class="hl">simulated</span> restaurant.</h2>
+      <div class="cta">
+        <a class="btn btn-primary demo-link" href="/app/">
+          <span data-i18n="demo_btn">Open the live demo</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="Refill">
+      <span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17.2 7.6A7 7 0 1 0 19 13"/><path d="M14.6 4.6l3 3-3.4 2.4"/></svg></span>
+      <span>Refill</span>
+    </a>
+    <div class="links">
+      <a class="demo-link" href="/app/" data-i18n="nav_demo">Live demo</a>
+      <a href="https://github.com/DoniyorbekYuldashev/0-to-1-hack" target="_blank" rel="noopener">GitHub</a>
+      <span>Telegram: [your @handle]</span>
+    </div>
+    <p class="simnote" data-i18n="foot_sim">Simulated network: invented restaurants and guests.</p>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var I18N = {
+    en: {
+      title: "Refill · Bring your regulars back",
+      nav_demo: "Live demo", eyebrow: "AI growth agent · built on Delever",
+      h1: 'Bring your <span class="hl">regulars</span> back.',
+      lead: "An AI growth agent for restaurants on Delever.",
+      demo_btn: "Open the live demo",
+      signin_btn: "Sign in with Delever", signin_wait: "Waiting for Delever's approval",
+      signin_note: "One click: log in with your usual Delever account and allow read-only access. It opens once Delever approves it.",
+      p_kicker: "The problem",
+      p_h: 'Regulars stop ordering. <span class="hl">Nobody tells the owner why.</span>',
+      p_story: "One guest ordered the same lavash every 5 days. Then the price went from 36,000 to 39,000 so'm. The orders stopped, and nobody told the owner why.",
+      p_n1: "every 5 days", p_l1: "the same lavash, like clockwork",
+      p_n2: "36,000 → 39,000", p_l2: "so'm: +3,000 on their lavash, and they stopped",
+      p_n3: "≈335,000 <small>so'm</small>", p_l3: "a month, lost from that one regular",
+      h_kicker: "How it works",
+      h_h: 'Why <span aria-hidden="true">→</span> Offer <span aria-hidden="true">→</span> <span class="hl">Proof</span>',
+      h_1t: "Why", h_1p: "Finds why each guest stopped: a cheaper rival, a missing dish, a move.",
+      h_2t: "Offer", h_2p: "Sends each guest their own offer, within your budget and above your margin floor.",
+      h_3t: "Proof", h_3p: "Proves the result against a control group that gets nothing.",
+      r_kicker: "Seven reasons",
+      r_h: 'Every quiet regular has a <span class="hl">reason</span>.',
+      r_sub: "Refill sorts them into seven, and plans a different offer for each, or sends nothing.",
+      r1t: "Price switch", r1p: "Orders the same dish at a rival for less.",
+      r2t: "Taste match", r2p: "Orders plov at two places, never from you, though you deliver to them.",
+      r3t: "Quiet here, active elsewhere", r3p: "Overdue here by their own rhythm, still ordering elsewhere.",
+      r4t: "Moved, not left", r4p: "Moved home; another branch can reach the new address.",
+      r5t: "The dish that vanished", r5p: "Their usual dish was on the stop list at their usual time.",
+      r6t: "The big table", r6p: "Places a big order about once a month; the next one is due.",
+      r7t: "Away, not gone", r7p: "Away for the school break: on hold, not chased, welcomed back later.",
+      pr_kicker: "Proof",
+      pr_h: 'Not a promise. <span class="hl">A control group.</span>',
+      pr_sim: "Simulated data from the demo network",
+      pr_aria: "Ordered within 7 days: 16% with an offer, 5.5% in the control group",
+      pr_ba: "With an offer", pr_bb: "Control group", pr_va: "16%", pr_vb: "5.5%",
+      pr_l1: "ordered within 7 days, with an offer", pr_l2: "in the control group, which got nothing",
+      pr_n3: "≈10", pr_l3: "more guests in every 100 came back",
+      pr_n4: "11.9 <small>mln so'm</small>", pr_l4: "kept, after discounts",
+      s_kicker: "Safe by design",
+      s_h: 'Guests stay <span class="hl">guests</span>, not targets.',
+      s1b: "Dry run", s1s: "Nothing is sent in the demo.",
+      s2b: "Consent only", s2s: "Only guests who agreed to hear from the restaurant.",
+      s3b: "09:00–18:00 only", s3s: "Messages go out only in these hours (law PP-265).",
+      s4b: "One a week, at most", s4s: "No guest gets more than one message a week.",
+      s5b: "Read-only on Delever", s5s: "Refill reads orders. It never changes your menu or prices.",
+      f_h: 'See it on a <span class="hl">simulated</span> restaurant.',
+      foot_sim: "Simulated network: invented restaurants and guests."
+    },
+    uz: {
+      title: "Refill · Doimiy mehmonlaringizni qaytaring",
+      nav_demo: "Jonli demo", eyebrow: "AI o'sish agenti · Delever asosida",
+      h1: 'Doimiy <span class="hl">mehmonlaringizni</span> qaytaring.',
+      lead: "Delever'dagi restoranlar uchun AI o'sish agenti.",
+      demo_btn: "Jonli demoni ochish",
+      signin_btn: "Delever orqali kirish", signin_wait: "Delever tasdig'ini kutmoqda",
+      signin_note: "Bir tugma: odatdagi Delever login bilan kirasiz va faqat o'qish uchun ruxsat berasiz. Delever tasdiqlagach ishga tushadi.",
+      p_kicker: "Muammo",
+      p_h: 'Doimiy mehmonlar buyurtmani to\'xtatadi. <span class="hl">Sababini egasiga hech kim aytmaydi.</span>',
+      p_story: "Bir mehmon har 5 kunda bir xil lavash buyurtma qilardi. Keyin narx 36 000 dan 39 000 so'mga ko'tarildi. Buyurtmalar to'xtadi, sababini esa egasiga hech kim aytmadi.",
+      p_n1: "har 5 kunda", p_l1: "bir xil lavash, soatdek aniq",
+      p_n2: "36 000 → 39 000", p_l2: "so'm: lavashi 3 000 ga qimmatladi va u to'xtadi",
+      p_n3: "≈335 000 <small>so'm</small>", p_l3: "oyiga, bitta doimiy mehmondan yo'qotiladi",
+      h_kicker: "Qanday ishlaydi",
+      h_h: 'Sabab <span aria-hidden="true">→</span> Taklif <span aria-hidden="true">→</span> <span class="hl">Isbot</span>',
+      h_1t: "Sabab", h_1p: "Har bir mehmon nega to'xtaganini topadi: arzonroq raqib, yo'qolgan taom, ko'chish.",
+      h_2t: "Taklif", h_2p: "Har bir mehmonga o'z taklifini yuboradi: byudjet doirasida va marja chegarasidan yuqori.",
+      h_3t: "Isbot", h_3p: "Natijani hech narsa olmaydigan nazorat guruhi bilan solishtirib isbotlaydi.",
+      r_kicker: "Yetti sabab",
+      r_h: 'Har bir jim bo\'lib qolgan mehmonning <span class="hl">sababi</span> bor.',
+      r_sub: "Refill ularni yetti guruhga ajratadi va har biriga o'z taklifini tayyorlaydi yoki hech narsa yubormaydi.",
+      r1t: "Narx sababli ketgan", r1p: "Shu taomni raqibdan arzonroq olyapti.",
+      r2t: "Ta'mi mos mehmon", r2p: "Ikki joydan palov oladi, sizdan hech qachon, garchi siz yetkazib bera olsangiz ham.",
+      r3t: "Bu yerda jim, boshqa joyda faol", r3p: "O'z ritmiga ko'ra bu yerda kechikdi, boshqa joylarda esa buyurtma beryapti.",
+      r4t: "Ko'chgan, ketmagan", r4p: "Uyini ko'chirdi; yangi manzilga boshqa filialingiz yetkazib bera oladi.",
+      r5t: "Yo'qolgan taom", r5p: "Odatdagi taomi odatdagi vaqtda stop-listda edi.",
+      r6t: "Katta dasturxon", r6p: "Oyiga bir marta katta buyurtma beradi; navbatdagisi yaqin.",
+      r7t: "Ta'tilda, ketmagan", r7p: "Ta'tilga ketgan: kutishga qo'yiladi, bezovta qilinmaydi, qaytganda kutib olinadi.",
+      pr_kicker: "Isbot",
+      pr_h: 'Va\'da emas. <span class="hl">Nazorat guruhi.</span>',
+      pr_sim: "Demo tarmoqdagi simulyatsiya ma'lumotlari",
+      pr_aria: "7 kun ichida buyurtma berdi: taklif bilan 16%, nazorat guruhida 5,5%",
+      pr_ba: "Taklif bilan", pr_bb: "Nazorat guruhi", pr_va: "16%", pr_vb: "5,5%",
+      pr_l1: "7 kun ichida buyurtma berdi, taklif bilan", pr_l2: "hech narsa olmagan nazorat guruhida",
+      pr_n3: "≈10", pr_l3: "har 100 mehmondan shuncha ko'proq mehmon qaytdi",
+      pr_n4: "11,9 <small>mln so'm</small>", pr_l4: "chegirmalardan keyin saqlab qolindi",
+      s_kicker: "Xavfsiz qilib qurilgan",
+      s_h: 'Mehmon <span class="hl">mehmonligicha</span> qoladi, nishon emas.',
+      s1b: "Sinov rejimi", s1s: "Demoda hech narsa yuborilmaydi.",
+      s2b: "Faqat rozilik bilan", s2s: "Faqat restorandan xabar olishga rozi bo'lgan mehmonlarga.",
+      s3b: "Faqat 09:00–18:00", s3s: "Xabarlar faqat shu soatlarda yuboriladi (PQ-265).",
+      s4b: "Haftasiga ko'pi bilan bitta", s4s: "Hech bir mehmon haftasiga bittadan ortiq xabar olmaydi.",
+      s5b: "Delever'da faqat o'qish", s5s: "Refill buyurtmalarni o'qiydi. Menyu va narxlarni hech qachon o'zgartirmaydi.",
+      f_h: '<span class="hl">Simulyatsiya</span> qilingan restoranda ko\'ring.',
+      foot_sim: "Simulyatsiya qilingan tarmoq: o'ylab topilgan restoranlar va mehmonlar."
+    },
+    ru: {
+      title: "Refill · Верните постоянных гостей",
+      nav_demo: "Живое демо", eyebrow: "AI-агент роста · на базе Delever",
+      h1: 'Верните <span class="hl">постоянных</span> гостей.',
+      lead: "AI-агент роста для ресторанов на Delever.",
+      demo_btn: "Открыть живое демо",
+      signin_btn: "Войти через Delever", signin_wait: "Ждём одобрения Delever",
+      signin_note: "В один клик: вход обычным логином Delever и доступ только на чтение. Заработает после одобрения Delever.",
+      p_kicker: "Проблема",
+      p_h: 'Постоянные гости перестают заказывать. <span class="hl">Владельцу никто не говорит почему.</span>',
+      p_story: "Один гость заказывал один и тот же лаваш каждые 5 дней. Потом цена выросла с 36 000 до 39 000 сум. Заказы прекратились, и владельцу никто не сказал почему.",
+      p_n1: "каждые 5 дней", p_l1: "один и тот же лаваш, как по часам",
+      p_n2: "36 000 → 39 000", p_l2: "сум: лаваш подорожал на 3 000, и заказы прекратились",
+      p_n3: "≈335 000 <small>сум</small>", p_l3: "в месяц теряется от одного постоянного гостя",
+      h_kicker: "Как это работает",
+      h_h: 'Почему <span aria-hidden="true">→</span> Предложение <span aria-hidden="true">→</span> <span class="hl">Доказательство</span>',
+      h_1t: "Почему", h_1p: "Находит, почему каждый гость перестал заказывать: конкурент дешевле, пропавшее блюдо, переезд.",
+      h_2t: "Предложение", h_2p: "Отправляет каждому гостю своё предложение: в рамках бюджета и выше порога маржи.",
+      h_3t: "Доказательство", h_3p: "Доказывает результат на контрольной группе, которая ничего не получает.",
+      r_kicker: "Семь причин",
+      r_h: 'У каждого замолчавшего гостя есть <span class="hl">причина</span>.',
+      r_sub: "Refill делит их на семь групп и готовит для каждой своё предложение, или ничего не отправляет.",
+      r1t: "Ушёл из-за цены", r1p: "Берёт то же блюдо у конкурента дешевле.",
+      r2t: "Совпадение вкуса", r2p: "Берёт плов в двух местах, но никогда у вас, хотя вы к нему доставляете.",
+      r3t: "Здесь молчит, там заказывает", r3p: "Пропустил свой обычный ритм у вас, но заказывает в других местах.",
+      r4t: "Переехал, а не ушёл", r4p: "Переехал; на новый адрес доставляет другой ваш филиал.",
+      r5t: "Пропавшее блюдо", r5p: "Привычное блюдо было в стоп-листе в привычное время.",
+      r6t: "Большой стол", r6p: "Раз в месяц делает большой заказ; следующий скоро.",
+      r7t: "Уехал, а не ушёл", r7p: "Уехал на каникулы: на паузе, не беспокоим, встречаем, когда вернётся.",
+      pr_kicker: "Доказательство",
+      pr_h: 'Не обещание. <span class="hl">Контрольная группа.</span>',
+      pr_sim: "Симулированные данные демо-сети",
+      pr_aria: "Заказали за 7 дней: 16% с предложением, 5,5% в контрольной группе",
+      pr_ba: "С предложением", pr_bb: "Контрольная группа", pr_va: "16%", pr_vb: "5,5%",
+      pr_l1: "заказали за 7 дней, с предложением", pr_l2: "в контрольной группе, которая ничего не получила",
+      pr_n3: "≈10", pr_l3: "гостей из каждых 100 вернулись дополнительно",
+      pr_n4: "11,9 <small>млн сум</small>", pr_l4: "сохранено, за вычетом скидок",
+      s_kicker: "Безопасно по устройству",
+      s_h: 'Гости остаются <span class="hl">гостями</span>, а не мишенями.',
+      s1b: "Пробный режим", s1s: "В демо ничего не отправляется.",
+      s2b: "Только с согласия", s2s: "Только гостям, которые согласились получать сообщения ресторана.",
+      s3b: "Только 09:00–18:00", s3s: "Сообщения уходят только в эти часы (ПП-265).",
+      s4b: "Не чаще раза в неделю", s4s: "Ни один гость не получит больше одного сообщения в неделю.",
+      s5b: "Delever только на чтение", s5s: "Refill читает заказы. Меню и цены он никогда не меняет.",
+      f_h: 'Посмотрите на <span class="hl">симулированном</span> ресторане.',
+      foot_sim: "Симулированная сеть: вымышленные рестораны и гости."
+    }
+  };
+
+  function pick() {
+    var q = new URLSearchParams(location.search).get("lang"), v = null;
+    try { v = localStorage.getItem("refill.lang"); } catch (e) {}
+    v = q || v || "en";
+    return I18N[v] ? v : "en";
+  }
+
+  function apply(lang) {
+    var d = I18N[lang];
+    document.documentElement.lang = lang;
+    document.title = d.title;
+    document.querySelectorAll("[data-i18n]").forEach(function (el) { var k = el.getAttribute("data-i18n"); if (d[k] != null) el.textContent = d[k]; });
+    document.querySelectorAll("[data-i18n-html]").forEach(function (el) { var k = el.getAttribute("data-i18n-html"); if (d[k] != null) el.innerHTML = d[k]; });
+    document.querySelectorAll("[data-i18n-aria]").forEach(function (el) { var k = el.getAttribute("data-i18n-aria"); if (d[k] != null) el.setAttribute("aria-label", d[k]); });
+    document.querySelectorAll(".demo-link").forEach(function (a) { a.setAttribute("href", "/app/?lang=" + lang); });
+    document.querySelectorAll("#langs button").forEach(function (b) { var on = b.getAttribute("data-lang") === lang; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on ? "true" : "false"); });
+  }
+
+  var lang = pick();
+  apply(lang);
+  document.getElementById("langs").addEventListener("click", function (e) {
+    var b = e.target.closest("button[data-lang]");
+    if (!b) return;
+    lang = b.getAttribute("data-lang");
+    try { localStorage.setItem("refill.lang", lang); } catch (e2) {}
+    apply(lang);
+  });
+})();
+</script>
+</body>
+</html>

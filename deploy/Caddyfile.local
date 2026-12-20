@@ -1,6 +1,7 @@
 # Shared server mode (docker-compose.shared.yml): plain HTTP inside the stack, published on 127.0.0.1 only.
 # A tunnel such as Tailscale Funnel or Cloudflare Tunnel adds HTTPS in front of it. Only the manager's app is
-# forwarded. The app's own dashboard, MCP and POST tools behind it stay unreachable from here.
+# forwarded, plus the public landing page at / (served by the app under /landing/). The app's own dashboard,
+# MCP and POST tools behind it stay unreachable from here.
 {
 	auto_https off
 	admin off
@@ -31,8 +32,15 @@
 		}
 	}
 
+	# The public landing page: the app serves it under /landing/, shown here at the site root.
 	handle / {
-		redir /app/ 302
+		rewrite * /landing/
+		reverse_proxy app:8720
+	}
+
+	@landing path /landing /landing/*
+	handle @landing {
+		reverse_proxy app:8720
 	}
 
 	handle {

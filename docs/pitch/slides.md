@@ -199,11 +199,10 @@ pilot form below it.
 
 **On the slide:**
 - **Refill**
-- Live: pulse.tailb5879d.ts.net:8443/app/
-- Soon: refill.uz
+- Live: refill.uz
 - Code: github.com/DoniyorbekYuldashev/0-to-1-hack
 - Telegram: [your @handle]
-- QR code to the live app
+- QR code to https://refill.uz/app/
 
 ---
 

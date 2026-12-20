@@ -4,7 +4,7 @@ One recording, two uses:
 - **Submission:** with your English voice-over.
 - **Plan B on stage:** muted. You narrate live with the pitch lines (slide 3, 0:50–2:20).
 
-Record on the live app: https://pulse.tailb5879d.ts.net:8443/app/ (switch the language to **English** first).
+Record on the live app: https://refill.uz/app/ (switch the language to **English** first). Backup link if refill.uz is down: https://pulse.tailb5879d.ts.net:8443/app/
 
 ---
 

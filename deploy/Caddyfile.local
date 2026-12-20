@@ -1,0 +1,41 @@
+# Shared server mode (docker-compose.shared.yml): plain HTTP inside the stack, published on 127.0.0.1 only.
+# A tunnel such as Tailscale Funnel or Cloudflare Tunnel adds HTTPS in front of it. Only the manager's app is
+# forwarded. The app's own dashboard, MCP and POST tools behind it stay unreachable from here.
+{
+	auto_https off
+	admin off
+	servers {
+		# The tunnel connects from a private address. Keep the visitor address it passes on for the per-visitor limits.
+		trusted_proxies static private_ranges
+	}
+}
+
+:80 {
+	encode zstd gzip
+
+	header {
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+
+	request_body {
+		max_size 1MB
+	}
+
+	# The chat streams Server-Sent Events: flush at once.
+	@app path /app /app/* /api/app/* /api/delever/send_list/*
+	handle @app {
+		reverse_proxy app:8720 {
+			flush_interval -1
+		}
+	}
+
+	handle / {
+		redir /app/ 302
+	}
+
+	handle {
+		respond "Not found" 404
+	}
+}

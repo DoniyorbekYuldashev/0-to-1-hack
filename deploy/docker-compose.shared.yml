@@ -1,0 +1,43 @@
+# Shared server mode: for a server behind NAT with no public ports of its own and other projects running on it.
+# It adds to docker-compose.yml. Put this line in deploy/.env, so every `docker compose` command uses both files:
+#   COMPOSE_FILE=docker-compose.yml:docker-compose.shared.yml
+#
+# What runs: only the manager's app and a small router on 127.0.0.1:${REFILL_LOCAL_PORT:-8780} (plain HTTP, loopback
+# only). A tunnel such as Tailscale Funnel or Cloudflare Tunnel adds HTTPS. Nothing listens on 80/443 or on a
+# public address.
+# The public Caddy and the walkthrough stack (refill, sms, site) are off: they belong to profiles that are not enabled.
+# Each container has a memory cap, so the other projects on the server keep their RAM.
+services:
+  app:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    mem_limit: 3g            # the first start builds the simulated network: about 2 GB at the peak
+    environment:
+      REFILL_PUBLIC_URL: ${REFILL_PUBLIC_URL:-}   # the tunnel's https address, for the bot's "open in app" button
+
+  router:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    init: true
+    depends_on: [app]
+    ports:
+      - "127.0.0.1:${REFILL_LOCAL_PORT:-8780}:80"
+    volumes:
+      - ./Caddyfile.local:/etc/caddy/Caddyfile:ro
+    mem_limit: 128m
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+
+  caddy:
+    profiles: ["public"]
+  refill:
+    profiles: ["walkthrough"]
+    mem_limit: 1536m
+  sms:
+    profiles: ["walkthrough"]
+    mem_limit: 384m
+  site:
+    profiles: ["walkthrough"]
+    mem_limit: 512m

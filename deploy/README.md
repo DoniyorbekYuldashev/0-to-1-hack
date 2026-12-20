@@ -41,6 +41,9 @@ Replace `203.0.113.10` with your server's IP everywhere.
 | Secrets | only in `deploy/.env` on the server (never in git, never in the image) |
 | No third-party trackers | visits are counted by the site itself; raw IPs are not stored (daily salted hash) |
 
+**Server behind NAT, or shared with other projects?** (no public IP on its own network card, or ports 80/443 not
+yours) Skip steps 1-6 and use [Shared server mode](#shared-server-mode-behind-nat-tailscale-funnel) below.
+
 ## 1. DNS: point refill.uz to the server
 
 In the DNS panel of refill.uz (at your registrar, Ahost) add two records:
@@ -272,6 +275,35 @@ previous commit; to put the code folder there as well: `git checkout <that commi
 
 Start from scratch (deletes all demo data, pilot requests and analytics; make a backup first):
 `docker compose down -v && docker compose up -d --build`.
+
+## Shared server mode (behind NAT, Tailscale Funnel)
+
+For a server that has no ports 80/443 of its own (it sits behind NAT, or other projects use it). Only the manager's
+app runs, plus a small router on `127.0.0.1:8780`. Nothing listens on a public address. Tailscale Funnel gives it
+a public HTTPS address `https://<machine>.<tailnet>.ts.net:8443/app/`, with no DNS or router changes. Memory caps:
+app 3 GB, router 128 MB.
+
+1. Code: step 4 above.
+2. `.env` **[server SSH]**, from `~/refill/deploy`:
+
+   ```bash
+   cp .env.example .env && printf '\nCOMPOSE_FILE=docker-compose.yml:docker-compose.shared.yml\n' >> .env && chmod 600 .env && nano .env
+   ```
+
+   Fill in `ANTHROPIC_API_KEY` yourself. Set `REFILL_CHAT_PER_HOUR=60`: if Funnel does not pass on the visitor
+   address, everyone shares one hourly limit. `REFILL_CHAT_PER_DAY` stays the cost cap. The `SITE_*` and token
+   lines are not used in this mode.
+3. Start **[server SSH]**: `docker compose up -d --build`, then `docker compose logs -f app` until
+   `Uvicorn running on http://0.0.0.0:8720`. Check it locally: `curl -s http://127.0.0.1:8780/api/app/me`.
+4. Publish **[server SSH]**: `sudo tailscale funnel --bg --https=8443 http://127.0.0.1:8780`. If it prints a
+   login.tailscale.com link, open it and allow Funnel for this machine, then run the command again.
+   `tailscale funnel status` shows the public address. Port 8443 leaves an existing `tailscale serve` on 443
+   untouched.
+5. Optional: put that address in `.env` as `REFILL_PUBLIC_URL=https://...:8443`, then `docker compose up -d app`.
+   The Telegram bot's "open in app" button uses it.
+
+Stop publishing: `sudo tailscale funnel --https=8443 off`. Every other command in section 7 works the same:
+`COMPOSE_FILE` in `.env` makes `docker compose`, `update.sh`, `rollback.sh` and `backup.sh` use both files.
 
 ## Troubleshooting
 

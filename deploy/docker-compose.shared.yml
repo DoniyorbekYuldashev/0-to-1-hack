@@ -30,6 +30,24 @@ services:
       driver: json-file
       options: {max-size: "10m", max-file: "3"}
 
+  # Optional: Refill's own Cloudflare Tunnel for a real domain (refill.uz -> localhost:8780). Its own container, so
+  # tunnels that other projects run on the server are never touched. Turn it on in deploy/.env:
+  #   COMPOSE_PROFILES=cloudflare
+  #   CLOUDFLARE_TUNNEL_TOKEN=<the token from the Cloudflare tunnel page>
+  # In Cloudflare, give each public hostname the service HTTP localhost:8780.
+  tunnel:
+    image: cloudflare/cloudflared:latest
+    restart: unless-stopped
+    profiles: ["cloudflare"]
+    network_mode: host       # reaches the router at localhost:8780; it opens no port itself
+    command: ["tunnel", "--no-autoupdate", "--protocol", "http2", "run"]
+    environment:
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:-}
+    mem_limit: 128m
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+
   caddy:
     profiles: ["public"]
   refill:

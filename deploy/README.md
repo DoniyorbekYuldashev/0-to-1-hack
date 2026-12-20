@@ -301,6 +301,12 @@ app 3 GB, router 128 MB.
    untouched.
 5. Optional: put that address in `.env` as `REFILL_PUBLIC_URL=https://...:8443`, then `docker compose up -d app`.
    The Telegram bot's "open in app" button uses it.
+6. Your own domain through Cloudflare Tunnel. The domain's nameservers must point to Cloudflare. In Cloudflare, go
+   to Zero Trust → Networks → Tunnels and create a tunnel. Copy its token: the long `eyJ...` string from the install
+   command. Don't run that command: Refill's tunnel runs in its own container, so other tunnels on the server are
+   left alone. In `.env`, set `COMPOSE_PROFILES=cloudflare` and `CLOUDFLARE_TUNNEL_TOKEN=<token>`, then run
+   `docker compose up -d tunnel`. In the tunnel's public hostnames, add `refill.uz` and `www.refill.uz` with the
+   service HTTP `localhost:8780`.
 
 Stop publishing: `sudo tailscale funnel --https=8443 off`. Every other command in section 7 works the same:
 `COMPOSE_FILE` in `.env` makes `docker compose`, `update.sh`, `rollback.sh` and `backup.sh` use both files.

@@ -31,9 +31,9 @@ Lines marked **[cut if long]** can go if a rehearsal runs over 3:45.
 **Title:** Regulars stop ordering. Nobody tells the owner why.
 
 **On the slide:**
-- **4,917** regulars went quiet
-- **1.21 bn so'm** a month they used to spend
-- small: Demo Burger, 6 branches · simulated
+- **+3,000** so'm on their lavash. They stopped.
+- **335,000** so'm a month, from one regular
+- small: One guest in our demo restaurant · simulated
 
 **Show:** the slide only.
 
@@ -45,8 +45,7 @@ Lines marked **[cut if long]** can go if a rehearsal runs over 3:45.
 > That guest now buys the same lavash at a rival, cheaper.
 > The owner never found out.
 > *(pause)*
-> In our simulated demo restaurant, six branches, 4,917 regulars went quiet.
-> That's 1.21 billion so'm a month.
+> One regular: about 335,000 so'm a month, lost over 3,000 so'm.
 
 *Hook B: the owner*
 > Every month, a restaurant owner sees fewer orders.
@@ -54,8 +53,7 @@ Lines marked **[cut if long]** can go if a rehearsal runs over 3:45.
 > So they send 20% off to everyone. That pays guests who would order anyway.
 > And nobody checks if it worked.
 > *(pause)*
-> In our simulated demo restaurant, six branches, 4,917 regulars went quiet.
-> That's 1.21 billion so'm a month.
+> One regular: about 335,000 so'm a month, lost over 3,000 so'm.
 
 Hook A sets up the demo: you show that same guest at 1:00. Hook B states the problem more broadly.
 
@@ -92,7 +90,7 @@ Hook A sets up the demo: you show that same guest at 1:00. Hook B states the pro
 
 **0:50–1:00 · Who** (Today)
 > Sunday morning. The owner of Demo Burger opens Refill.
-> 4,917 guests to win back, and what they used to spend each month.
+> Refill shows who went quiet, and why.
 
 **1:00–1:30 · What Refill found** (Scenarios → Price switch card)
 > Refill sorts them into seven reasons. Here's price switch.
